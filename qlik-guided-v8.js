@@ -30,6 +30,7 @@ for(let region=0;region<4;region++)for(let month=1;month<=6;month++)for(let p=0;
 const defaultState=()=>({
  home:true,unit:0,step:0,completed:[false,false,false,false,false,false],
  edits:{arch:"direct",model:"join",script:{replace:false,delete:false,validate:false},perf:{reload:false,memory:false,object:false},gov:{owner:false,metric:false,test:false,access:false},ux:"clutter",region:"Todos",family:"Todas"},
+ quality:Array.from({length:6},()=>({choice:"",ran:false})),
  library:false,selectedConcept:0,code:"before",error:"",journey:false
 });
 let state=defaultState();
@@ -37,7 +38,8 @@ try{
  const x=JSON.parse(localStorage.getItem("colanta-guided-v8")||"null");
  if(x&&Array.isArray(x.completed)&&x.completed.length===6&&x.edits){
    state={...state,...x,completed:x.completed.map(Boolean),
-     edits:{...state.edits,...x.edits,script:{...state.edits.script,...x.edits.script},perf:{...state.edits.perf,...x.edits.perf},gov:{...state.edits.gov,...x.edits.gov}}};
+     edits:{...state.edits,...x.edits,script:{...state.edits.script,...x.edits.script},perf:{...state.edits.perf,...x.edits.perf},gov:{...state.edits.gov,...x.edits.gov}},
+     quality:Array.from({length:6},(_,i)=>({choice:typeof x.quality?.[i]?.choice==="string"?x.quality[i].choice:"",ran:!!x.quality?.[i]?.ran}))};
    state.unit=Math.max(0,Math.min(5,+state.unit||0));
    state.step=Math.max(0,Math.min(3,+state.step||0));
  }
@@ -437,22 +439,70 @@ function intervene(){
  <div class="qs-intervention-completion"><div class="qs-intervention-progress"><span>${completed?"INTERVENCIÓN COMPLETADA":"PROGRESO DE LA INTERVENCIÓN"}</span><strong>${p.done} / ${p.total}</strong><div class="qs-intervention-progress-track"><i style="width:${p.done/p.total*100}%"></i></div><small>${tip}</small></div></div>
  ${actionRow(btn("validate",`${completed?"Verificar resultado":"Comprobar mi intervención"} ${icon("arrow",18)}`,"",`qs-primary ${completed?"":"qs-primary-ready"}`))}`;
 }
-function verificationEvidence(){
- const info=current();
- const detail=[
- [["EXTRACCIONES DIRECTAS","3","1 capa reutilizable"],["REGLAS DISCONEXAS","3","1 conjunto compartido"],["CONTROL","No documentado","Conciliación por capa"]],
- [["PRESUPUESTO","$10.500.000","$6.500.000"],["CUMPLIMIENTO","47,62 %","76,92 %"],["GRANULARIDAD","Factura · producto","Producto · región · mes"]],
- [["FACTURAS VIGENTES","3 (con anulada)","2"],["TOTAL","$430.000","$215.000"],["CONTROL","Solo anexar","Corrección y anulación"]],
- [["OBJETIVO","Reducir archivo","Diagnosticar causa"],["PRUEBAS","No comparables","Mismo dataset y filtros"],["RESULTADO","Sin evidencia","Protocolo documentado"]],
- [["VENTAS NETAS","Dos definiciones","Expresión maestra"],["RESPONSABLE","No asignado","Definido"],["PUBLICACIÓN","Sin evidencia","Pruebas y controles"]],
- [["NAVEGACIÓN","12 KPI repetidos","Resumen → causa → detalle"],["SELECCIONES","Poco claras","Contexto visible"],["ANÁLISIS","Sin conclusión","Región identificable"]]
- ][state.unit];
- return `<div class="qs-verification-panel"><span class="qs-kicker">EVIDENCIA DE LA CORRECCIÓN</span><div class="qs-verification-table"><div class="qs-verification-head"><span>CRITERIO</span><span>ANTES</span><span>DESPUÉS</span></div>${detail.map(r=>`<div class="qs-verification-row"><b>${r[0]}</b><span>${r[1]}</span><strong>${r[2]}</strong></div>`).join("")}</div><div class="qs-confirm-summary">${icon("check",20)}<span>${escapeHtml(info.success)}</span></div></div>`;
+function qualitySpec(){return window.QLIK_ACCEPTANCE_TESTS?.[state.unit]||null}
+
+function qualityState(){return state.quality?.[state.unit]||{choice:"",ran:false}}
+
+function qualityPassed(){const t=qualitySpec(),q=qualityState();return !!(t&&q.ran&&q.choice===t.good)}
+
+function qualityChoice(id){
+ const t=qualitySpec();
+ return t?.choices?.find(x=>x.id===id)||null;
 }
+
+function verificationChart(spec){
+ if(!spec.chart)return "";
+ const rows=spec.chart.map(([name,value,budget])=>({name,value,budget,ratio:value/budget*100}));
+ return `<div class="qs-qa-chart">
+  <div class="qs-qa-chart-legend"><span>REGIÓN</span><span>VENTAS / PRESUPUESTO</span><span>CUMPLIMIENTO</span></div>
+  ${rows.map(r=>`<div class="qs-qa-chart-row"><strong>${escapeHtml(r.name)}</strong><div class="qs-qa-chart-track"><i style="width:${r.ratio.toFixed(2)}%"></i></div><span>${r.ratio.toFixed(0)} %</span></div>`).join("")}
+  <p>Lee el porcentaje de cumplimiento, no solo el total vendido.</p>
+ </div>`;
+}
+
+function verificationResult(spec){
+ const q=qualityState(),chosen=qualityChoice(q.choice),passed=qualityPassed();
+ if(!q.ran||!chosen)return `<div class="qs-qa-result qs-qa-result-empty" aria-live="polite"><div class="qs-qa-result-pictogram">${icon("search",25)}</div><div><span>PRUEBA PENDIENTE</span><strong>El resultado todavía no se ha comprobado.</strong><p>Selecciona una decisión y pulsa «Ejecutar prueba» para revisar sus consecuencias.</p></div></div>`;
+ return `<div class="qs-qa-result ${passed?"qs-qa-result-pass":"qs-qa-result-fail"}" aria-live="polite">
+ <div class="qs-qa-result-hero"><div class="qs-qa-result-mark">${icon(passed?"check":"info",27)}</div><div><span>${passed?"PRUEBA SUPERADA":"PRUEBA NO SUPERADA"}</span><h3>${escapeHtml(chosen.outcome)}</h3><p>${escapeHtml(chosen.reason)}</p></div></div>
+ <div class="qs-qa-assertions"><div class="qs-qa-assertions-title"><span>RESULTADOS DEL NUEVO ESCENARIO</span><span>${chosen.rows.filter(x=>x[2]==="pass").length} / ${chosen.rows.length} criterios cumplidos</span></div>
+ ${chosen.rows.map(r=>`<div class="qs-qa-assertion"><span class="${r[2]==="pass"?"ok":"bad"}">${r[2]==="pass"?icon("check",15):"!"}</span><b>${escapeHtml(r[0])}</b><strong>${escapeHtml(r[1])}</strong></div>`).join("")}</div>
+ ${passed?`<div class="qs-qa-learning"><span>LO QUE ACABAS DE DEMOSTRAR</span><p>${escapeHtml(spec.takeaway)}</p></div>`:`<div class="qs-qa-retry-help">Revisa la causa y prueba otra decisión. El criterio se valida cuando también funciona ante este cambio.</div>`}
+ </div>`;
+}
+
+function verificationBody(){
+ const spec=qualitySpec();
+ if(!spec)return "";
+ const q=qualityState(),passed=qualityPassed();
+ return `<div class="qs-qa-workspace">
+ <div class="qs-qa-event">
+  <div class="qs-qa-event-top"><span class="qs-qa-label">SITUACIÓN IMPREVISTA</span><span class="qs-qa-event-flag">${icon("info",16)} Nuevo escenario</span></div>
+  <h3>${escapeHtml(spec.title)}</h3><p>${escapeHtml(spec.event)}</p>
+  <div class="qs-qa-facts">${spec.facts.map(([key,value])=>`<div><small>${escapeHtml(key)}</small><strong>${escapeHtml(value)}</strong></div>`).join("")}</div>
+  ${verificationChart(spec)}
+ </div>
+ <div class="qs-qa-decision">
+  <div class="qs-qa-decision-intro"><span class="qs-qa-label">TU DECISIÓN</span><h3>${escapeHtml(spec.question)}</h3><p>Elige una respuesta y ejecuta la prueba para conocer sus consecuencias.</p></div>
+  <div class="qs-qa-choices">${spec.choices.map((option,i)=>`<button type="button" class="qs-qa-choice ${q.choice===option.id?"chosen":""}" data-a="qaPick" data-v="${escapeHtml(option.id)}" aria-pressed="${q.choice===option.id?"true":"false"}"><span class="qs-qa-choice-id">${String.fromCharCode(65+i)}</span><span><strong>${escapeHtml(option.title)}</strong><small>${escapeHtml(option.desc)}</small></span><span class="qs-qa-radio">${q.choice===option.id?"●":"○"}</span></button>`).join("")}</div>
+  <div class="qs-qa-actions"><button type="button" class="qs-qa-run" data-a="qaRun" ${!q.choice?"disabled":""}>${icon("check",17)} ${q.ran?"Volver a ejecutar la prueba":"Ejecutar prueba"}</button>${q.ran?btn("qaRetry","Probar otra decisión","", "qs-qa-reset"):""}<span>${q.ran?(passed?"Validación completada":"Ajusta tu decisión y repite la prueba"):"Selecciona una decisión para comenzar"}</span></div>
+  ${verificationResult(spec)}
+ </div>
+ </div>`;
+}
+
 function verify(){
- return `${stepHeader()}<div class="qs-confirmed"><div class="qs-confirmed-icon">${icon("check",28)}</div><span class="qs-section-n">04 · COMPROBACIÓN DEL CASO</span><h2>Esta decisión ahora<br>tiene un resultado.</h2><p>${escapeHtml(current().success)}</p></div>${verificationEvidence()}
- ${actionRow(btn("advance",`${state.unit===5?"Ver la transformación completa":`Continuar con ${names[state.unit+1]}`} ${icon("arrow",18)}`,"","qs-primary"))}`;
+ const spec=qualitySpec();
+ if(!spec)return `${stepHeader()}<p>No se encontró la prueba de calidad.</p>`;
+ const passed=qualityPassed();
+ return `${stepHeader()}
+ <section class="qs-qa" aria-label="Prueba de calidad del desarrollo">
+ <div class="qs-qa-header"><div><span class="qs-section-n">04 · PRUEBA DE CALIDAD</span><h2>¿La solución resiste<br>un nuevo escenario?</h2><p>No vamos a repetir el resultado anterior. Esta vez aparece un cambio que no estaba en la práctica. Comprueba si el criterio técnico sigue siendo válido.</p></div><div class="qs-qa-header-side"><span>LA META</span><strong>${escapeHtml(spec.cta)}</strong><small>Una prueba nueva antes de concluir la práctica.</small></div></div>
+ <div class="qs-qa-content">${verificationBody()}</div>
+ </section>
+ ${actionRow(`<button type="button" data-a="advance" class="qs-primary qs-qa-advance" ${passed?"":"disabled"}>${passed?"Práctica superada · continuar":"Supera la prueba para continuar"} ${icon("arrow",18)}</button>`)}`;
 }
+
 function lesson(){
  const screens=[detect,understand,intervene,verify];
  return `<div class="qs-scroll qs-lesson">${screens[state.step]() }
@@ -521,6 +571,18 @@ function render(newView=false){
        state.techJump=false;restoreFocus();store();return;
      }
    }
+   if(!state.home&&!state.journey&&state.step===3){
+     const workspace=frame.querySelector(".qs-qa-content");
+     if(workspace){
+       workspace.innerHTML=verificationBody();
+       const advance=frame.querySelector('[data-a="advance"]');
+       if(advance){
+         advance.disabled=!qualityPassed();
+         advance.innerHTML=(qualityPassed()?"Práctica superada · continuar":"Supera la prueba para continuar")+" "+icon("arrow",18);
+       }
+       restoreFocus();store();return;
+     }
+   }
    if(state.journey){
      const report=frame.querySelector(".qs-result-dashboard");
      if(report){report.innerHTML='<span class="qs-kicker">LA VISTA COMERCIAL DESPUÉS DE MEJORARLA</span>'+dashboard(true,true);restoreFocus();store();return;}
@@ -553,19 +615,20 @@ document.addEventListener("click",event=>{
  case "home":state.home=true;state.journey=false;state.error="";render(true);return;
  case "back":setStep(state.step-1);return;
  case "forward":setStep(state.step+1);return;
- case "arch":state.edits.arch=v;state.error="";break;
- case "model":state.edits.model=v;state.error="";break;
+ case "arch":state.edits.arch=v;state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;state.error="";break;
+ case "model":state.edits.model=v;state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;state.error="";break;
  case "script":{
    if(!["replace","delete","validate"].includes(v))return;
    if(v==="validate"&&!(state.edits.script.delete&&state.edits.script.replace))return;
    if(v!=="validate")state.edits.script.validate=false;
    state.edits.script[v]=!state.edits.script[v];
+   state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;
    state.error="";
    break;
  }
- case "perfPick":{const [field,choice]=v.split("|");if(!["reload","memory","object"].includes(field))return;state.edits.perf[field]=choice;state.error="";break;}
- case "govPick":{const [field,choice]=v.split("|");if(!["owner","metric","test","access"].includes(field))return;state.edits.gov[field]=choice;state.error="";break;}
- case "ux":state.edits.ux=v;state.error="";break;
+ case "perfPick":{state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;const [field,choice]=v.split("|");if(!["reload","memory","object"].includes(field))return;state.edits.perf[field]=choice;state.error="";break;}
+ case "govPick":{state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;const [field,choice]=v.split("|");if(!["owner","metric","test","access"].includes(field))return;state.edits.gov[field]=choice;state.error="";break;}
+ case "ux":state.edits.ux=v;state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;state.error="";break;
  case "region":state.edits.region=v;state.error="";break;
  case "family":state.edits.family=v;state.error="";break;
  case "library":state.library=!state.library;break;
@@ -585,6 +648,20 @@ document.addEventListener("click",event=>{
      .catch(()=>{hit.textContent="No se pudo copiar";});
    return;
  }
+ case "qaPick":{
+   const spec=qualitySpec();
+   if(!spec?.choices.some(item=>item.id===v))return;
+   state.quality[state.unit]={choice:v,ran:false};
+   break;
+ }
+ case "qaRun":{
+   if(!qualityChoice(qualityState().choice))return;
+   state.quality[state.unit].ran=true;
+   break;
+ }
+ case "qaRetry":
+   state.quality[state.unit]={choice:"",ran:false};
+   break;
  case "validate":
    if(!correct()){
      state.error=["Selecciona la estrategia que prepara datos comunes para las tres aplicaciones.","Evita copiar el presupuesto en cada factura. Mantén ambos hechos en su nivel de detalle.","Excluye F001, actualiza F002 y concilia el total con dos facturas vigentes.","Selecciona una medición apropiada para cada síntoma. Revisa los resultados del panel derecho.","Resuelve los cuatro hallazgos con acciones concretas. Revisa la explicación junto a cada uno.","Cambia a la vista por cumplimiento y selecciona la región con menor porcentaje."][state.unit];
@@ -592,7 +669,7 @@ document.addEventListener("click",event=>{
    }
    setStep(3);return;
  case "advance":
-   if(state.step!==3)return;
+   if(state.step!==3||!qualityPassed())return;
    state.completed[state.unit]=true;
    if(state.unit===5){state.journey=true;state.home=false;render(true);}
    else navigate(state.unit+1);
