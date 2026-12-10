@@ -418,7 +418,6 @@ function flagshipLab(ctx,id){
   }
   function handle(a,val,ctx){
     const st=ctx.st,ss=sOf(st);
-    const noScroll=['sxCenter','sxFamily','sxArch','sxModel','sxJoin','sxPerf','sxQa','sxCompare','sxQuiz','sxValidateLab','sxDrawer'].includes(a);
     let done=true;
     switch(a){
       case 'sxHome':st.home=true;ss.space='home';ss.searchOpen=false;break;
@@ -450,7 +449,7 @@ function flagshipLab(ctx,id){
       case 'sxDrawer':ss.drawer=!ss.drawer;break;
       default:done=false;break;
     }
-    if(done&&!noScroll&&typeof window.scrollTo==='function')window.scrollTo({top:0,behavior:'instant'});
+    // Navigation affects only app state; the presentation layer controls its own reading position.
     return done;
   }
   function observe(a,val,st){
