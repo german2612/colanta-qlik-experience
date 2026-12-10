@@ -1,0 +1,173 @@
+
+/* Colanta · buenas prácticas Qlik Sense | Interfaz pedagógica v5 */
+:root{--ql-ink:#17374b;--ql-green:#1c6c53;--ql-leaf:#90bf58;--ql-muted:#607582;--ql-border:#dce7e3;--ql-bg:#f6f9f8;--ql-dark:#102e43}
+.education-root{background:white;min-height:100vh;color:var(--ql-ink)}
+.education-root .consult-hero{min-height:570px}
+.education-root .consult-hero-content{grid-template-columns:1.17fr .83fr}
+.education-root .hero-message h1{max-width:780px;font-size:clamp(44px,4.4vw,72px)}
+.education-root .hero-message p{max-width:720px}
+.education-root .model-illustration{transform:none}
+.edu-intro-banner{padding:32px max(5vw,calc((100vw - 1430px)/2));background:#f1f7f3;border-bottom:1px solid #e1eee6}
+.edu-intro-inner{display:flex;align-items:center;justify-content:space-between;gap:35px}
+.edu-intro-inner p{color:#486576;font-size:14px;line-height:1.8;margin:0;max-width:790px}
+.edu-dataset{white-space:nowrap;display:flex;align-items:center;gap:22px;color:#2f6d4d}
+.edu-dataset div{border-left:1px solid #cadccf;padding-left:19px}
+.edu-dataset strong{font-family:'Plus Jakarta Sans';font-size:25px;display:block;letter-spacing:-1px}
+.edu-dataset span{display:block;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:1.2px;color:#608472;margin-top:6px}
+.edu-section{padding:100px 0}
+.edu-wrap{width:min(1380px,90%);margin:auto}
+.edu-section .kicker{margin-bottom:20px}
+.edu-section h2,.edu-case h2{font-family:'Plus Jakarta Sans';font-size:clamp(34px,3.6vw,55px);letter-spacing:-2px;line-height:1.2;color:#163c50;margin:0 0 22px}
+.edu-lead{max-width:880px;font-size:15px;color:#607687;line-height:1.9;margin:0 0 40px}
+.edu-path{border-top:1px solid #dbe5e0}
+.edu-path-row{border:0;border-bottom:1px solid #dbe5e0;padding:27px 14px;display:grid;grid-template-columns:65px minmax(245px,1.1fr) minmax(280px,1.4fr) 60px;align-items:center;gap:23px;width:100%;text-align:left;background:white;transition:all .25s;position:relative}
+.edu-path-row:hover{background:#edf5ed;padding-left:26px}
+.edu-path-row .step-number{color:#5a9e69;font-size:15px;font-weight:900}
+.edu-path-row strong{font-family:'Plus Jakarta Sans';font-size:clamp(17px,1.5vw,23px);letter-spacing:-.6px}
+.edu-path-row small{font-size:12px;line-height:1.75;color:#60788a}
+.edu-path-row .step-arrow{font-size:25px;color:#3e8e61;width:46px;height:46px;border:1px solid #cdded4;display:grid;place-items:center;transition:all .22s}
+.edu-path-row:hover .step-arrow{background:#1b714f;color:white;border-color:#1b714f;transform:rotate(-45deg)}
+.edu-case{background:#133548;color:white;padding:100px 0}
+.edu-case .kicker{color:#bedf9c}
+.edu-case h2{color:white;max-width:850px}
+.edu-case p{color:#c4d5db;max-width:750px;font-size:15px;line-height:1.9}
+.edu-case-body{display:grid;grid-template-columns:1fr .9fr;gap:60px;align-items:center;margin-top:45px}
+.edu-pipeline{border:1px solid #6a879366;padding:40px;background:#ffffff08}
+.edu-pipeline-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;position:relative}
+.edu-pipeline-step{background:#eff4ed;color:#1c5447;padding:17px 12px;min-height:95px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+.edu-pipeline-step span{font-size:10px;letter-spacing:1.1px;font-weight:800;color:#639273}
+.edu-pipeline-step strong{font-size:15px;font-weight:800}
+.edu-pipeline-step:nth-child(2){background:#b8db8c}
+.edu-pipeline-note{color:#b8d6cc;font-size:12px;line-height:1.75;margin-top:24px}
+.edu-case-question{font-family:'Plus Jakarta Sans';font-size:28px;line-height:1.45;color:#eef5f1;max-width:440px}
+.edu-case-question em{color:#bfdc8e;font-style:normal}
+.edu-summary{display:flex;gap:30px;flex-wrap:wrap;margin-top:28px}
+.edu-summary span{color:#d8e6e2;font-size:12px;font-weight:700;border-left:2px solid #83b865;padding-left:12px}
+.edu-end{padding:80px 0;background:#e9f3e8}
+.edu-end-inner{display:flex;align-items:center;justify-content:space-between;gap:38px}
+.edu-end h2{font-family:'Plus Jakarta Sans';font-size:clamp(27px,3.1vw,45px);letter-spacing:-1.5px;color:#173d4d;margin:0 0 12px}
+.edu-end p{color:#507180;line-height:1.75;margin:0}
+.edu-end button{border:0;background:#174d40;color:#fff;font-size:13px;font-weight:800;padding:20px 25px;white-space:nowrap}
+.edu-end button:hover{background:#146547}
+.edu-topbar{height:83px;display:flex;align-items:center;justify-content:space-between;background:#fff;padding:0 max(4vw,calc((100vw - 1460px)/2));gap:20px;border-bottom:1px solid #e1eae5;position:sticky;top:0;z-index:100;box-shadow:0 6px 28px #1b453d0d}
+.edu-brand{display:flex;align-items:center;gap:14px;border:0;background:transparent;text-align:left;padding:0}
+.edu-brand img{width:75px;height:58px;object-fit:contain}
+.edu-brand strong{display:block;font-size:14px;font-weight:800;color:#193b4c}
+.edu-brand small{display:block;font-weight:800;letter-spacing:1.2px;font-size:10px;color:#718979;margin-top:5px}
+.edu-topactions{display:flex;align-items:center;gap:9px}
+.edu-topactions button{border:0;background:transparent;color:#386078;font-size:12px;font-weight:800;padding:12px 17px}
+.edu-topactions button:hover{background:#edf5ed;color:#1b674b}
+.edu-topactions .edu-special{background:#184c3f;color:white}
+.edu-topactions .edu-special:hover{background:#206b4b;color:white}
+.edu-nav-wrap{background:#0c2e43;overflow-x:auto;scrollbar-width:thin}
+.edu-nav{display:flex;align-items:center;gap:0;max-width:1460px;margin:auto;padding:0 16px;min-width:850px}
+.edu-nav button{flex:1;background:transparent;border:0;border-bottom:3px solid transparent;color:#d0dce3;padding:20px 10px;font-weight:800;letter-spacing:.1px;font-size:11px;white-space:nowrap;transition:all .2s}
+.edu-nav button span{color:#a3ce8d;margin-right:8px}
+.edu-nav button:hover{background:#214558;color:white}
+.edu-nav button.active{background:#fff;color:#184b43;border-color:#87b965}
+.edu-nav button.active span{color:#407c54}
+.edu-topic-hero{background:linear-gradient(111deg,#17364b,#165342);padding:54px 0 47px;color:white;position:relative;overflow:hidden}
+.edu-topic-hero:after{content:'';position:absolute;right:-200px;top:-370px;width:850px;height:900px;border:80px solid #ffffff09;border-radius:50%}
+.edu-topic-hero-inner{width:min(1360px,90%);margin:auto;position:relative;z-index:1}
+.edu-topic-eyebrow{font-size:11px;font-weight:800;letter-spacing:2px;color:#c9e9a7;text-transform:uppercase}
+.edu-topic-hero h1{font-family:'Plus Jakarta Sans';font-size:clamp(33px,3.8vw,57px);letter-spacing:-2.25px;margin:17px 0;line-height:1.14;max-width:1090px}
+.edu-topic-hero p{font-size:15px;color:#d1e5e0;max-width:1000px;line-height:1.8;margin:0}
+.edu-phasebar{background:white;border-bottom:1px solid #e2ebe5}
+.edu-phase-inner{max-width:1360px;width:90%;margin:auto;display:flex;align-items:center;gap:30px}
+.edu-phase-inner button{border:0;border-bottom:3px solid transparent;background:transparent;color:#617583;font-weight:800;font-size:13px;padding:23px 8px;display:flex;align-items:center;gap:12px}
+.edu-phase-inner button b{background:#ebf1ec;color:#668b6b;width:28px;height:28px;border-radius:50%;display:grid;place-items:center}
+.edu-phase-inner button.active{color:#19684e;border-color:#75ae5f}.edu-phase-inner button.active b{background:#216b50;color:#fff}
+.edu-stage{background:#f8faf8;min-height:65vh;padding:60px 0 85px}
+.edu-stage-inner{width:min(1360px,90%);margin:auto;animation:eduEnter .5s cubic-bezier(.2,.8,.2,1) both}
+@keyframes eduEnter{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.edu-guide-grid{display:grid;grid-template-columns:285px minmax(0,1fr);gap:50px}
+.edu-guide-index{align-self:start;position:sticky;top:118px}
+.edu-index-heading{font-size:10px;letter-spacing:1.6px;color:#668a72;font-weight:900;margin-bottom:18px;text-transform:uppercase}
+.edu-concept-select{width:100%;border:0;background:transparent;text-align:left;padding:17px 12px;border-left:3px solid transparent;border-bottom:1px solid #dce7e1;transition:all .2s}
+.edu-concept-select b{display:block;font-family:'Plus Jakarta Sans';color:#254e59;font-size:14px;line-height:1.4}
+.edu-concept-select small{display:block;margin-top:8px;color:#70818b;font-size:11px}
+.edu-concept-select:hover{background:#edf5ec}
+.edu-concept-select.active{border-left-color:#64a75b;background:#e8f3e9}
+.edu-lesson{background:#fff;border:1px solid #e0e9e5;box-shadow:0 17px 50px #113f3509;padding:clamp(28px,4vw,54px)}
+.edu-section-counter{color:#4a9667;text-transform:uppercase;letter-spacing:1.7px;font-size:11px;font-weight:900}
+.edu-lesson h2{font-family:'Plus Jakarta Sans';font-size:clamp(30px,3.1vw,45px);letter-spacing:-1.45px;color:#163e4f;margin:17px 0 22px;line-height:1.22}
+.edu-bodycopy{font-size:15px;line-height:2;color:#526978;margin:0 0 31px;max-width:900px}
+.edu-concept-case{background:#edf5ef;border-left:4px solid #85b65d;padding:24px 29px;margin:32px 0;color:#32536a;font-size:14px;line-height:1.85}
+.edu-concept-case strong{display:block;color:#246d4d;letter-spacing:1.1px;font-size:10px;margin-bottom:8px}
+.edu-riskdecision{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:30px;border-top:1px solid #e3e8e6;border-bottom:1px solid #e3e8e6}
+.edu-riskdecision>div{padding:27px 30px}
+.edu-riskdecision>div:first-child{background:#f7f7f3;border-right:1px solid #e3e8e6}
+.edu-riskdecision>div:last-child{background:#f0f7ef}
+.edu-riskdecision h3{font-family:'Plus Jakarta Sans';font-size:17px;letter-spacing:-.5px;margin:0 0 13px}
+.edu-riskdecision .risk h3{color:#8b5844}
+.edu-riskdecision .decision h3{color:#1f704c}
+.edu-riskdecision p{color:#536878;font-size:13px;line-height:1.9;margin:0}
+.edu-code-study{margin:36px 0 25px;background:#102f40}
+.edu-code-head{padding:15px 21px;border-bottom:1px solid #ffffff2a;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.edu-code-head span{color:#d8e7e2;font-weight:800;font-size:11px;letter-spacing:1.2px}
+.edu-code-buttons{display:flex;gap:5px}
+.edu-code-buttons button{background:transparent;border:1px solid #ffffff35;color:#c1d2d5;font-size:10px;font-weight:800;padding:9px 12px}
+.edu-code-buttons button.active{background:#99c96f;color:#153828;border-color:#99c96f}
+.edu-code-study pre{white-space:pre-wrap;margin:0;padding:26px 24px 31px;color:#e0f4e4;line-height:1.75;font-size:12.5px;font-family:Consolas,'Courier New',monospace;tab-size:2;word-break:break-word;min-height:150px}
+.edu-validation{border-top:1px solid #dee8e3;padding-top:23px;display:flex;gap:25px;align-items:start;justify-content:space-between}
+.edu-validation p{font-size:13px;color:#506b76;line-height:1.9;margin:7px 0 0}
+.edu-validation a{font-size:11px;color:#216a4b;text-decoration:underline;font-weight:800;white-space:nowrap}
+.edu-guide-footer{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-top:34px}
+.edu-btn{border:0;background:#17634b;color:white;font-weight:800;padding:16px 23px;font-size:12px;transition:transform .2s,background .2s}
+.edu-btn:hover{transform:translateY(-2px);background:#0f4c3c}
+.edu-btn.light{border:1px solid #b9d4bd;background:white;color:#26704e}
+.edu-btn.light:hover{background:#edf5ee}
+.edu-guide-overview{margin-top:26px;border:1px solid #dce9df;background:#f0f7ed;padding:25px}
+.edu-guide-overview h3{color:#1d5a45;font-size:16px;margin:0 0 12px}
+.edu-guide-overview ul{margin:0;padding-left:18px;color:#4b6e6b;font-size:13px;line-height:1.9}
+.edu-practice-layout{display:grid;grid-template-columns:240px minmax(0,1fr);gap:28px}
+.edu-practice-picker{position:sticky;top:106px;align-self:start}
+.edu-practice-picker h2{font-family:'Plus Jakarta Sans';font-size:18px;color:#193d4d;line-height:1.4;margin:0 0 18px}
+.edu-lab-button{display:block;width:100%;border:1px solid #dce5e0;border-bottom:0;background:white;text-align:left;padding:17px 15px;transition:all .2s}
+.edu-lab-button:last-of-type{border-bottom:1px solid #dce5e0}
+.edu-lab-button:hover{background:#eff6ed}
+.edu-lab-button.active{background:#173f4d;color:white;border-color:#173f4d}
+.edu-lab-button b{display:block;font-size:13px;line-height:1.45}
+.edu-lab-button span{font-size:11px;line-height:1.65;display:block;color:#678078;margin-top:8px}
+.edu-lab-button.active span{color:#bed2ce}
+.edu-lab-explanation{margin-top:23px;background:#ebf4ec;padding:23px 25px;border-left:3px solid #76b15a}
+.edu-lab-explanation h3{margin:0 0 10px;font-size:17px;color:#1b5b49}
+.edu-lab-explanation p{font-size:13px;color:#506777;line-height:1.9;margin:0}
+.edu-lab-check{margin-top:18px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.edu-lab-check button{border:1px solid #b7d0bc;background:white;color:#226a4a;padding:12px 16px;font-size:12px;font-weight:800}
+.edu-lab-check button:hover{background:#edf6eb}
+.edu-practice-layout .panel{border-radius:0;box-shadow:0 14px 48px #13473a0c}
+.edu-practice-layout .panelhead{border-radius:0}
+.edu-check-screen{max-width:1020px;margin:0 auto}
+.edu-check-header h2{font-family:'Plus Jakarta Sans';font-size:clamp(28px,3vw,46px);color:#133a4d;letter-spacing:-1.2px;margin:13px 0}
+.edu-check-header p{color:#5e7380;font-size:15px;line-height:1.85;max-width:880px}
+.edu-question{border-top:1px solid #d9e6df;margin-top:35px;padding-top:30px}
+.edu-question h3{font-family:'Plus Jakarta Sans';font-size:20px;color:#194653;letter-spacing:-.45px;line-height:1.45;margin:10px 0 19px}
+.edu-question-label{font-size:10px;font-weight:900;letter-spacing:1.5px;color:#38845c}
+.edu-choice-list{display:grid;gap:10px}
+.edu-choice{border:1px solid #d5e3dc;background:white;color:#254f60;text-align:left;padding:17px 21px;display:flex;gap:15px;align-items:start;line-height:1.6;font-size:13px;font-weight:700;transition:all .2s}
+.edu-choice:hover{border-color:#7aaa77;background:#f7fbf4}
+.edu-choice.chosen{background:#eaf5e7;border-color:#8ab274}
+.edu-choice.incorrect{background:#fcf3ef;border-color:#d9a68b}
+.edu-choice b{display:grid;place-items:center;background:#ebf1ec;color:#6d8a7b;width:24px;height:24px;flex:0 0 24px;font-size:11px}
+.edu-feedback{margin-top:13px;border-left:4px solid #77af62;background:#e9f4e9;padding:17px 20px;font-size:13px;line-height:1.85;color:#2d6c4c}
+.edu-feedback.fail{border-left-color:#c19a76;background:#faf3ec;color:#936440}
+.edu-assessment-bottom{margin-top:36px;padding:26px 30px;background:#17394a;color:white;display:flex;align-items:center;justify-content:space-between;gap:25px}
+.edu-assessment-bottom strong{font-family:'Plus Jakarta Sans';font-size:18px}
+.edu-assessment-bottom p{color:#bbd4d0;font-size:12px;line-height:1.8;margin:8px 0 0}
+.edu-assessment-bottom button{background:#a8d27d;border:0;color:#163b30;padding:14px 18px;font-weight:900;white-space:nowrap;font-size:12px}
+.edu-assessment-bottom button:disabled{opacity:.45;cursor:not-allowed}
+.edu-branch-nav{width:min(1360px,90%);margin:0 auto;padding:25px 0 40px;display:flex;align-items:center;justify-content:space-between;gap:15px;border-top:1px solid #dce7e2}
+.edu-branch-nav button{border:0;background:transparent;font-weight:800;font-size:12px;color:#2d6c4c;padding:13px 0}
+.edu-stage .panel{border-radius:0}
+.edu-final-head{border-bottom:1px solid #dce8df;padding-bottom:24px;margin-bottom:25px}
+.edu-final-head h2{font-family:'Plus Jakarta Sans';font-size:32px;margin:14px 0;color:#173f51}
+.edu-final-head p{color:#5b7580;line-height:1.85}
+.edu-final-steps{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.edu-final-steps span{background:#eaf2e7;padding:9px 14px;color:#426a57;font-size:11px;font-weight:800}
+.edu-final-actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px}
+.edu-final-actions button{border:1px solid #a8c6ad;color:#225d47;background:white;padding:14px 20px;font-size:12px;font-weight:800}
+@media(max-width:1100px){.edu-guide-grid{grid-template-columns:235px 1fr;gap:20px}.edu-practice-layout{grid-template-columns:210px 1fr}.edu-lesson{padding:31px}.edu-intro-inner{display:block}.edu-dataset{margin-top:20px}.edu-case-body{gap:20px}}
+@media(max-width:840px){.edu-brand strong{font-size:11px}.edu-brand img{width:53px;height:45px}.edu-topbar{height:69px;padding:0 15px}.edu-topactions button{font-size:11px;padding:9px}.edu-nav{padding:0 8px}.edu-topic-hero{padding:39px 0}.edu-phase-inner{gap:8px}.edu-phase-inner button{font-size:11px;gap:7px;padding:18px 5px}.edu-guide-grid,.edu-practice-layout{display:block}.edu-guide-index,.edu-practice-picker{position:static;margin-bottom:26px}.edu-concept-select{width:32.5%;display:inline-block;vertical-align:top;border:1px solid #dce7e1;min-height:100px}.edu-concept-select b{font-size:12px}.edu-lab-button{display:inline-block;width:49%;min-height:110px;vertical-align:top;border:1px solid #dce5e0}.edu-riskdecision{grid-template-columns:1fr}.edu-riskdecision>div:first-child{border-right:0;border-bottom:1px solid #e3e8e6}.edu-case-body{grid-template-columns:1fr}.edu-case-question{font-size:23px}.edu-intro-banner{padding:26px}.edu-path-row{grid-template-columns:40px 1fr 44px}.edu-path-row small{grid-column:2;grid-row:2}.edu-path-row .step-arrow{grid-row:1;grid-column:3}.edu-end-inner{display:block}.edu-end button{margin-top:20px}}
+@media(max-width:550px){.edu-section{padding:60px 0}.edu-wrap{width:92%}.edu-intro-inner p{font-size:13px}.edu-dataset{gap:12px}.edu-dataset strong{font-size:20px}.edu-dataset div{padding-left:12px}.edu-section h2,.edu-case h2{font-size:33px}.edu-path-row{padding:17px 9px;gap:9px}.edu-path-row strong{font-size:17px}.edu-path-row small{font-size:11px}.edu-topic-hero-inner,.edu-phase-inner,.edu-stage-inner,.edu-branch-nav{width:92%}.edu-topic-hero h1{font-size:34px;letter-spacing:-1.1px}.edu-topic-hero p{font-size:13px}.edu-phase-inner button{font-size:10px}.edu-phase-inner button b{width:22px;height:22px}.edu-stage{padding:28px 0 50px}.edu-concept-select{width:100%;min-height:0;padding:13px}.edu-concept-select small{display:none}.edu-lesson{padding:23px 19px}.edu-lesson h2{font-size:30px}.edu-bodycopy{font-size:14px}.edu-riskdecision>div{padding:22px}.edu-code-head{display:block}.edu-code-buttons{margin-top:12px}.edu-code-study pre{font-size:11px;padding:19px}.edu-validation{display:block}.edu-validation a{display:inline-block;margin-top:15px}.edu-guide-footer{display:block}.edu-guide-footer button{width:100%;margin-bottom:9px}.edu-lab-button{width:100%;min-height:0}.edu-question h3{font-size:18px}.edu-assessment-bottom{display:block}.edu-assessment-bottom button{margin-top:16px;width:100%}.edu-branch-nav{display:block}.edu-branch-nav button{padding-right:17px}.edu-summary{gap:8px}.edu-summary span{display:block;width:100%;padding-bottom:7px}}
+@media(prefers-reduced-motion:reduce){.edu-stage-inner{animation:none}.edu-path-row,.edu-btn,.edu-concept-select{transition:none}}
