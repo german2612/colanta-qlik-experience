@@ -1,65 +1,72 @@
-# Qlik Sense Practice Studio · Colanta
+# Qlik Studio · Colanta — aplicación evolutiva de buenas prácticas
 
-**Aplicación web interactiva con apariencia y navegación de producto**, creada para enseñar y aplicar buenas prácticas de desarrollo en Qlik Sense. Se presenta como un estudio de desarrollo: no como presentación, página promocional ni material para un instructor.
+Aplicación interactiva de aprendizaje técnico desarrollada para Colanta, con un caso ficticio de distribución láctea que **evoluciona a medida que se corrigen seis problemas de desarrollo**. La interfaz está diseñada como espacio de trabajo de producto y no como sitio promocional o presentación para un expositor.
 
-## Experiencia v6
+## Estructura funcional
 
-- **Centro de desarrollo:** panorama de seis áreas y monitor comercial que responde a filtros sobre ventas sintéticas.
-- **Fundamentos:** 36 conceptos técnicos (seis por práctica), diagramas manipulables, ejemplos de negocio y fragmentos de script comparados antes/después. Cada concepto indica riesgo, recomendación y evidencia esperada.
-- **Laboratorios:** 23 prácticas, con una misión explícita, simulador y panel de verificación. Seis experiencias principales se rediseñaron como mesas de trabajo especializadas.
-- **Comprobación:** 12 decisiones comentadas (dos por práctica). El avance se conserva en sesión.
-- **Auditoría final:** cinco casos técnicos con evaluación y checklist descargable.
-- **Herramientas:** explorador de datos, biblioteca de términos y búsqueda de conceptos (Ctrl+K).
+La barra lateral permite acceder a las seis áreas. Arriba se alterna entre **Diagnóstico** (errores intencionales), **Laboratorio** (versión que se mejora al completar retos) y **Referencia** (resultado esperado). El menú, la cabecera y la selección de versión permanecen fijos; **solo se desplaza el panel central**. No se utilizan transiciones globales que muevan toda la página al cambiar de concepto o pulsar «Siguiente».
 
-### Las seis prácticas
+Cada práctica incluye: caso inicial, seis fundamentos técnicos desarrollados (36 en total), comparador de Qlik Script, mapa interactivo riesgo/buena práctica, reto y criterio de validación. La aplicación contiene 14 retos guiados, repartidos en las seis áreas.
 
-1. Arquitectura y organización de datos: fuentes, capas, QVD e incrementalidad.
-2. Modelamiento y motor asociativo: asociaciones, llaves, granularidad, presupuestos y selecciones.
-3. Scripts de carga y transformación: estructura, JOIN/KEEP/Mapping, claves, fechas y pruebas.
-4. Rendimiento y optimización: cardinalidad, memoria, evaluación de objetos y protocolo de pruebas.
-5. Estándares, documentación y mantenimiento: calidad, indicadores, seguridad, Section Access y operación.
-6. Visualización y experiencia: jerarquía, contexto, gráficos, escalas, selección y patrón DAR.
+| Área | Retos del caso |
+| --- | --- |
+| Arquitectura y organización de datos | El arquitecto de datos; ¿Dónde se rompió el dato? |
+| Modelamiento y motor asociativo | El presupuesto multiplicado; Exploración de lo excluido; Desafío de fechas |
+| Scripts y transformación | Duelo de scripts; Incremental bajo presión; El script que falla silenciosamente |
+| Rendimiento | Consultorio de rendimiento; Optimización medible |
+| Estándares y mantenimiento | Auditoría cruzada de código; Construyamos nuestro estándar |
+| Visualización y UX | Rescata el dashboard; Prueba de usuario sin instrucciones |
 
-## Caso común
+## Caso de validación del presupuesto
 
-Operación ficticia de productos lácteos, con 1.570 ventas, 24 presupuestos, cuatro centros y catálogos sintéticos. Las ventas tienen granularidad por transacción-producto y los presupuestos por centro-mes. Este contraste permite enseñar por qué las decisiones técnicas pueden afectar los resultados de negocio.
+Se reproduce exactamente el problema de modelamiento del diseño pedagógico:
 
-**No hay integración con sistemas reales de Colanta ni acceso a datos privados.** Los ejercicios son cálculos educativos implementados en JavaScript; no ejecutan el motor Qlik Sense. Los índices de rendimiento son abstractos, no predicciones de RAM, bytes o tiempos.
+| Registro | Producto | Ventas | Presupuesto en el producto |
+| --- | --- | ---: | ---: |
+| F001 | P01 | $2.000.000 | P01 → $4.000.000 |
+| F002 | P01 | $1.000.000 | P01 → $4.000.000 |
+| F003 | P02 | $2.000.000 | P02 → $2.500.000 |
 
-## Implementación
+**Control correcto:** ventas $5.000.000, presupuesto $6.500.000, cumplimiento 76,92 %.
 
-El sitio se sirve como aplicación estática desde Vercel con código fuente en GitHub:
+**Con JOIN incorrecto:** presupuesto repetido por factura $10.500.000 y cumplimiento 47,62 %. El laboratorio permite corregir la estrategia y ver el cambio inmediatamente. El caso enseña a respetar la granularidad **producto-región-mes** del presupuesto, distinta del detalle factura-producto.
 
-- `index.html`: estructura y simuladores originales reutilizados.
-- `curriculum-v5.js`: currículo técnico de referencia.
-- `studio-v6-content.js`: 18 conceptos nuevos y glosario, complementa a 36.
-- `studio-v6.js`: interfaz principal, flujo de práctica, misión, datos y verificador.
-- `studio-v6.css`: diseño de aplicación, layout adaptable, transiciones y talleres especializados.
-- `experience-v4.css` y `curriculum-v5.css`: estilos heredados para simuladores no migrados.
+## Dataset
 
-El repositorio utiliza HTML, CSS y JavaScript sin dependencia de un proceso de compilación ni credenciales. Para servirlo localmente ejecuta `python -m http.server 8080` desde la raíz y visita `http://localhost:8080`. Abrir `index.html` directamente desde disco no es el método recomendado porque otros módulos JS se cargan por rutas relativas.
+El entorno genera datos **sintéticos**, de forma reproducible, para regiones, productos, familias, clientes, ventas, devoluciones y presupuestos. No se extrae ni se expone información operativa real de Colanta.
 
-## Validación realizada
+Los ejemplos y reglas muestran conceptos técnicos de Qlik Sense, pero el entorno se ejecuta en JavaScript y **no utiliza el motor Qlik Sense real ni ejecuta un script Qlik en un servidor**. Los indicadores de rendimiento de los ejercicios son ilustraciones, no benchmarks.
 
-- Inicio, seis módulos, 36 conceptos y 23 accesos a talleres.
-- Casos interactivos destacados para arquitectura, asociación, JOIN, rendimiento, gobierno y visualización.
-- Doce preguntas con retroalimentación por práctica, auditoría final y herramientas de datos.
-- Búsqueda y enlaces entre etapas.
-- Sintaxis JavaScript verificada en la versión publicada.
+## Archivos de la versión actual
 
-**Alcance de estas verificaciones:** pruebas automatizadas de renderizado, estado y flujo de acciones. Se requiere una inspección visual final en navegador real y pruebas específicas en Qlik Engine antes de usar patrones conceptuales como código productivo.
+- `index.html`: shell mínimo de la nueva aplicación.
+- `colanta-evolving-v7.js`: estado del caso, datos ficticios, navegación y 14 retos con validación.
+- `colanta-evolving-v7.css`: interfaz fija, diseño adaptable y panel central con desplazamiento independiente.
+- `curriculum-v5.js`: fundamentos y ejemplos de código del programa.
+- `studio-v6-content.js`: 18 ampliaciones técnicas para un total de 36 conceptos.
+- `assets/colanta-logo.svg`: identidad gráfica suministrada en el desarrollo anterior.
 
-## Documentación técnica oficial
+La aplicación es estática y se puede publicar mediante la integración GitHub → Vercel, sin compilación ni servidor de datos. Para desarrollo local, utilizar un servidor HTTP estático.
 
-- [Qlik Cloud · documentación general](https://help.qlik.com/en-US/cloud-services/)
-- [Modelo de datos y rendimiento](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/DataModeling/view-data-model.htm)
-- [Optimización de aplicaciones](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Apps/app-performance.htm)
-- [Buenas prácticas de visualización](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/create-viz-best-practices.htm)
+## Pruebas realizadas
 
-## Versiones
+- Sintaxis y carga de JavaScript.
+- Navegación y renderizado del espacio de trabajo.
+- Alternancia de las tres versiones de la aplicación.
+- Datos y métricas iniciales/corregidas del caso presupuestal.
+- Filtros de familia, región y período.
+- Navegación por conceptos, mapas, comparación de scripts y retos.
+- Validación de decisiones y continuidad de los seis módulos.
+- Conservación del desplazamiento en cambios de opciones, sin scroll global.
+- Adaptación CSS para escritorio y dispositivos compactos.
 
-- `main`: interfaz de producto v6.
-- `respaldo-v5`: currículo y diseño anterior.
-- `respaldo-v3`: interfaz previa.
+Queda pendiente la inspección visual exhaustiva en navegadores físicos y la validación de scripts conceptuales directamente en Qlik. No usar las simulaciones como evidencia de performance productiva.
 
-Los commits en `main` se despliegan automáticamente al proyecto Vercel conectado.
+## Recursos oficiales
+
+- [Qlik Help](https://help.qlik.com/en-US/cloud-services/)
+- [Modelo de datos](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/DataModeling/view-data-model.htm)
+- [QVD](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Scripting/QVD-files-scripting.htm)
+- [Visualización](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/create-viz-best-practices.htm)
+
+La versión previa permanece en las ramas de respaldo.
