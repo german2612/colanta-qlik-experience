@@ -203,7 +203,7 @@ ${e.script.validate?"// 3. Verificar conteos e importes; TRACE":"// PENDIENTE: c
 function intervene(){
  const can=correct();
  return `${stepHeader()}<div class="qs-experiment"><div class="qs-experiment-header"><div><span class="qs-section-n">03 · TOMA UNA DECISIÓN</span><h2>Ahora trabaja sobre<br>la solución.</h2><p>Modifica la propuesta y observa las consecuencias en el mismo caso.</p></div><div class="qs-lab-index">${icon("wrench",24)}<span>LABORATORIO<br><strong>${names[state.unit]}</strong></span></div></div><div class="qs-experiment-surface">${experimentBody()}</div></div>
- ${state.error?`<div class="qs-inline-error" role="status">${icon("info",18)} ${escapeHtml(state.error)}</div>`:""}
+ <div class="qs-inline-error" role="status" ${state.error?"":"hidden"}>${state.error?`${icon("info",18)} ${escapeHtml(state.error)}`:""}</div>
  ${actionRow(btn("validate",`Comprobar mi solución ${icon("arrow",18)}`,"",`qs-primary ${can?"":"qs-primary-ready"}`))}`;
 }
 function verificationEvidence(){
@@ -235,26 +235,42 @@ function resultScreen(){
 }
 const frame=document.getElementById("qs-frame");
 function render(newView=false){
- sidebar();
- const oldScroll=frame.querySelector(".qs-scroll");
- const priorPos=oldScroll?.scrollTop||0;
  const focused=document.activeElement;
  const focusedAction=focused?.dataset?.a;
  const focusedValue=focused?.dataset?.v;
+ function restoreFocus(){
+   if(!focusedAction)return;
+   const candidate=Array.from(frame.querySelectorAll("[data-a]")).find(el=>el.dataset.a===focusedAction&&el.dataset.v===focusedValue);
+   if(candidate)try{candidate.focus({preventScroll:true})}catch(e){}
+ }
+ if(!newView){
+   if(!state.home&&!state.journey&&state.step===2){
+     const lab=frame.querySelector(".qs-experiment-surface");
+     const inline=frame.querySelector(".qs-inline-error");
+     if(lab&&inline){
+       // Update only the experiment, never the scroll container or its parent.
+       lab.innerHTML=experimentBody();
+       inline.hidden=!state.error;
+       inline.innerHTML=state.error?icon("info",18)+" "+escapeHtml(state.error):"";
+       restoreFocus();store();return;
+     }
+   }
+   if(!state.home&&!state.journey&&state.step===1){
+     const library=frame.querySelector(".qs-deep");
+     if(library){library.outerHTML=conceptLibrary();restoreFocus();store();return;}
+   }
+   if(state.journey){
+     const report=frame.querySelector(".qs-result-dashboard");
+     if(report){report.innerHTML='<span class="qs-kicker">LA VISTA COMERCIAL DESPUÉS DE MEJORARLA</span>'+dashboard(true,true);restoreFocus();store();return;}
+   }
+ }
+ sidebar();
+ const priorPos=frame.querySelector(".qs-scroll")?.scrollTop||0;
  const next=state.home?home():state.journey?resultScreen():lesson();
- if(newView){
-   // Replace scrolling element, not the fixed sidebar or app header.
-   frame.innerHTML=next;
- }else{
-   // Preserve its scroll position for choices, filters, checkboxes and disclosures.
-   frame.innerHTML=next;
-   const scroll=frame.querySelector(".qs-scroll");
-   if(scroll)scroll.scrollTop=priorPos;
- }
- if(!newView&&focusedAction){
-   const nextFocus=Array.from(frame.querySelectorAll("[data-a]")).find(el=>el.dataset.a===focusedAction&&el.dataset.v===focusedValue);
-   if(nextFocus)try{nextFocus.focus({preventScroll:true})}catch(err){}
- }
+ // Fixed app layout and header stay mounted; no View Transitions or scroll animations.
+ frame.innerHTML=next;
+ if(!newView){const view=frame.querySelector(".qs-scroll");if(view)view.scrollTop=priorPos;}
+ restoreFocus();
  store();
 }
 function navigate(index){
