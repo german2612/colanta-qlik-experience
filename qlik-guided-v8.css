@@ -432,3 +432,100 @@ svg{flex-shrink:0}
 
 /* Inline feedback is not allocated space until it is needed. */
 .qs-inline-error[hidden]{display:none!important}
+
+
+/* v8.4 — Three distinct layers: persistent topbar, reading pane, independent nav rail.
+   The rail never occupies or overlaps space inside .qs-scroll. */
+.qs-frame{
+ display:flex;
+ flex-direction:column;
+ min-width:0;
+ min-height:0;
+ height:100%;
+ overflow:hidden;
+}
+.qs-frame>.qs-scroll{
+ flex:1 1 auto;
+ height:auto;
+ min-height:0;
+ overflow-x:hidden;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+ overflow-anchor:none;
+ scrollbar-gutter:stable;
+}
+.qs-frame>.qs-lesson-actions,
+.qs-action-dock{
+ position:relative!important;
+ inset:auto!important;
+ bottom:auto!important;
+ top:auto!important;
+ flex:0 0 auto;
+ width:100%;
+ min-height:76px;
+ margin:0!important;
+ padding:12px clamp(23px,3.5vw,56px)!important;
+ border-top:1px solid #dce9df;
+ border-bottom:0;
+ background:#fff!important;
+ backdrop-filter:none!important;
+ box-shadow:0 -5px 22px rgba(22,66,45,.055);
+ z-index:2;
+}
+.qs-lesson{
+ display:block;
+ min-height:0;
+ padding-bottom:27px;
+}
+.qs-lesson-footer{
+ margin-top:32px;
+}
+.qs-learning-main,
+.qs-learning-side,
+.qs-learning-cards,
+.qs-key-idea,
+.qs-deep,
+.qs-visual{
+ min-width:0;
+}
+.qs-learning{
+ align-items:start;
+}
+@media (min-width:900px) and (max-height:900px){
+ .qs-lesson{
+   padding-top:clamp(18px,2.5vh,28px);
+   padding-bottom:18px;
+ }
+ .qs-lesson-title{padding-bottom:9px}
+ .qs-lesson-title h1{
+   font-size:clamp(25px,2.7vw,39px);
+   margin:6px 0 7px;
+ }
+ .qs-journey-steps{
+   margin:6px 0 12px;
+ }
+ .qs-journey-steps>div{padding:8px 7px 4px}
+ .qs-learning-main h2,
+ .qs-present-copy h2{font-size:clamp(23px,2.35vw,35px);margin:10px 0 13px}
+ .qs-learning-main>p{line-height:1.75}
+ .qs-learning-cards{margin-top:16px}
+ .qs-learning-cards article{padding:13px 15px}
+ .qs-key-idea{margin-top:10px;padding:13px 17px}
+ .qs-learning-side{padding:13px}
+ .qs-lesson-footer{margin-top:21px}
+}
+@media (max-width:600px){
+ .qs-action-dock{
+   min-height:65px;
+   padding:10px 13px!important;
+ }
+ .qs-lesson{padding-bottom:19px}
+ .qs-lesson-actions .qs-primary,
+ .qs-lesson-actions .qs-secondary{
+   min-height:44px;
+ }
+}
+@media (max-height:600px){
+ .qs-action-dock{min-height:57px;padding-top:6px!important;padding-bottom:6px!important}
+ .qs-lesson{padding-bottom:15px}
+}
