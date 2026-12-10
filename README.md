@@ -1,72 +1,78 @@
-# Qlik Studio · Colanta — aplicación evolutiva de buenas prácticas
+# Qlik Studio · Colanta
 
-Aplicación interactiva de aprendizaje técnico desarrollada para Colanta, con un caso ficticio de distribución láctea que **evoluciona a medida que se corrigen seis problemas de desarrollo**. La interfaz está diseñada como espacio de trabajo de producto y no como sitio promocional o presentación para un expositor.
+Aplicación interactiva de **buenas prácticas de desarrollo en Qlik Sense** con un recorrido didáctico basado en un mismo caso comercial ficticio.
 
-## Estructura funcional
+## Entra, entiende y trabaja
 
-La barra lateral permite acceder a las seis áreas. Arriba se alterna entre **Diagnóstico** (errores intencionales), **Laboratorio** (versión que se mejora al completar retos) y **Referencia** (resultado esperado). El menú, la cabecera y la selección de versión permanecen fijos; **solo se desplaza el panel central**. No se utilizan transiciones globales que muevan toda la página al cambiar de concepto o pulsar «Siguiente».
+La experiencia evita menús y modos de aprendizaje paralelos. Una sola acción principal orienta cada práctica:
 
-Cada práctica incluye: caso inicial, seis fundamentos técnicos desarrollados (36 en total), comparador de Qlik Script, mapa interactivo riesgo/buena práctica, reto y criterio de validación. La aplicación contiene 14 retos guiados, repartidos en las seis áreas.
+**Detectar → Comprender → Intervenir → Verificar**
 
-| Área | Retos del caso |
-| --- | --- |
-| Arquitectura y organización de datos | El arquitecto de datos; ¿Dónde se rompió el dato? |
-| Modelamiento y motor asociativo | El presupuesto multiplicado; Exploración de lo excluido; Desafío de fechas |
-| Scripts y transformación | Duelo de scripts; Incremental bajo presión; El script que falla silenciosamente |
-| Rendimiento | Consultorio de rendimiento; Optimización medible |
-| Estándares y mantenimiento | Auditoría cruzada de código; Construyamos nuestro estándar |
-| Visualización y UX | Rescata el dashboard; Prueba de usuario sin instrucciones |
+- Detectar: observar el error en la aplicación comercial.
+- Comprender: conectar el problema con fundamentos y ejemplos de Qlik Script; una biblioteca opcional contiene 36 conceptos técnicos desarrollados.
+- Intervenir: modificar el modelo, las reglas, las mediciones o la interfaz mediante controles propios del caso.
+- Verificar: revisar las consecuencias y avanzar al siguiente problema.
 
-## Caso de validación del presupuesto
+El progreso de seis prácticas se guarda localmente en el navegador. Se puede explorar cada práctica desde la navegación lateral; la ruta sugerida es avanzar en orden.
 
-Se reproduce exactamente el problema de modelamiento del diseño pedagógico:
+## Contenido técnico
 
-| Registro | Producto | Ventas | Presupuesto en el producto |
-| --- | --- | ---: | ---: |
-| F001 | P01 | $2.000.000 | P01 → $4.000.000 |
-| F002 | P01 | $1.000.000 | P01 → $4.000.000 |
-| F003 | P02 | $2.000.000 | P02 → $2.500.000 |
+| Práctica | Problema concreto | Experimento |
+|---|---|---|
+| Arquitectura y organización de datos | Consultas y reglas duplicadas | Cambiar conexiones individuales por extracción compartida y QVD |
+| Modelamiento y motor asociativo | Presupuesto replicado por un JOIN | Comparar hechos separados frente a unión física con granularidades distintas |
+| Scripts y transformación | Correcciones y anulaciones ignoradas | Construir una carga incremental que gestione cambios, bajas y controles |
+| Rendimiento | Recarga, memoria y latencia confundidas | Definir mediciones comparables para los tres síntomas |
+| Estándares, documentación y mantenimiento | Dos definiciones de Ventas Netas | Completar una auditoría de métricas, responsables, pruebas y accesos |
+| Visualización y experiencia de usuario | Dashboard saturado sin respuestas | Simplificar la interfaz y explorar indicadores con filtros calculados |
 
-**Control correcto:** ventas $5.000.000, presupuesto $6.500.000, cumplimiento 76,92 %.
+Los laboratorios modifican el resultado visible, no solo seleccionan respuestas de opción múltiple.
 
-**Con JOIN incorrecto:** presupuesto repetido por factura $10.500.000 y cumplimiento 47,62 %. El laboratorio permite corregir la estrategia y ver el cambio inmediatamente. El caso enseña a respetar la granularidad **producto-región-mes** del presupuesto, distinta del detalle factura-producto.
+### Control de modelamiento
 
-## Dataset
+Caso sintético de Norte, enero de 2026:
 
-El entorno genera datos **sintéticos**, de forma reproducible, para regiones, productos, familias, clientes, ventas, devoluciones y presupuestos. No se extrae ni se expone información operativa real de Colanta.
+- Ventas: F001 $2.000.000, F002 $1.000.000 y F003 $2.000.000; total **$5.000.000**.
+- Presupuesto: P01 $4.000.000 y P02 $2.500.000; total **$6.500.000**.
+- JOIN incorrecto: duplica P01 en ambas facturas y reporta **$10.500.000** de presupuesto; cumplimiento **47,62 %**.
+- Hechos conservados al grano adecuado: presupuesto **$6.500.000**; cumplimiento **76,92 %**.
 
-Los ejemplos y reglas muestran conceptos técnicos de Qlik Sense, pero el entorno se ejecuta en JavaScript y **no utiliza el motor Qlik Sense real ni ejecuta un script Qlik en un servidor**. Los indicadores de rendimiento de los ejercicios son ilustraciones, no benchmarks.
+### Control incremental
 
-## Archivos de la versión actual
+- F001 anulada: $220.000 debe excluirse.
+- F002 corregida: $120.000 pasa a $125.000.
+- F003 nueva: $90.000.
+- Resultado correcto: **2 facturas, $215.000**.
 
-- `index.html`: shell mínimo de la nueva aplicación.
-- `colanta-evolving-v7.js`: estado del caso, datos ficticios, navegación y 14 retos con validación.
-- `colanta-evolving-v7.css`: interfaz fija, diseño adaptable y panel central con desplazamiento independiente.
-- `curriculum-v5.js`: fundamentos y ejemplos de código del programa.
-- `studio-v6-content.js`: 18 ampliaciones técnicas para un total de 36 conceptos.
-- `assets/colanta-logo.svg`: identidad gráfica suministrada en el desarrollo anterior.
+La validación de rendimiento no presenta supuestos ahorros ni tiempos falsos: registra controles y explica qué debe medirse posteriormente en Qlik.
 
-La aplicación es estática y se puede publicar mediante la integración GitHub → Vercel, sin compilación ni servidor de datos. Para desarrollo local, utilizar un servidor HTTP estático.
+## Componentes activos
 
-## Pruebas realizadas
+- `index.html`: entrada única minimalista.
+- `qlik-guided-v8.css`: diseño responsive, espacio de trabajo con desplazamiento interno y navegación estable.
+- `qlik-guided-v8.js`: estado, progresión y simulaciones de las seis prácticas.
+- `curriculum-v5.js`: contenidos técnicos y ejemplos.
+- `studio-v6-content.js`: ampliación de los conceptos, hasta 36 fundamentos.
+- `assets/colanta-logo.svg`: recurso visual.
+- `.github/workflows/pages.yml`: flujo de publicación estática en GitHub Pages; puede requerir habilitar una sola vez GitHub Pages con origen «GitHub Actions» en Settings → Pages.
 
-- Sintaxis y carga de JavaScript.
-- Navegación y renderizado del espacio de trabajo.
-- Alternancia de las tres versiones de la aplicación.
-- Datos y métricas iniciales/corregidas del caso presupuestal.
-- Filtros de familia, región y período.
-- Navegación por conceptos, mapas, comparación de scripts y retos.
-- Validación de decisiones y continuidad de los seis módulos.
-- Conservación del desplazamiento en cambios de opciones, sin scroll global.
-- Adaptación CSS para escritorio y dispositivos compactos.
+Los recursos anteriores siguen en el repositorio para conservar trazabilidad, pero **no se cargan en la aplicación actual**. Una rama de respaldo conserva la versión previa.
 
-Queda pendiente la inspección visual exhaustiva en navegadores físicos y la validación de scripts conceptuales directamente en Qlik. No usar las simulaciones como evidencia de performance productiva.
+## Publicación
 
-## Recursos oficiales
+La aplicación es estática: no requiere instalación, dependencias NPM ni compilación. Se publica desde la raíz del repositorio con cualquier servidor de archivos estáticos (por ejemplo, importación de GitHub en Vercel).
 
-- [Qlik Help](https://help.qlik.com/en-US/cloud-services/)
+La tarea automática para GitHub Pages intenta publicar desde `main`. Si GitHub Pages no se encuentra habilitado, un administrador debe elegir **Settings → Pages → Build and deployment → Source: GitHub Actions**; después, el flujo puede volver a ejecutarse desde la pestaña Actions.
+
+## Alcance y limitaciones
+
+La aplicación contiene exclusivamente datos sintéticos y ejemplos pedagógicos. **No** se conecta a fuentes reales de Colanta ni al motor asociativo de Qlik; los controles simulan resultados para enseñar decisiones de desarrollo. Los scripts de muestra deben adaptarse y validarse en Qlik Sense antes de su uso productivo.
+
+Los resultados del caso no son mediciones de performance reales ni certificaciones de seguridad. La publicación de una aplicación empresarial requiere las pruebas y aprobaciones de cada entorno.
+
+## Referencias oficiales
+
+- [Documentación general Qlik Cloud](https://help.qlik.com/en-US/cloud-services/)
+- [QVD y script de carga](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Scripting/QVD-files-scripting.htm)
 - [Modelo de datos](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/DataModeling/view-data-model.htm)
-- [QVD](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Scripting/QVD-files-scripting.htm)
-- [Visualización](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/create-viz-best-practices.htm)
-
-La versión previa permanece en las ramas de respaldo.
+- [Rendimiento de aplicaciones](https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Apps/app-performance.htm)
