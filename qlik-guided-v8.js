@@ -125,24 +125,26 @@ function visualFor(unitIndex,good=false){
  if(unitIndex===1){
  const wrong=!good;
  return `<div class="qs-visual qs-finance"><div class="qs-visual-top"><span>CONTROL DE TOTALES · NORTE / ENERO</span><b>${wrong?"PRESUPUESTO INFLADO":"RELACIÓN CONCILIADA"}</b></div>
- <div class="qs-budget-grid">${metric("VENTAS",money(5000000),"3 facturas")}${metric("PRESUPUESTO",money(wrong?10500000:6500000),wrong?"P01 duplicado por JOIN":"Grano producto/mes","qs-tinted")}${metric("CUMPLIMIENTO",percent(5000000/(wrong?10500000:6500000)),wrong?"Indicador incorrecto":"Resultado válido")}</div><div class="qs-budget-evidence"><div><span>FACTURAS</span><code>F001 → P01 · $2 M</code><code>F002 → P01 · $1 M</code><code>F003 → P02 · $2 M</code></div><div><span>PRESUPUESTOS</span><code>P01 → $4 M</code><code>P02 → $2,5 M</code><code>${wrong?"JOIN: P01 se repite 2 veces":"TOTAL: P01 + P02 = $6,5 M"}</code></div></div></div>`;
+ <div class="qs-budget-grid">${metric("VENTAS",money(5000000),"3 facturas")}${metric("PRESUPUESTO",money(wrong?10500000:6500000),wrong?"P01 duplicado por JOIN":"Grano producto/mes","qs-tinted")}${metric("CUMPLIMIENTO",((5000000/(wrong?10500000:6500000)*100).toFixed(2).replace(".",",")+" %"),wrong?"Indicador incorrecto":"Resultado válido")}</div><div class="qs-budget-evidence"><div><span>FACTURAS</span><code>F001 → P01 · $2 M</code><code>F002 → P01 · $1 M</code><code>F003 → P02 · $2 M</code></div><div><span>PRESUPUESTOS</span><code>P01 → $4 M</code><code>P02 → $2,5 M</code><code>${wrong?"JOIN: P01 se repite 2 veces":"TOTAL: P01 + P02 = $6,5 M"}</code></div></div></div>`;
  }
  if(unitIndex===2){
  return `<div class="qs-visual"><div class="qs-visual-top"><span>LIBRO DE FACTURAS · CAMBIOS PENDIENTES</span><b>${good?"ESTADO VIGENTE":"CARGA SOLO POR ANEXO"}</b></div>
  <table class="qs-transaction"><thead><tr><th>FACTURA</th><th>EVENTO</th><th>ESTADO</th><th>IMPORTE</th></tr></thead><tbody>
  ${[["F001","Anulación",good?"Excluida":"Conservada",good?"—":"$220.000"],["F002","Corrección",good?"Actualizada":"Versión antigua",good?"$125.000":"$120.000"],["F003","Alta","Vigente","$90.000"]].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join("")}</tbody></table><div class="qs-total"><span>TOTAL DE FACTURAS VIGENTES</span><strong>${good?"$215.000":"$430.000"}</strong></div></div>`;
  }
- if(unitIndex===3)return `<div class="qs-visual"><div class="qs-visual-top"><span>OBSERVACIÓN DEL SISTEMA</span><b>${good?"MEDIDAS SEPARADAS":"DIAGNÓSTICO IMPRECISO"}</b></div>
- <div class="qs-perf-bars">${[["Recarga del modelo",82,good?"Tiempo de proceso":"Carga lenta"],["Memoria del motor",67,good?"Consumo del modelo":"Uso elevado"],["Latencia de objeto",93,good?"Tiempo de respuesta":"Gráfico lento"]].map(([name,v,label])=>`<div><span>${name}</span><div><i style="width:${good?22:v}%"></i></div><small>${label}</small></div>`).join("")}</div><div class="qs-visual-bottom">${good?"Los anchos representan categorías ilustrativas, NO resultados medidos: el método exige capturar líneas base reales.":"Las barras son una representación conceptual de síntomas, no un benchmark real de Qlik."}</div></div>`;
+ if(unitIndex===3)return `<div class="qs-visual"><div class="qs-visual-top"><span>OBSERVACIÓN DEL SISTEMA</span><b>${good?"PROTOCOLO DE MEDICIÓN":"SÍNTOMAS SIN DIAGNÓSTICO"}</b></div>
+ ${good?`<div class="qs-perf-measures">${[["Recarga del modelo","Duración por etapa · origen/QVD/modelo"],["Memoria del motor","Huella del modelo y cardinalidad"],["Latencia de objeto","Tiempo de respuesta con selecciones iguales"]].map(([name,label])=>`<div><strong>${name}</strong><span>${label}</span><b>—</b></div>`).join("")}</div>`:`<div class="qs-perf-bars">${[["Recarga del modelo",82,"Carga lenta"],["Memoria del motor",67,"Uso elevado"],["Latencia de objeto",93,"Gráfico lento"]].map(([name,v,label])=>`<div><span>${name}</span><div><i style="width:${v}%"></i></div><small>${label}</small></div>`).join("")}</div>`}
+ <div class="qs-visual-bottom">${good?"Aún no hay cifras medidas. Registra las líneas base reales y compara bajo las mismas condiciones.":"Las barras indican síntomas de manera ilustrativa; no representan una medición de Qlik."}</div></div>`;
  if(unitIndex===4)return `<div class="qs-visual"><div class="qs-visual-top"><span>CONTROL DEL INDICADOR</span><b>${good?"DEFINICIÓN CERTIFICADA":"DEFINICIONES INCOMPATIBLES"}</b></div>
  <div class="qs-definition">${(good?[["Ventas netas","Sum(Venta) - Sum(Descuento)","Métrica maestra"],["Responsable","Líder de datos","Aprobado"]]:[["Hoja comercial","Sum(Venta)","Sin ajustes"],["Hoja gerencial","Sum(Venta)-Sum(Descuento)","Otra definición"]]).map(r=>`<div><small>${r[0]}</small><strong>${escapeHtml(r[1])}</strong><span>${r[2]}</span></div>`).join("")}</div></div>`;
  return dashboard(good,true);
 }
 function home(){
+ const allDone=done()===6;
  const next=Math.max(0,state.completed.findIndex(v=>!v));
  return `<div class="qs-scroll qs-home">
  <div class="qs-home-head"><div><span class="qs-kicker">QLIK SENSE / APRENDIZAJE APLICADO</span><h1>Mejoremos una aplicación,<br><em>decisión por decisión.</em></h1><p>Un caso comercial ficticio comienza con seis problemas reales de desarrollo. Descubre qué falla, comprende el criterio técnico y aplica una mejora que permanece en la solución.</p>
- <div class="qs-hero-actions">${btn("start",`${done()?`Continuar con ${names[next]}`:"Comenzar con arquitectura"} ${icon("arrow",18)}`,next,"qs-primary")}<span>6 prácticas · 1 caso integrado</span></div></div>
+ <div class="qs-hero-actions">${btn(allDone?"summary":"start",`${allDone?"Ver la transformación completa":done()?`Continuar con ${names[next]}`:"Comenzar con arquitectura"} ${icon("arrow",18)}`,next,"qs-primary")}<span>6 prácticas · 1 caso integrado</span></div></div>
  <div class="qs-home-figure"><div class="qs-live-dot"><i></i> ESTADO DEL CASO</div><div class="qs-home-figure-title">Una cifra que no cuadra</div>${metric("PRESUPUESTO REPORTADO",money(10500000),"Deberían ser $6.500.000","qs-home-danger")}<div class="qs-home-comparison"><span>Presupuesto real</span><strong>${money(6500000)}</strong></div><div class="qs-home-figure-bottom">El recorrido revela qué decisión provoca la diferencia y cómo prevenirla.</div></div>
  </div>
  <div class="qs-home-lower"><div class="qs-home-lower-title"><span class="qs-kicker">LO QUE VAS A TRANSFORMAR</span><h2>Seis decisiones conectadas</h2></div><div class="qs-home-tiles">${caseInfo.map((p,i)=>`<button type="button" data-a="jump" data-v="${i}"><span class="qs-tile-top"><b>${String(i+1).padStart(2,"0")}</b>${state.completed[i]?'<i>✓ APLICADO</i>':""}</span><strong>${names[i]}</strong><small>${p.short}</small><span class="qs-tile-bottom">Explorar ${icon("arrow",16)}</span></button>`).join("")}</div></div>
@@ -268,6 +270,7 @@ document.addEventListener("click",event=>{
  const act=hit.dataset.a,v=hit.dataset.v;
  switch(act){
  case "start":case "jump":navigate(v);return;
+ case "summary":state.home=false;state.journey=true;render(true);return;
  case "home":state.home=true;state.journey=false;state.error="";render(true);return;
  case "back":setStep(state.step-1);return;
  case "forward":setStep(state.step+1);return;
