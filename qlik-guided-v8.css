@@ -670,3 +670,90 @@ svg{flex-shrink:0}
 .qs-code-copy{display:inline-flex;align-items:center;gap:5px;border:1px solid #44695c;background:#1e3d38;color:#c5e7d1;border-radius:4px;font-size:10px;font-weight:800;padding:6px 9px;margin-left:6px;white-space:nowrap}
 .qs-code-copy:hover{background:#2b6650;color:#fff}
 @media(max-width:650px){.qs-code-copy{font-size:9px;padding:5px 6px}.qs-code-editor-head{padding:0 10px;gap:7px}}
+
+/* v8.7: A single teaching surface, one foundation => explanation => code => official documentation. */
+.qs-concept-zone{min-width:0;margin-top:6px}
+.qs-fundamentals{min-width:0}
+.qs-fundamentals-top{display:flex;justify-content:space-between;gap:20px;align-items:start;margin:7px 0 20px}
+.qs-fundamentals-top>div{min-width:0}
+.qs-fundamentals-top h2{font:800 clamp(25px,2.5vw,36px)/1.25 'Manrope',sans-serif;color:#1b4c3c;letter-spacing:-1.1px;margin:12px 0 9px}
+.qs-fundamentals-top p{font-size:12px;color:#6c8775;line-height:1.75;margin:0}
+.qs-fundamentals-count{color:#3b885b;background:#e1f0e4;border:1px solid #c6e1cb;white-space:nowrap;padding:10px 13px;font-size:10px;letter-spacing:.7px;font-weight:900;border-radius:4px}
+.qs-fundamentals-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:17px}
+.qs-fundamental-button{display:flex;align-items:center;gap:11px;min-width:0;min-height:69px;padding:13px 14px;text-align:left;border:1px solid #deebe1;border-radius:6px;background:#fff;color:#3b6751}
+.qs-fundamental-button:hover{border-color:#a6d1b2;background:#f4faf5}
+.qs-fundamental-button.selected{border:1px solid #27865d;background:#e2f1e3;box-shadow:inset 0 0 0 1px #5eae79}
+.qs-fundamental-num{font:800 13px 'Manrope',sans-serif;color:#78a38a;flex:0 0 auto}
+.qs-fundamental-button.selected .qs-fundamental-num{color:#16744e}
+.qs-fundamental-name{font-size:11px;font-weight:800;line-height:1.5;color:#456953;flex:1;min-width:0}
+.qs-fundamental-button.selected .qs-fundamental-name{color:#1b6b47}
+.qs-fundamental-indicator{font-size:11px;color:#92baa0;flex:0 0 auto}
+.qs-fundamental-button.selected .qs-fundamental-indicator{color:#167950}
+.qs-concept-unified{display:block;background:#fff;border:1px solid #dbe8df;box-shadow:0 14px 39px rgba(16,59,39,.055);border-radius:10px;overflow:hidden;min-width:0}
+.qs-concept-lesson{padding:clamp(22px,3vw,37px) clamp(21px,3vw,39px) 26px}
+.qs-concept-path{display:flex;gap:13px;align-items:center;font-size:9px;color:#448464;font-weight:900;letter-spacing:1px;text-transform:uppercase}
+.qs-concept-path span+span{border-left:1px solid #c9dece;padding-left:13px;color:#83a28d}
+.qs-concept-lesson h2{font:800 clamp(24px,2.75vw,39px)/1.22 'Manrope',sans-serif;color:#17493a;letter-spacing:-1.25px;margin:14px 0 17px;max-width:940px}
+.qs-concept-explanation{font-size:14px!important;line-height:1.9!important;color:#557365!important;margin:0!important;max-width:1030px}
+.qs-concept-principles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:25px 0 15px}
+.qs-concept-principles>section{padding:20px 21px;min-width:0;background:#faf7f3;border:1px solid #efe2d7;border-top:3px solid #ce9a7a}
+.qs-concept-principles>section+section{background:#eff8ef;border:1px solid #d5e9d9;border-top:3px solid #65b57a}
+.qs-principle-label{display:flex;gap:9px;align-items:center;font-size:9px;font-weight:900;letter-spacing:1px;color:#ae8061}
+.qs-principle-label.positive{color:#2c8954}
+.qs-concept-principles p{font-size:12px;line-height:1.85;color:#687d6f;margin:12px 0 0}
+.qs-concept-application{display:flex;align-items:center;justify-content:space-between;gap:21px;background:#e9f4ea;padding:20px 23px;border-left:3px solid #4fa471}
+.qs-concept-application>div:first-child{max-width:930px}
+.qs-concept-application span{font-size:10px;font-weight:900;color:#34845a;letter-spacing:1px}
+.qs-concept-application p{font-size:12px;line-height:1.85;color:#496f59;margin:9px 0 0}
+.qs-concept-application-icon{color:#378a5b;background:#d4e9d6;padding:10px;border-radius:50%;display:grid;place-items:center}
+.qs-concept-unified .qs-technical-workbench{margin:0;border-radius:0;border:0;box-shadow:none;border-top:1px solid #cae4d1}
+.qs-concept-unified .qs-tech-top{border-radius:0}
+.qs-concept-unified .qs-tech-top h3{font-size:clamp(21px,2vw,29px);letter-spacing:-.6px}
+.qs-concept-unified .qs-tech-workspace{background:#fff}
+.qs-topic-sources{padding:clamp(23px,3vw,35px) clamp(21px,3vw,39px) 35px;background:#f7faf7;border-top:1px solid #dce8de}
+.qs-topic-sources-head{display:flex;align-items:start;justify-content:space-between;gap:25px}
+.qs-topic-sources-head h3{font:800 clamp(19px,2vw,26px)/1.35 'Manrope',sans-serif;letter-spacing:-.6px;color:#215341;margin:12px 0 8px}
+.qs-topic-sources-head p{font-size:11px;line-height:1.8;color:#7a9281;margin:0}
+.qs-topic-source-total{white-space:nowrap;border-radius:5px;background:#dcefe0;border:1px solid #b8ddc2;color:#3c865c;font-size:10px;font-weight:900;padding:10px 13px}
+.qs-topic-featured{margin-top:25px}
+.qs-topic-source-label{font-size:9px;font-weight:900;letter-spacing:1.2px;color:#57916a;margin-bottom:13px}
+.qs-topic-featured-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.qs-topic-doc-card{display:flex;align-items:flex-start;gap:12px;min-width:0;border:1px solid #d7e7dc;border-radius:6px;background:white;text-decoration:none;color:#29593f;padding:19px 16px;transition:background .15s,border-color .15s}
+.qs-topic-doc-card:hover{border-color:#80ba91;background:#eef7ef}
+.qs-topic-doc-icon{width:32px;height:32px;min-width:32px;background:#e6f4e9;color:#308458;border-radius:5px;display:grid;place-items:center}
+.qs-topic-doc-title{min-width:0;flex:1}
+.qs-topic-doc-title strong{display:block;font-size:12px;line-height:1.55;color:#2f6549}
+.qs-topic-doc-title small{display:block;font-size:10px;color:#7b9584;line-height:1.6;margin-top:8px}
+.qs-topic-doc-arrow{font-size:14px;color:#5caa72;flex:0 0 auto}
+.qs-topic-more-sources{margin-top:25px}
+.qs-topic-doc-compact{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.qs-topic-doc-compact>a{display:flex;gap:11px;min-width:0;align-items:center;justify-content:space-between;padding:13px 15px;background:#fff;border:1px solid #e0eae3;border-radius:4px;text-decoration:none}
+.qs-topic-doc-compact>a:hover{background:#edf6ef;border-color:#98caa5}
+.qs-topic-doc-compact>a span{flex:1;color:#37664d;font-size:11px;font-weight:800;line-height:1.5;min-width:0}
+.qs-topic-doc-compact>a small{font-size:9px;color:#8ba094;text-align:right;max-width:105px}
+.qs-topic-doc-compact>a b{color:#55a771;font-size:11px}
+@media(max-width:1200px){
+ .qs-fundamentals-nav{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .qs-topic-featured-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:850px){
+ .qs-fundamentals-top{display:block}
+ .qs-fundamentals-count{display:inline-block;margin-top:12px}
+ .qs-topic-sources-head{display:block}
+ .qs-topic-source-total{display:inline-block;margin-top:12px}
+}
+@media(max-width:650px){
+ .qs-fundamentals-nav{grid-template-columns:1fr;gap:5px}
+ .qs-fundamental-button{min-height:51px;padding:11px}
+ .qs-fundamentals-top h2{font-size:25px}
+ .qs-concept-lesson{padding:18px 15px}
+ .qs-concept-lesson h2{font-size:23px}
+ .qs-concept-explanation{font-size:12px!important}
+ .qs-concept-principles{grid-template-columns:1fr}
+ .qs-concept-application{padding:15px}
+ .qs-concept-application-icon{display:none}
+ .qs-topic-featured-grid,.qs-topic-doc-compact{grid-template-columns:1fr}
+ .qs-topic-sources{padding:19px 14px 24px}
+ .qs-topic-doc-card{padding:15px}
+ .qs-topic-doc-compact>a small{max-width:80px}
+}
