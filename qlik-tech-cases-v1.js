@@ -4,7 +4,7 @@ window.QLIK_TECH_CASES = [
     "module": 0,
     "concept": 0,
     "title": "Separar extracción, transformación y consumo",
-    "context": "Tres aplicaciones construyen ventas netas desde el mismo ERP. El riesgo no es solo consultar tres veces: son tres interpretaciones de la misma fuente.",
+    "context": "Tres aplicaciones consultan el mismo ERP y muestran cifras diferentes de ventas netas. El problema no es solo repetir consultas: también aplican filtros y cálculos distintos.",
     "kind": "Script de carga",
     "badge": "Arquitectura / QVD",
     "references": [
@@ -25,39 +25,39 @@ window.QLIK_TECH_CASES = [
         },
         {
           "name": "App_Gerencial.qvs",
-          "code": "// OTRA APLICACIÓN · vuelve a consultar ERP\nLIB CONNECT TO 'ERP_LECTURA';\nVentas_Gerenciales:\nSQL SELECT FacturaID, FechaFactura,\n           ProductoID, CentroID,\n           ImporteBruto, Descuento\nFROM dbo.Facturas;\n\n// Definición distinta y ningún contrato común\nGerencia:\nNoConcatenate LOAD\n  FacturaID, ProductoID, CentroID,\n  ImporteBruto AS VentaNeta\nRESIDENT Ventas_Gerenciales;\nDROP TABLE Ventas_Gerenciales;"
+          "code": "// OTRA APLICACIÓN · vuelve a consultar ERP\nLIB CONNECT TO 'ERP_LECTURA';\nVentas_Gerenciales:\nSQL SELECT FacturaID, FechaFactura,\n           ProductoID, CentroID,\n           ImporteBruto, Descuento\nFROM dbo.Facturas;\n\n// Se aplica otra regla sin unificarla con Comercial\nGerencia:\nNoConcatenate LOAD\n  FacturaID, ProductoID, CentroID,\n  ImporteBruto AS VentaNeta\nRESIDENT Ventas_Gerenciales;\nDROP TABLE Ventas_Gerenciales;"
         }
       ],
       "findings": [
         {
           "file": 0,
           "line": 2,
-          "title": "Conexión acoplada",
-          "detail": "La aplicación de consumo depende directamente del ERP y de su ventana de disponibilidad. Las recargas simultáneas incrementan carga sobre origen."
+          "title": "Cada aplicación consulta directamente el ERP",
+          "detail": "El dashboard solicita los datos directamente al ERP cada vez que se recarga. Si el sistema está ocupado o no está disponible, la actualización de las ventas también falla."
         },
         {
           "file": 0,
           "line": 8,
-          "title": "Exclusión sin contrato",
-          "detail": "Comercial excluye anuladas; otra aplicación no lo hace. La diferencia puede ser válida solo si el negocio la especifica y certifica."
+          "title": "Las facturas anuladas se tratan de forma diferente",
+          "detail": "La aplicación comercial descarta las facturas anuladas, pero la gerencial las incluye. Así, ambas calculan las ventas con registros diferentes y los totales dejan de coincidir."
         },
         {
           "file": 0,
           "line": 15,
-          "title": "Regla local",
-          "detail": "La venta neta se calcula dentro de esta app. Otra solución aplica una regla diferente al mismo indicador."
+          "title": "Cada aplicación calcula las ventas netas a su manera",
+          "detail": "Comercial descuenta los descuentos, pero esa regla está escrita dentro de su propia carga. Cambiarla no actualiza las demás aplicaciones."
         },
         {
           "file": 1,
           "line": 4,
-          "title": "Extracción repetida",
-          "detail": "La consulta se vuelve a ejecutar. Además, se selecciona una población distinta de facturas."
+          "title": "La misma consulta al ERP se ejecuta varias veces",
+          "detail": "Otra aplicación vuelve a extraer las facturas desde el origen. Esto aumenta el trabajo de actualización y hace más difícil controlar una misma fecha de corte."
         },
         {
           "file": 1,
           "line": 13,
-          "title": "Mismo nombre, otra medida",
-          "detail": "Gerencial llama VentaNeta al importe bruto; una certificación de KPIs detectaría esta contradicción."
+          "title": "Se presenta la venta bruta como venta neta",
+          "detail": "Gerencia llama VentaNeta al importe bruto. El nombre es igual, pero el cálculo es diferente; dos hojas pueden mostrar cifras distintas para el mismo indicador."
         }
       ]
     },
@@ -83,25 +83,25 @@ window.QLIK_TECH_CASES = [
         {
           "file": 0,
           "line": 2,
-          "title": "Extraer una vez",
+          "title": "Realizar una única extracción desde el ERP",
           "why": "Una tarea de extracción controla acceso a origen. No debe publicarse un QVD vacío ni incompleto."
         },
         {
           "file": 0,
           "line": 12,
-          "title": "Verificar la fuente",
+          "title": "Revisar las filas antes de guardar el QVD",
           "why": "NoOfRows y TRACE dejan evidencia mínima; se requiere complementar con conciliación y manejo de fallas por fuente."
         },
         {
           "file": 1,
           "line": 11,
-          "title": "Centralizar reglas",
+          "title": "Calcular las ventas netas en un solo lugar",
           "why": "La exclusión de anuladas y la definición de VentaNeta viven en la capa de transformación."
         },
         {
           "file": 2,
           "line": 3,
-          "title": "Desacoplar consumo",
+          "title": "Hacer que las aplicaciones lean datos preparados",
           "why": "Los dashboards leen conjuntos certificados. Se orquestan dependencias entre las tres tareas para no publicar cortes inconsistentes."
         }
       ],
@@ -128,7 +128,7 @@ window.QLIK_TECH_CASES = [
           "QVD versionado"
         ]
       ],
-      "conclusion": "No se gana calidad solo por guardar un QVD: la mejora real aparece cuando extracción, reglas y recarga tienen contratos y validaciones."
+      "conclusion": "La mejora no consiste únicamente en guardar un QVD: consiste en extraer los datos una vez, aplicar las mismas reglas y comprobar que todas las aplicaciones consultan información coherente."
     }
   },
   {
@@ -182,7 +182,7 @@ window.QLIK_TECH_CASES = [
         {
           "name": "01_Hechos.qvs",
           "label": "Hechos separados",
-          "code": "// HECHO 1 · ventas al grano factura\nVentas:\nLOAD * INLINE [\nFacturaID, KeyCMP, ImporteVenta\nF001, Norte|202601|P01, 2000000\nF002, Norte|202601|P01, 1000000\nF003, Norte|202601|P02, 2000000\n];\n\n// HECHO 2 · presupuesto al grano producto\n// No se materializa un JOIN.\nPresupuesto:\nLOAD * INLINE [\nKeyCMP, ImportePresupuesto\nNorte|202601|P01, 4000000\nNorte|202601|P02, 2500000\n];"
+          "code": "// HECHO 1 · ventas al grano factura\nVentas:\nLOAD * INLINE [\nFacturaID, KeyCMP, ImporteVenta\nF001, Norte|202601|P01, 2000000\nF002, Norte|202601|P01, 1000000\nF003, Norte|202601|P02, 2000000\n];\n\n// HECHO 2 · presupuesto al nivel de detalle producto\n// No se materializa un JOIN.\nPresupuesto:\nLOAD * INLINE [\nKeyCMP, ImportePresupuesto\nNorte|202601|P01, 4000000\nNorte|202601|P02, 2500000\n];"
         },
         {
           "name": "02_Dimension.qvs",
@@ -200,7 +200,7 @@ window.QLIK_TECH_CASES = [
           "file": 0,
           "line": 1,
           "title": "Respetar granularidad",
-          "why": "Cada tabla conserva su medida al nivel natural, evitando expansión de filas por multiplicidad de facturas."
+          "why": "Cada tabla conserva su medida al nivel de detalle correspondiente, evitando expansión de filas por multiplicidad de facturas."
         },
         {
           "file": 0,
@@ -298,7 +298,7 @@ window.QLIK_TECH_CASES = [
         {
           "name": "01_Entradas.qvs",
           "label": "Entradas",
-          "code": "// EJEMPLO EDUCATIVO CON NOVEDADES ÚNICAS\nHist:\nLOAD FacturaID, Importe INLINE [\nFacturaID, Importe\nF001, 220000\nF002, 120000\n];\n\nNovedades:\nLOAD FacturaID, Importe, Estado INLINE [\nFacturaID, Importe, Estado\nF001, 0, ANULADA\nF002, 125000, ACTIVA\nF003, 90000, ACTIVA\n];\n\n// En producción: ordenar por modificación\n// y deduplicar antes de la consolidación."
+          "code": "// REGISTROS CON CAMBIOS Y ANULACIONES\nHist:\nLOAD FacturaID, Importe INLINE [\nFacturaID, Importe\nF001, 220000\nF002, 120000\n];\n\nNovedades:\nLOAD FacturaID, Importe, Estado INLINE [\nFacturaID, Importe, Estado\nF001, 0, ANULADA\nF002, 125000, ACTIVA\nF003, 90000, ACTIVA\n];\n\n// Ordenar por fecha de modificación\n// y deduplicar antes de la consolidación."
         },
         {
           "name": "02_Consolidar.qvs",
@@ -308,7 +308,7 @@ window.QLIK_TECH_CASES = [
         {
           "name": "03_Conciliar.qvs",
           "label": "Control y publicación",
-          "code": "// Conjunto ya consolidado en memoria\nControl:\nLOAD Count(FacturaID) AS Filas,\n     Sum(Importe) AS ImporteTotal\nRESIDENT VentasVigentes;\n\nLET vFilas = Peek('Filas',0,'Control');\nLET vTotal = Peek('ImporteTotal',0,'Control');\nTRACE Filas vigentes: $(vFilas);\nTRACE Importe vigente: $(vTotal);\n\n// Aserción solo del caso de prueba sintético.\nIF $(vFilas) <> 2 OR $(vTotal) <> 215000 THEN\n  TRACE ERROR: conciliación fallida;\n  EXIT SCRIPT;\nEND IF\n\n// Publicar tras completar controles.\nSTORE VentasVigentes INTO\n [lib://QVD/HistValidado.qvd] (qvd);\nDROP TABLE Control;"
+          "code": "// Conjunto ya consolidado en memoria\nControl:\nLOAD Count(FacturaID) AS Filas,\n     Sum(Importe) AS ImporteTotal\nRESIDENT VentasVigentes;\n\nLET vFilas = Peek('Filas',0,'Control');\nLET vTotal = Peek('ImporteTotal',0,'Control');\nTRACE Filas vigentes: $(vFilas);\nTRACE Importe vigente: $(vTotal);\n\n// Control de las facturas F001, F002 y F003.\nIF $(vFilas) <> 2 OR $(vTotal) <> 215000 THEN\n  TRACE ERROR: conciliación fallida;\n  EXIT SCRIPT;\nEND IF\n\n// Publicar tras completar controles.\nSTORE VentasVigentes INTO\n [lib://QVD/HistValidado.qvd] (qvd);\nDROP TABLE Control;"
         }
       ],
       "phases": [
@@ -316,7 +316,7 @@ window.QLIK_TECH_CASES = [
           "file": 0,
           "line": 1,
           "title": "Controlar las entradas",
-          "why": "En producción se debe deduplicar el delta a una versión por FacturaID y documentar fecha de modificación y anulaciones."
+          "why": "Ordenar los cambios por fecha, conservar la versión más reciente de cada factura y registrar las anulaciones."
         },
         {
           "file": 1,
@@ -334,7 +334,7 @@ window.QLIK_TECH_CASES = [
           "file": 2,
           "line": 13,
           "title": "Probar antes de guardar",
-          "why": "La prueba con 2 facturas y $215.000 es del caso sintético; producción requiere conciliación con la fuente y manejo de fallas."
+          "why": "Comprobar que el resultado tiene dos facturas y $215.000, sin versiones duplicadas ni registros anulados."
         }
       ],
       "checks": [
@@ -529,7 +529,7 @@ window.QLIK_TECH_CASES = [
       "files": [
         {
           "name": "01_Catalogo.txt",
-          "label": "Contrato del KPI",
+          "label": "Definición del indicador",
           "code": "FICHA TÉCNICA · VENTAS NETAS\nIdentificador: KPI_VENTAS_NETAS\nVersión: 1.0 · Estado: pendiente de aprobación\nPropietario: Área de negocio (por asignar)\nGrano: Factura + Línea\nMoneda: COP\nFecha: Fecha de facturación\n\nRegla propuesta:\nImporteBruto - Descuento - Devolucion\n\nNOTAS:\n- Confirmar signos y conceptos incluidos.\n- Definir tratamiento de anulaciones.\n- Registrar excepciones y vigencia.\n- Registrar dueño, cambios y pruebas."
         },
         {
@@ -547,8 +547,8 @@ window.QLIK_TECH_CASES = [
         {
           "file": 0,
           "line": 1,
-          "title": "Definir contrato",
-          "why": "Una misma etiqueta necesita una única semántica aprobada, grano, fechas y condiciones explícitas."
+          "title": "Acordar cómo se calculan las ventas netas",
+          "why": "El nombre del indicador debe representar la misma operación en todas las aplicaciones: fórmula aprobada, fechas, nivel de detalle y tratamiento de anulaciones."
         },
         {
           "file": 1,
@@ -592,7 +592,7 @@ window.QLIK_TECH_CASES = [
           "Versionada"
         ]
       ],
-      "conclusion": "La buena práctica no es simplemente crear una variable: es gobernar una regla semántica y demostrar su cumplimiento."
+      "conclusion": "Una métrica confiable necesita una definición compartida, una persona responsable y pruebas que confirmen que todas las aplicaciones muestran el mismo resultado."
     }
   },
   {
