@@ -1,0 +1,40 @@
+name: Publicar Qlik Studio
+on:
+  push:
+    branches: [main]
+    paths:
+      - "index.html"
+      - "curriculum-v5.js"
+      - "studio-v6-content.js"
+      - "qlik-guided-v8.js"
+      - "qlik-guided-v8.css"
+      - "assets/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: github-pages-qlik-studio
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Descargar sitio
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Empaquetar aplicación estática
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      - name: Publicar sitio
+        uses: actions/deploy-pages@v4
+        id: deployment
