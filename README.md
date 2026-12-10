@@ -15,18 +15,27 @@ La experiencia evita menús y modos de aprendizaje paralelos. Una sola acción p
 
 El progreso de seis prácticas se guarda localmente en el navegador. Se puede explorar cada práctica desde la navegación lateral; la ruta sugerida es avanzar en orden.
 
-## Taller técnico interactivo
+## Comprender: cada fundamento unido a su código
 
-Dentro de **Comprender** se presenta un taller de revisión de código sin abrir otra página ni desplazar el navegador:
+La etapa **Comprender** se organiza ahora como una única experiencia, sin paneles separados ni una biblioteca que haya que abrir:
 
-1. **Identificar riesgos:** fragmentos de Qlik comentados como casos reales, resaltado de sintaxis, números de línea y hallazgos seleccionables que enfocan la línea.
-2. **Analizar propuesta:** varios archivos por caso (extracción, transformación, consumo; modelo y métricas; incremental y controles; etc.), acompañados por una ruta de refactorización paso a paso.
-3. **Comparar:** visualización simultánea de la implementación riesgosa y la propuesta, con indicadores antes/después.
-4. **Comprobar:** lista de pruebas de aceptación y enlaces a la documentación oficial pertinente.
+1. Se muestran seis fundamentos del tema; elegir uno actualiza el contenido de esa misma sección.
+2. Aparecen su explicación, el error que conviene evitar, la buena práctica y la relación con el caso comercial.
+3. Debajo se muestra **el código asociado a ese fundamento**, con revisión de riesgos por línea, propuesta de implementación y comparación.
+4. Finaliza con referencias **oficiales de Qlik**, priorizando las más relevantes para ese fundamento y mostrando el resto del material del módulo.
 
-Los seis casos centrales incluyen scripts más completos de arquitectura/QVD, granularidad de hechos, carga incremental, rendimiento, gobierno de KPI y expresiones UX. Los otros 30 conceptos conservan sus ejemplos de referencia, etiquetados como fragmentos conceptuales, sin presentarlos falsamente como scripts ejecutables.
+Se **eliminó** por completo la tabla repetitiva «Controles de salida», los checks genéricos y el texto de cierre que se mostraba al final del taller. Las orientaciones técnicas se mantienen en la explicación y en los hallazgos concretos del código.
 
-Cada archivo se puede copiar al portapapeles desde el editor. Los ejemplos requieren ajustar conexiones, fuentes, permisos, datos, reglas y validaciones en un entorno Qlik real; el sitio web no ejecuta código Qlik.
+El repositorio incluye **63 enlaces oficiales de Qlik**, distribuidos en seis módulos (11, 10, 11, 10, 10 y 11) y contextualizados para los 36 fundamentos. Se agrupan en arquitectura y QVD, modelo asociativo, scripts e incrementalidad, rendimiento, definiciones y acceso, visualización y accesibilidad.
+
+Cada archivo del editor puede copiarse al portapapeles. Los scripts de los seis casos centrales tienen múltiples secciones y hallazgos anotados; el resto de los fundamentos muestran patrones concretos de código o expresiones Qlik relacionados con el tema seleccionado.
+
+### Archivos de la experiencia técnica
+
+- `qlik-guided-v8.js`: presentación de fundamentos, código asociado y navegación interna sin saltos.
+- `qlik-tech-cases-v1.js`: seis implementaciones principales con scripts, archivos y explicaciones por línea.
+- `qlik-official-resources-v1.js`: 63 vínculos a la documentación oficial de Qlik, clasificados por tema y fundamento.
+- `curriculum-v5.js` y `studio-v6-content.js`: 36 conceptos y ejemplos de Qlik Sense.
 
 ## Contenido técnico
 
