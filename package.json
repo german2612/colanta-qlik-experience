@@ -1,0 +1,13 @@
+{
+  "name": "colanta-qlik-studio",
+  "version": "9.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Qlik Studio Colanta con login y evaluaciones",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.0.2"
+  }
+}
