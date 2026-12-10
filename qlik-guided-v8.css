@@ -666,3 +666,7 @@ svg{flex-shrink:0}
  .qs-code-editor-bottom{font-size:9px}
  .qs-code-editor-bottom span:last-child{display:none}
 }
+
+.qs-code-copy{display:inline-flex;align-items:center;gap:5px;border:1px solid #44695c;background:#1e3d38;color:#c5e7d1;border-radius:4px;font-size:10px;font-weight:800;padding:6px 9px;margin-left:6px;white-space:nowrap}
+.qs-code-copy:hover{background:#2b6650;color:#fff}
+@media(max-width:650px){.qs-code-copy{font-size:9px;padding:5px 6px}.qs-code-editor-head{padding:0 10px;gap:7px}}
