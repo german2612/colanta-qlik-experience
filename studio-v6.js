@@ -233,6 +233,112 @@
     else pass=touched;
     return {pass,touched,actions};
   }
+function flagshipLab(ctx,id){
+ const {st,D}=ctx,ss=sOf(st);
+ if(id===2){
+   const isLayered=st.arch==='layers';
+   const flows=isLayered?[
+    ['01','ERP · Excel · API','Fuentes identificadas','ORIGEN'],
+    ['02','QVD de extracción','Una copia preparada','EXTRACCIÓN'],
+    ['03','Modelo comercial','Reglas compartidas','PRESENTACIÓN'],
+    ['04','Apps consumidoras','Ventas · Margen · Clientes','CONSUMO']
+   ]:[['01','ERP · Excel · API','Fuentes dispersas','ORIGEN'],
+       ['02','App Ventas','Transforma por separado','CONSUMO'],
+       ['03','App Margen','Regla duplicada','CONSUMO'],
+       ['04','App Clientes','Otra copia de la lógica','CONSUMO']];
+   return `<div class="sx-flagship sx-arch-work">
+    <div class="sx-flag-toolbar"><span>ESTUDIO DE ARQUITECTURA</span><div>${action('architecture','direct','Conexión directa',!isLayered?'active':'')}${action('architecture','layers','Flujo reutilizable',isLayered?'active':'')}</div></div>
+    <div class="sx-flag-diagram">${flows.map((f,i)=>`<div class="sx-flag-node ${!isLayered&&i>1?'warn':''}"><div>${f[0]}</div><span>${f[3]}</span><strong>${esc(f[1])}</strong><small>${esc(f[2])}</small></div>${i<3?'<span class="sx-flag-arr">→</span>':''}`).join('')}</div>
+    <div class="sx-flag-values"><div><span>PROCESOS DE EXTRACCIÓN DIRECTOS</span><strong>${isLayered?'1 flujo lógico':'3 flujos lógicos'}</strong></div><div><span>VERSIONES DE REGLAS COMUNES</span><strong>${isLayered?'1 compartida':'3 independientes'}</strong></div><div><span>RIESGO DE DIVERGENCIA</span><strong class="${isLayered?'good':'bad'}">${isLayered?'Menor, si se gobierna':'Mayor'}</strong></div></div>
+    <div class="sx-flag-finding"><b>${isLayered?'Arquitectura reutilizable':'Arquitectura con lógica duplicada'}</b><p>${isLayered?'La transformación común puede validarse y usarse por varias aplicaciones. Las dependencias y el orden de recarga deben documentarse.':'Cada aplicación recurre al origen y transforma clientes o productos a su manera. Compara cuántos puntos cambiarías al corregir una sola regla.'}</p></div>
+   </div>`;
+ }
+ if(id===6){
+   const sales=D.sales.filter(r=>(!st.sel.family.length||st.sel.family.includes(r.family))&&(!st.sel.center.length||st.sel.center.includes(r.center))&&(!st.sel.product.length||st.sel.product.includes(r.product)));
+   const sum=sales.reduce((a,x)=>a+x.amount,0);
+   const defs=[['family','FAMILIA',[...new Set(D.products.map(p=>p.family))]],['center','CENTRO',D.centers.map(c=>c.name)],['product','PRODUCTO',D.products.map(p=>p.name)]];
+   function control(field,value){
+     const isActive=st.sel[field].includes(value);
+     const isPossible=D.sales.some(r=>r[field]===value&&['family','center','product'].filter(x=>x!==field).every(key=>!st.sel[key].length||st.sel[key].includes(r[key])));
+     const state=isActive?'selected':isPossible?'possible':'excluded';
+     return `<button data-action="filter" data-field="${field}" data-value="${esc(value)}" aria-pressed="${isActive}" class="sx-assoc-chip ${state}"><span>${esc(value)}</span>${isActive?'<b>✓</b>':''}</button>`;
+   }
+   const families=[...new Set(D.sales.map(r=>r.family))],grouped=families.map(name=>({name,val:sales.filter(r=>r.family===name).reduce((a,r)=>a+r.amount,0)})),max=Math.max(1,...grouped.map(x=>x.val));
+   return `<div class="sx-flagship sx-assoc-work">
+    <div class="sx-flag-toolbar"><span>EXPLORADOR ASOCIATIVO · DATASET SINTÉTICO</span><div>${action('selBack',undefined,'← Atrás')}${action('selForward',undefined,'Adelante →')}${action('selClear',undefined,'Limpiar ×')}</div></div>
+    <div class="sx-assoc-current"><span>SELECCIONES ACTIVAS</span>${[...st.sel.family,...st.sel.center,...st.sel.product].map(v=>`<b>✓ ${esc(v)}</b>`).join('')||'<i>Sin filtros activos</i>'}</div>
+    <div class="sx-assoc-panels">${defs.map(([field,label,values])=>`<section><header><strong>${label}</strong><small>${values.length} valores</small></header><div class="sx-assoc-values">${values.map(v=>control(field,v)).join('')}</div></section>`).join('')}</div>
+    <div class="sx-assoc-summary"><div><small>VENTAS ASOCIADAS</small><strong>${compact(sum)}</strong></div><div><small>FILAS POSIBLES</small><strong>${num(sales.length)}</strong></div><div><small>CLIENTES ASOCIADOS</small><strong>${num(new Set(sales.map(r=>r.clientId)).size)}</strong></div></div>
+    <div class="sx-assoc-chart"><div><strong>Ventas por familia</strong><small>Los elementos grises quedan excluidos del conjunto seleccionado.</small></div>${grouped.map(g=>`<div class="sx-assoc-bar"><span>${esc(g.name)}</span><i><b style="width:${g.val/max*100}%"></b></i><strong>${compact(g.val)}</strong></div>`).join('')}</div>
+    <div class="sx-flag-finding"><b>Explora asociaciones, no filas aisladas</b><p>Los filtros controlan el conjunto sintético y muestran estados aproximados de selección, posibles y excluidos. Es una demostración conceptual, no una ejecución del motor asociativo real.</p></div>
+   </div>`;
+ }
+ if(id===12){
+   const mode=st.joinMode;
+   let rows=[];
+   D.joinSales.forEach(s=>{
+     if(mode==='keep'){rows.push({...s,cost:null});return;}
+     const hit=D.joinCosts.filter(c=>c.productId===s.productId&&(mode==='naive'||(s.date>=c.since&&s.date<=c.until)));
+     if(!hit.length)rows.push({...s,cost:null});
+     else hit.forEach(c=>rows.push({...s,cost:c.unitCost}));
+   });
+   const before=D.joinSales.reduce((a,r)=>a+r.amount,0),after=rows.reduce((a,r)=>a+r.amount,0),gap=after-before;
+   return `<div class="sx-flagship sx-join-work">
+      <div class="sx-flag-toolbar"><span>PRUEBA CONTROLADA · PRODUCTO P01</span><div>${action('join','naive','JOIN por producto',mode==='naive'?'active':'')}${action('join','keep','KEEP',mode==='keep'?'active':'')}${action('join','valid','Por vigencia',mode==='valid'?'active':'')}</div></div>
+      <div class="sx-flag-values"><div><span>FACTURAS ORIGINALES</span><strong>${D.joinSales.length}</strong></div><div><span>REGISTROS RESULTANTES</span><strong class="${rows.length>D.joinSales.length?'bad':'good'}">${rows.length}</strong></div><div><span>DIFERENCIA DE VENTAS</span><strong class="${gap?'bad':'good'}">${cop(gap)}</strong></div></div>
+      <div class="sx-join-table"><table><thead><tr><th>FACTURA</th><th>PRODUCTO</th><th>FECHA</th><th>VENTA</th><th>COSTO ASOCIADO</th></tr></thead><tbody>${rows.map((r,i)=>`<tr class="${mode==='naive'&&i>0&&r.productId==='P01'?'sx-row-warning':''}"><td>${esc(r.id)}</td><td>${esc(r.productId)}</td><td>${esc(r.date)}</td><td>${cop(r.amount)}</td><td>${r.cost===null?'Tabla separada':cop(r.cost)}</td></tr>`).join('')}</tbody></table></div>
+      <div class="sx-flag-finding"><b>${gap?'Alerta: hay ventas duplicadas':'Importes conservados en esta simulación'}</b><p>${mode==='naive'?'P01 coincide con dos registros históricos de costo, por lo que cada factura de ese producto aparece más de una vez. La diferencia no surge de una venta adicional.':mode==='keep'?'KEEP conserva las tablas por separado. Debes revisar sus asociaciones y la pregunta analítica antes de interpretar el costo.':'Seleccionar el costo por su rango de vigencia produce una sola coincidencia para cada factura y mantiene el total de ventas.'}</p></div>
+    </div>`;
+ }
+ if(id===15){
+   const rows=+st.cardRows,distinct=rows*st.cardDistinct/100,len=+st.cardLength,fields=+st.cardFields;
+   const index=Math.round(((rows/100000)*.38+(distinct/10000)*.21)*(.35+len/80)*(.45+fields/18));
+   const inputs=[
+    ['cardRows','Filas',num(rows),100000,2000000,100000],
+    ['cardDistinct','Valores distintos',st.cardDistinct+' %',1,95,1],
+    ['cardLength','Longitud de texto',len+' caracteres',4,90,1],
+    ['cardFields','Campos',String(fields),4,40,1]
+   ];
+   const values=[rows/2000000*100,st.cardDistinct/95*100, len/90*100,fields/40*100];
+   return `<div class="sx-flagship sx-performance-work"><div class="sx-flag-toolbar"><span>LABORATORIO DE HIPÓTESIS · NO BENCHMARK DE QLIK</span><b>Índice sintético</b></div>
+    <div class="sx-perf-work"><div class="sx-perf-inputs"><h3>Modifica las propiedades</h3>${inputs.map((x,i)=>`<label class="sx-perf-input"><span>${x[1]}<b>${x[2]}</b></span><input aria-label="${x[1]}" type="range" min="${x[3]}" max="${x[4]}" step="${x[5]}" value="${st[x[0]]}" data-range="${x[0]}"></label>`).join('')}</div>
+    <div class="sx-perf-results"><span>COMPLEJIDAD RELATIVA · ESCENARIO ACTUAL</span><strong>${num(index)}</strong><small>Unidades abstractas. No son MB, RAM o segundos.</small>
+      <div class="sx-perf-bars">${values.map((v,i)=>`<div><span>${['Volumen','Distintos','Texto','Campos'][i]}</span><i><b style="width:${v}%"></b></i><strong>${Math.round(v)}%</strong></div>`).join('')}</div>
+      <p>A mayor diversidad y ancho de datos, el modelo puede consumir más recursos. La relación real depende de la distribución y la arquitectura del motor.</p>
+    </div></div><div class="sx-flag-finding"><b>Cómo convertir esta hipótesis en evidencia</b><p>Controla el mismo dataset y registra memoria de recarga, tiempos y respuesta de objetos. No utilices este indicador para prometer una reducción porcentual de recursos.</p></div></div>`;
+ }
+ if(id===18){
+   const risks=ctx.riskItems||[];
+   const done=risks.filter(x=>st.risk[x.id]).length;
+   const blockers=risks.filter(x=>st.risk[x.id]==='Bloqueante').length;
+   const aligned=risks.filter(x=>st.risk[x.id]===x.expected).length;
+   return `<div class="sx-flagship sx-governance-work"><div class="sx-flag-toolbar"><span>COMITÉ DE PUBLICACIÓN · CLASIFICA HALLAZGOS</span><b>${done}/${risks.length} evaluados</b></div>
+      <div class="sx-flag-values"><div><span>HALLAZGOS REVISADOS</span><strong>${done} / ${risks.length}</strong></div><div><span>MARCADOS COMO BLOQUEANTES</span><strong class="${blockers?'bad':'good'}">${blockers}</strong></div><div><span>COINCIDENCIAS CON LA PAUTA</span><strong>${aligned}/${risks.length}</strong></div></div>
+      <div class="sx-governance-table">${risks.map((r,i)=>`<div class="sx-gov-row"><span class="sx-gov-index">${String(i+1).padStart(2,'0')}</span><div><b>${esc(r.title)}</b><small>${esc(r.detail)}</small></div><select data-risk="${esc(r.id)}" aria-label="Clasificar ${esc(r.title)}"><option value="">Sin evaluar</option>${['Bloqueante','Revisar','Aprobado'].map(x=>`<option value="${x}" ${st.risk[r.id]===x?'selected':''}>${x}</option>`).join('')}</select></div>`).join('')}</div>
+      <div class="sx-flag-finding"><b>${done!==risks.length?'Decisión pendiente: aún hay hallazgos sin evaluar':blockers?'No autorizar publicación hasta cerrar bloqueantes':'La revisión requiere respaldo documental'}</b><p>El simulador no cambia datos ni permisos. La pauta de severidad es una referencia de aprendizaje; en un proyecto real debes justificar impacto, responsable, evidencia y decisión de liberación.</p></div>
+   </div>`;
+ }
+ if(id===21){
+   const d=st.design,score=Object.values(d).filter(Boolean).length;
+   const total=D.sales.reduce((a,r)=>a+r.amount,0);
+   const list=[['Ventas',compact(total)],['Margen',pct(D.sales.reduce((a,r)=>a+r.amount-r.cost,0)/total)],['Transacciones',num(D.sales.length)],['Presupuesto',compact(D.budgets.reduce((a,r)=>a+r.budget,0))]];
+   const noise=[...list,...list.slice(0,2),['Volumen',num(D.sales.length)],['Resultado',compact(total)],['Media',compact(total/D.sales.length)]];
+   const view=d.simplify?list:noise;
+   const group=[...new Set(D.sales.map(r=>r.family))].map(n=>({name:n,value:D.sales.filter(r=>r.family===n).reduce((a,x)=>a+x.amount,0)}));
+   const mx=Math.max(1,...group.map(x=>x.value));
+   const controls=[['simplify','Priorizar KPI'],['axes','Escala coherente'],['colors','Color semántico'],['labels','Títulos con contexto'],['filters','Filtros ordenados']];
+   return `<div class="sx-flagship sx-ux-work"><div class="sx-flag-toolbar"><span>REDISEÑO EN VIVO · DASHBOARD COMERCIAL</span><b>Mejoras ${score}/5</b></div>
+     <div class="sx-ux-controls">${controls.map(([id,label])=>action('design',id,`<span>${d[id]?'✓':'+'}</span>${label}`,d[id]?'active':'')).join('')}</div>
+     <div class="sx-ux-dashboard"><div class="sx-ux-dash-title"><strong>${d.labels?'Desempeño de ventas · ene–jun 2026':'Dashboard ventas'}</strong><small>${d.filters?'Centro: Todos · Familia: Todas · Actualizado con datos sintéticos':'Filtros no contextualizados'}</small></div>
+     <div class="sx-ux-kpis">${view.map(([name,val],i)=>`<div class="${i>3?'noisy':''}"><span>${esc(name)}</span><strong>${esc(val)}</strong></div>`).join('')}</div>
+     <div class="sx-ux-chart"><div><strong>${d.labels?'Ventas por familia · COP':'Ventas'}</strong><small>${d.axes?'Escala desde cero':'Comparación sin referencia explícita'}</small></div>
+       ${group.map((g,i)=>`<div class="sx-ux-bar"><span>${esc(g.name)}</span><i><b style="width:${Math.max(5,d.axes?g.value/mx*100:(g.value/mx*100-22))}%;background:${d.colors?'#319268':['#19a6a5','#ed984b','#6d8bdb','#bb779a'][i%4]}"></b></i><strong>${d.labels?compact(g.value):''}</strong></div>`).join('')}</div>
+     </div>
+     <div class="sx-flag-finding"><b>${score===5?'Jerarquía y contexto mejorados':'El diseño todavía permite ambigüedad'}</b><p>Estas decisiones visuales cambian presentación, no cifras. Contrasta siempre las expresiones y las selecciones antes de presentar un indicador como válido.</p></div>
+   </div>`;
+ }
+ return null;
+}
   function practice(ctx){
     const {st,C,renderExperience}=ctx,ss=sOf(st),unit=units[st.unit];
     const items=unit.labs,active=items.some(l=>l.scene===st.scene)?st.scene:items[0].scene;
@@ -242,7 +348,7 @@
       <aside class="sx-lab-menu"><span class="sx-overline">TALLERES DISPONIBLES</span>${items.map((item,i)=>action('sxLab',item.scene,`<span class="sx-lab-number">${String(i+1).padStart(2,'0')}</span><span><b>${esc(item.label)}</b><small>${esc(item.hint)}</small></span>${ss.labFeedback[item.scene]?.pass?'<span class="sx-complete">✓</span>':''}`,'sx-lab-menu-item'+(active===item.scene?' active':''))).join('')}</aside>
       <div class="sx-lab-content">
         <div class="sx-mission-brief"><span>MISIÓN · ${String(items.findIndex(x=>x.scene===active)+1).padStart(2,'0')} / ${items.length}</span><h2>${esc(meta[0])}</h2><p>${esc(meta[1])}</p><div class="sx-mission-workflow"><span>01 &nbsp; Explora</span><b>→</b><span>02 &nbsp; Cambia</span><b>→</b><span>03 &nbsp; Contrasta</span></div></div>
-        <div class="sx-live-host">${renderExperience(s)}</div>
+        <div class="sx-live-host">${flagshipLab(ctx,active)||renderExperience(s)}</div>
         <div class="sx-lab-footer">${action('sxTab','learn','← Volver a fundamentos','sx-outline')}${action('sxValidateLab',active,'Comprobar mi decisión ↗','sx-primary')}</div>
       </div>
       <aside class="sx-lab-inspector">
