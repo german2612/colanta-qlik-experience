@@ -414,12 +414,12 @@ window.QLIK_TECH_CASES = [
         {
           "name": "01_Instrumentar.qvs",
           "label": "Medir recarga",
-          "code": "// 1 · MEDIR UN PROCESO DEL SCRIPT\nLET vInicioRecarga = Now(1);\n\nVentasRaw:\nLOAD FacturaID, ProductoID,\n     FechaHora, Importe\nFROM [lib://QVD/VentasHistoricas.qvd] (qvd);\n\n// Este bloque permite observar la fase\n// de carga del QVD en el log.\nLET vFinRaw = Now(1);\nLET vSegRaw =\n  Round((vFinRaw - vInicioRecarga)*86400,0.01);\n\nTRACE Lectura QVD (s): $(vSegRaw);\nTRACE Filas RAW: $(NoOfRows('VentasRaw'));"
+          "code": "// 1 · MEDIR UN PROCESO DEL SCRIPT\nLET vInicioRecarga = Now(1);\n\nVentasRaw:\nLOAD FacturaID, ProductoID,\n     FechaHora, Importe\nFROM [lib://QVD/VentasHistoricas.qvd] (qvd);\n\n// Este bloque permite observar la fase\n// de carga del QVD en el log.\nLET vFinRaw = Now(1);\nLET vSegRaw =\n  Round((vFinRaw - vInicioRecarga)*86400,0.01);\n\nTRACE Lectura QVD (s): $(vSegRaw);\nLET vFilasRaw = NoOfRows('VentasRaw');\nTRACE Filas RAW: $(vFilasRaw);"
         },
         {
           "name": "02_Transformar.qvs",
           "label": "Separar cálculo",
-          "code": "// 2 · TRANSFORMAR DESPUÉS DE LA LECTURA\nVentas:\nNoConcatenate LOAD\n  FacturaID,\n  ProductoID,\n  Date(Floor(FechaHora)) AS Fecha,\n  Importe\nRESIDENT VentasRaw;\n\nDROP TABLE VentasRaw;\n\nLET vFinTransformacion = Now(1);\nLET vSegTotal =\n  Round((vFinTransformacion-vInicioRecarga)*86400,0.01);\n\nTRACE Total recarga parcial (s): $(vSegTotal);\nTRACE Filas modelo: $(NoOfRows('Ventas'));\n\n// Comparar el log bajo la misma carga."
+          "code": "// 2 · TRANSFORMAR DESPUÉS DE LA LECTURA\nVentas:\nNoConcatenate LOAD\n  FacturaID,\n  ProductoID,\n  Date(Floor(FechaHora)) AS Fecha,\n  Importe\nRESIDENT VentasRaw;\n\nDROP TABLE VentasRaw;\n\nLET vFinTransformacion = Now(1);\nLET vSegTotal =\n  Round((vFinTransformacion-vInicioRecarga)*86400,0.01);\n\nTRACE Total recarga parcial (s): $(vSegTotal);\nLET vFilasModelo = NoOfRows('Ventas');\nTRACE Filas modelo: $(vFilasModelo);\n\n// Comparar el log bajo la misma carga."
         },
         {
           "name": "03_Protocolo.txt",
