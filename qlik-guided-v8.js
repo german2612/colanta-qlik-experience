@@ -338,7 +338,7 @@ function interventionView(){
      <div class="qs-architecture-path ${right?"is-single":"is-multiple"}">${right?`<span class="qs-architecture-line"></span><div class="qs-architecture-qvd"><small>UNA EXTRACCIÓN</small><strong>QVD de ventas</strong><small>Reglas compartidas</small></div><span class="qs-architecture-line"></span>`:`<div class="qs-architecture-arrows">↗<br>→<br>↘</div>`}</div>
      <div class="qs-architecture-apps">${["Ventas","Margen","Distribución"].map(x=>`<div><small>APP</small><strong>${x}</strong></div>`).join("")}</div></div>
     <div class="qs-intervention-kpis"><div><small>LECTURAS DIRECTAS AL ERP</small><strong>${right?"1":"3"}</strong></div><div><small>DEFINICIÓN DE VENTA NETA</small><strong>${right?"1 compartida":"3 independientes"}</strong></div></div>
-    ${interventionFeedback(right,"Las tres aplicaciones pueden trabajar sobre los mismos datos preparados.","En una implementación real, la carga debe programarse y conciliarse antes de actualizar las aplicaciones.")}
+    ${interventionFeedback(right,right?"Las tres aplicaciones pueden trabajar sobre los mismos datos preparados.":"Las tres aplicaciones siguen extrayendo y transformando los datos por separado.",right?"La recarga común debe actualizarse antes de que las aplicaciones consuman los QVD.":"Prueba la extracción compartida y compara cuántas lecturas se hacen al ERP.")}
    </div></div>`;
  }
  if(state.unit===1){
@@ -351,7 +351,7 @@ function interventionView(){
     <div class="qs-intervention-budget"><div><small>VENTAS</small><strong>$5.000.000</strong></div><div class="${right?"is-good":"is-risk"}"><small>PRESUPUESTO</small><strong>${right?"$6.500.000":"$10.500.000"}</strong></div><div><small>CUMPLIMIENTO</small><strong>${right?"76,92 %":"47,62 %"}</strong></div></div>
     <div class="qs-intervention-table-wrap"><table class="qs-intervention-table"><thead><tr><th>FACTURA</th><th>PRODUCTO</th><th>VENTA</th><th>${right?"PRESUPUESTO DEL PRODUCTO":"PRESUPUESTO DESPUÉS DEL JOIN"}</th></tr></thead><tbody>
     ${[["F001","P01","$2.000.000",right?"P01 → $4.000.000":"$4.000.000"],["F002","P01","$1.000.000",right?"Se utiliza la misma meta P01":"$4.000.000"],["F003","P02","$2.000.000",right?"P02 → $2.500.000":"$2.500.000"]].map(row=>`<tr>${row.map(cell=>`<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
-    ${interventionFeedback(right,"Se respeta la granularidad de cada hecho. La meta no se repite en las facturas.","Compara las facturas F001 y F002: el presupuesto P01 aparece dos veces solamente en el JOIN incorrecto.")}
+    ${interventionFeedback(right,right?"El presupuesto vuelve a $6.500.000 porque se conserva una meta por producto.":"El JOIN reproduce la misma meta P01 en F001 y F002, por lo que el presupuesto aparece inflado.","Compara las dos facturas de P01 y revisa cómo cambia el denominador del cumplimiento.")}
    </div></div>`;
  }
  if(state.unit===2){
@@ -372,7 +372,7 @@ function interventionView(){
     </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>FACTURAS QUE ENTRAN AL TOTAL</span><b>${allOK?"CONCILIADO":"ACTUALIZACIÓN EN CURSO"}</b></div>
     <div class="qs-intervention-records">${rows.map(r=>`<div class="${r.active?"is-active":"is-excluded"}"><span>${r.id}</span><strong>${money(r.value)}</strong><small>${r.active?"Cuenta en el total":"ANULADA"}</small></div>`).join("")}</div>
     <div class="qs-intervention-big-total"><small>IMPORTE DE FACTURAS VIGENTES</small><strong>${money(total)}</strong><span>${rows.filter(r=>r.active).length} facturas vigentes</span></div>
-    ${interventionFeedback(allOK,"F001 queda excluida, F002 se actualiza y F003 permanece vigente.","Ahora el resultado coincide con 2 facturas y $215.000.")}
+    ${interventionFeedback(allOK,allOK?"F001 queda excluida, F002 se actualiza y F003 permanece vigente.":numbersOK?"Las facturas ya suman $215.000. Falta registrar la conciliación del total y las filas.":"El total aún incluye una factura anulada o un importe que todavía debe corregirse.",allOK?"El conjunto final tiene 2 facturas y $215.000.":"Aplica primero la anulación de F001 y la corrección de F002. La conciliación se habilitará después.")}
     </div></div>`;
  }
  if(state.unit===3){
@@ -387,7 +387,7 @@ function interventionView(){
     <div class="qs-intervention-answer-choices">${item.options.map(([value,label])=>`<button type="button" class="${e.perf[item.id]===value?"selected":""}" data-a="perfPick" data-v="${item.id+"|"+value}">${e.perf[item.id]===value?"●":"○"} ${escapeHtml(label)}</button>`).join("")}</div></div>`).join("")}</div>
    </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>PROTOCOLO DE MEDICIÓN</span><b>${checked} DE 3 INDICADORES CORRECTOS</b></div>
     <div class="qs-intervention-result-list">${items.map(item=>`<div class="${e.perf[item.id]===item.right?"correct":e.perf[item.id]?"incorrect":""}"><span>${e.perf[item.id]===item.right?"✓":e.perf[item.id]?"!":"—"}</span><div><strong>${item.title}</strong><small>${e.perf[item.id]===item.right?item.consequence:e.perf[item.id]?"Ese dato no permite aislar el problema; elige otra medición.":"Pendiente de seleccionar la medición."}</small></div></div>`).join("")}</div>
-    ${interventionFeedback(checked===3,"Ahora tienes una medición adecuada para cada problema. El siguiente paso es obtener las líneas base y comparar resultados.","Cambiar el código sin medir no demuestra que mejoró el rendimiento.")}
+    ${interventionFeedback(checked===3,checked===3?"Elegiste una medición adecuada para cada síntoma.":"Falta identificar una o más mediciones adecuadas. Revisa las tarjetas señaladas.",checked===3?"El siguiente paso técnico es medir en condiciones equivalentes.":"El tamaño del archivo o el número de hojas no permiten demostrar por sí solos una mejora.")}
    </div></div>`;
  }
  if(state.unit===4){
@@ -403,7 +403,7 @@ function interventionView(){
     </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>ESTADO DE LA REVISIÓN</span><b>${ready} DE 4 HALLAZGOS RESUELTOS</b></div>
     <div class="qs-intervention-approval"><div><strong>${ready}/4</strong><span>Controles correctos</span></div><span class="${ready===4?"approved":"pending"}">${ready===4?"LISTO PARA REVISIÓN FINAL":"AÚN REQUIERE CORRECCIONES"}</span></div>
     <div class="qs-intervention-result-list">${questions.map(q=>`<div class="${e.gov[q.id]===q.good?"correct":e.gov[q.id]?"incorrect":""}"><span>${e.gov[q.id]===q.good?"✓":e.gov[q.id]?"!":"—"}</span><div><strong>${q.problem}</strong><small>${e.gov[q.id]===q.good?q.resolution:e.gov[q.id]?"Esa acción no resuelve el hallazgo. Revisa las opciones.":"Pendiente de resolver."}</small></div></div>`).join("")}</div>
-    ${interventionFeedback(ready===4,"Se definió un responsable, se unificó el KPI y se establecieron las pruebas de datos y permisos.","Los controles deben quedar documentados antes de publicar la aplicación.")}
+    ${interventionFeedback(ready===4,ready===4?"Se resolvieron los cuatro hallazgos: responsable, definición común, conciliación y permisos.":"La revisión todavía tiene hallazgos pendientes o acciones que no corrigen el problema.",ready===4?"Documenta los resultados de las pruebas antes de publicar.":"Revisa las tarjetas con advertencia y elige una corrección aplicable.")}
    </div></div>`;
  }
  const guided=e.ux==="guided";
@@ -417,7 +417,7 @@ function interventionView(){
  </div>
  <div class="qs-intervention-ux-preview"><div class="qs-intervention-preview-top"><span>EL DASHBOARD CAMBIA CON TUS DECISIONES</span><b>${guided?"COMPARACIÓN REGIONAL":"VISTA SATURADA"}</b></div>
  ${dashboard(guided)}
- ${interventionFeedback(guided&&selected,"Has elegido Occidente, la región con menor cumplimiento del conjunto.","La vista muestra el período, los KPI y el contexto de los filtros.")}
+ ${interventionFeedback(guided&&selected,guided&&selected?"Identificaste Occidente como la región de menor cumplimiento.":guided?"La vista ya permite comparar regiones. Selecciona la de menor porcentaje en el gráfico.":"La vista todavía tiene demasiados KPI y no destaca claramente las diferencias regionales.",guided&&selected?"El período y los filtros permanecen visibles.":"Primero reorganiza la vista; después utiliza el gráfico para encontrar la región.")}
  </div></div>`;
 }
 
