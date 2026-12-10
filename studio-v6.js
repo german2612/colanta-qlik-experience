@@ -51,7 +51,7 @@
     units.forEach((u,i)=>{entries.push({unit:i,topic:0,label:u.title,tag:'PRÁCTICA '+u.number});u.concepts.forEach((c,j)=>entries.push({unit:i,topic:j,label:c.title,tag:u.short}))});
     if(term)entries=entries.filter(e=>(e.label+' '+e.tag).toLocaleLowerCase('es').includes(term));
     entries=entries.slice(0,12);
-    return `<div class="sx-search-backdrop" data-action="sxSearchToggle"><div class="sx-search-modal" role="dialog" aria-modal="true" aria-label="Buscar contenido"><div class="sx-search-header"><span>⌕</span><input id="sx-search-input" data-studio-search="1" aria-label="Buscar práctica, script o concepto" placeholder="Busca por tema, concepto o script" value="${esc(sOf(ctx.st).searchTerm)}" autocomplete="off">${action('sxSearchToggle',undefined,'Cerrar ×','sx-search-close')}</div><div class="sx-search-list">${entries.length?entries.map(e=>action('sxSearchGo',`${e.unit}:${e.topic}`,`<span class="sx-search-tag">${esc(e.tag)}</span><span>${esc(e.label)}</span><b>↗</b>`,'sx-search-result')).join(''):'<p>No hay coincidencias. Prueba con QVD, granularidad, JOIN o visualización.</p>'}</div></div></div>`;
+    return `<div class="sx-search-backdrop" data-action="sxSearchToggle"><div class="sx-search-modal" data-action="sxSearchNoop" role="dialog" aria-modal="true" aria-label="Buscar contenido"><div class="sx-search-header"><span>⌕</span><input id="sx-search-input" data-studio-search="1" aria-label="Buscar práctica, script o concepto" placeholder="Busca por tema, concepto o script" value="${esc(sOf(ctx.st).searchTerm)}" autocomplete="off">${action('sxSearchToggle',undefined,'Cerrar ×','sx-search-close')}</div><div class="sx-search-list">${entries.length?entries.map(e=>action('sxSearchGo',`${e.unit}:${e.topic}`,`<span class="sx-search-tag">${esc(e.tag)}</span><span>${esc(e.label)}</span><b>↗</b>`,'sx-search-result')).join(''):'<p>No hay coincidencias. Prueba con QVD, granularidad, JOIN o visualización.</p>'}</div></div></div>`;
   }
   function selectSales(ctx){
     const {D,st}=ctx,ss=sOf(st);
@@ -299,7 +299,7 @@
   }
   function render(ctx){
     const {st}=ctx,ss=sOf(st);
-    ss.space=st.home?'home':ss.space;
+    if(st.home)ss.space='home';
     if(ss.space==='module'&&st.home)ss.space='home';
     let body,title;
     if(ss.space==='home'||st.home){body=welcome(ctx);return body;}
@@ -339,6 +339,7 @@
         break;
       }
       case 'sxSearchToggle':ss.searchOpen=!ss.searchOpen;if(ss.searchOpen)ss.searchTerm='';break;
+      case 'sxSearchNoop':break;
       case 'sxSearchGo':{const [u,t]=val.split(':').map(Number);st.home=false;st.unit=u;ss.space='module';ss.view='learn';st.topic=t;st.scene=units[u].labs[0].scene;ss.searchOpen=false;break;}
       case 'sxDrawer':ss.drawer=!ss.drawer;break;
       default:done=false;break;
@@ -348,7 +349,7 @@
   }
   function observe(a,val,st){
     const ss=sOf(st);if(ss.space!=='module'||ss.view!=='lab')return;
-    if(['selBack','selForward','selClear','filter','architecture','layerMove','layerReset','qvd','incremental','budget','model','cycleFix','scriptCheck','scriptSolution','scriptReset','join','map','keyOrder','role','graphZero','graphType','design','dar','scriptEditor'].includes(a)){
+    if(['selBack','selForward','selClear','filter','range','perf','standard','risk','architecture','layerMove','layerReset','qvd','incremental','budget','model','cycleFix','scriptCheck','scriptSolution','scriptReset','join','map','keyOrder','role','graphZero','graphType','design','dar','scriptEditor'].includes(a)){
       const key=String(st.scene);ss.interactions[key]=ss.interactions[key]||[];
       ss.interactions[key].push(a+':'+String(val??''));ss.interactions[key]=ss.interactions[key].slice(-80);
       delete ss.labFeedback[key];
