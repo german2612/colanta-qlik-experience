@@ -224,7 +224,7 @@ function codeWorkshop(){
  const riskInfo=`<div class="qs-tech-inspect-head"><span>REVISIÓN DE CÓDIGO</span><h4>${data.detailed?"Encuentra los puntos críticos":"Qué problema representa"}</h4><p>Selecciona un hallazgo para señalar la línea en el ejemplo.</p></div>
  <div class="qs-tech-findings">${findings.map((finding,i)=>btn("techFinding",`<span class="qs-find-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(finding.title)}</strong><small>${escapeHtml(data.risk.files[finding.file]?.name||"Fragmento")} · L${finding.line}</small></span>`,i,i===selectedFinding?"selected":"")).join("")}</div>
  <div class="qs-tech-explanation"><b>¿POR QUÉ ES UN RIESGO?</b><p>${escapeHtml(findings[selectedFinding]?.detail||"Revisa el fragmento.")}</p></div>`;
- const stepInfo=`<div class="qs-tech-inspect-head"><span>REFRACTORIZACIÓN GUIADA</span><h4>${data.detailed?"Las decisiones detrás del script":"Cómo aplicar el criterio"}</h4><p>Recorre las etapas para entender qué cambia y por qué.</p></div>
+ const stepInfo=`<div class="qs-tech-inspect-head"><span>REFACTORIZACIÓN GUIADA</span><h4>${data.detailed?"Las decisiones detrás del script":"Cómo aplicar el criterio"}</h4><p>Recorre las etapas para entender qué cambia y por qué.</p></div>
  <div class="qs-tech-steps">${steps.map((st,i)=>btn("techPhase",`<span class="qs-step-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(st.title)}</strong><small>${escapeHtml(data.solution.files[st.file]?.label||"Propuesta")}</small></span>`,i,i===selectedPhase?"selected":"")).join("")}</div>
  <div class="qs-tech-explanation is-good"><b>¿POR QUÉ ESTA DECISIÓN?</b><p>${escapeHtml(steps[selectedPhase]?.why||"Validar el resultado.")}</p></div>`;
  const riskEditor=`${fileTabs("techRiskFile",riskFiles,rf)}${codeEditor(riskFiles[rf],true,"risk",activeRisk,riskMarkers)}`;
@@ -418,8 +418,8 @@ document.addEventListener("click",event=>{
  case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode="risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
  case "code":state.code=v;break;
  case "techMode":state.techMode=v;state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;break;
- case "techRiskFile":state.techRiskFile=Number(v)||0;state.techFinding=0;break;
- case "techFile":state.techFile=Number(v)||0;state.techPhase=0;break;
+ case "techRiskFile":{const t=technicalData();state.techRiskFile=Number(v)||0;const i=t.risk.findings.findIndex(x=>x.file===state.techRiskFile);state.techFinding=i>=0?i:0;break;}
+ case "techFile":{const t=technicalData();state.techFile=Number(v)||0;const i=t.solution.phases.findIndex(x=>x.file===state.techFile);state.techPhase=i>=0?i:0;break;}
  case "techFinding":{const t=technicalData();state.techFinding=Number(v)||0;state.techRiskFile=t.risk.findings[state.techFinding]?.file||0;state.techJump=true;break;}
  case "techPhase":{const t=technicalData();state.techPhase=Number(v)||0;state.techFile=t.solution.phases[state.techPhase]?.file||0;state.techJump=true;break;}
  case "validate":
