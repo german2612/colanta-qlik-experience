@@ -234,34 +234,59 @@ function codeWorkshop(){
  if(mode==="proposal")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${solutionEditor}</div><aside class="qs-tech-inspector">${stepInfo}</aside></div>`;
  if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}</div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}</div></div><div class="qs-tech-compare-notes"><span>El cambio importante no es escribir más líneas, sino proteger la granularidad, la integridad y la trazabilidad del caso.</span></div>`;
  return `<section class="qs-technical-workbench" aria-label="Laboratorio técnico Qlik">
- <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-kicker">LABORATORIO DE CÓDIGO / ${escapeHtml(data.badge)}</span><h3>${escapeHtml(data.title)}</h3><p>${escapeHtml(data.context)}</p></div><span class="qs-tech-kind">${escapeHtml(data.kind)}</span></div>
+ <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-kicker">CÓDIGO DEL FUNDAMENTO · ${escapeHtml(data.badge)}</span><h3>${data.detailed?"Analicemos la implementación":"Revisa el ejemplo en Qlik Script"}</h3><p>${escapeHtml(data.context)}</p></div><span class="qs-tech-kind">${escapeHtml(data.kind)}</span></div>
  <div class="qs-tech-workspace">
  <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","01 · Identificar riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","02 · Analizar propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","03 · Comparar","compare",mode==="compare"?"selected":"")}</div><div class="qs-tech-toolbar-helper">${mode==="risk"?"Revisa el código antes de corregirlo":mode==="proposal"?"Explora los archivos y las decisiones de implementación":"Contrasta ambas estrategias"}</div></div>
  ${body}
- <div class="qs-tech-control"><div class="qs-tech-result-head"><span>CONTROLES DE SALIDA</span><strong>¿Cómo sabemos que la mejora es válida?</strong></div>
- ${data.solution.metrics?.length?`<div class="qs-tech-metrics"><div class="qs-tech-metrics-head"><span>VARIABLE</span><span>ANTES</span><span>PROPUESTA</span></div>${data.solution.metrics.map(r=>`<div><b>${escapeHtml(r[0])}</b><span>${escapeHtml(r[1])}</span><strong>${escapeHtml(r[2])}</strong></div>`).join("")}</div>`:""}
- <div class="qs-tech-test-list">${data.solution.checks.map((test,i)=>`<div><span>${icon("check",15)}</span><p>${escapeHtml(test)}</p></div>`).join("")}</div>
- <div class="qs-tech-conclusion"><b>CRITERIO APLICADO</b><p>${escapeHtml(data.solution.conclusion)}</p></div>
- <div class="qs-tech-source"><span>Documentación de respaldo</span>${(data.references||[]).map(r=>`<a href="${escapeHtml(r[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(r[0])} ↗</a>`).join("")}</div>
- 
  </div>
- </div>
+ </section>`;
+}
+
+function officialDocs(){
+ const docs=window.QLIK_OFFICIAL_RESOURCES?.modules?.[state.unit]||[];
+ if(!docs.length)return "";
+ const selected=docs.filter(item=>Array.isArray(item.focus)&&item.focus.includes(state.selectedConcept)).slice(0,3);
+ const primary=selected.length?selected:docs.slice(0,3);
+ const primaryUrls=new Set(primary.map(item=>item.url));
+ const additional=docs.filter(item=>!primaryUrls.has(item.url));
+ const c=unit().concepts[state.selectedConcept];
+ const card=item=>`<a class="qs-topic-doc-card" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer" aria-label="Abrir documentación oficial de Qlik: ${escapeHtml(item.title)}">
+ <span class="qs-topic-doc-icon">${icon("book",17)}</span>
+ <span class="qs-topic-doc-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.description)}</small></span>
+ <span class="qs-topic-doc-arrow">↗</span>
+ </a>`;
+ return `<section class="qs-topic-sources" aria-label="Documentación oficial de Qlik">
+ <div class="qs-topic-sources-head"><div><span class="qs-kicker">DOCUMENTACIÓN OFICIAL QLIK</span><h3>Profundiza en ${escapeHtml(c.title.toLowerCase())}</h3><p>Documentación relacionada con el fundamento y su implementación en Qlik Sense.</p></div><span class="qs-topic-source-total">${docs.length} recursos</span></div>
+ <div class="qs-topic-featured"><div class="qs-topic-source-label">RECOMENDADOS PARA ESTE FUNDAMENTO</div><div class="qs-topic-featured-grid">${primary.map(card).join("")}</div></div>
+ <div class="qs-topic-more-sources"><div class="qs-topic-source-label">MÁS DOCUMENTACIÓN DEL MÓDULO</div><div class="qs-topic-doc-compact">${additional.map(d=>`<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(d.title)}</span><small>${escapeHtml(d.group)}</small><b>↗</b></a>`).join("")}</div></div>
  </section>`;
 }
 
 function conceptLibrary(){return updatedConceptLibrary();}
 
 function updatedConceptLibrary(){
- const c=unit().concepts[state.selectedConcept]||unit().concepts[0];
- return `<div class="qs-deep"><div class="qs-deep-header"><div><span class="qs-kicker">FUNDAMENTOS DEL TEMA</span><strong>Seis conceptos de ${escapeHtml(names[state.unit])}</strong><small>El laboratorio técnico del caso principal aparece justo debajo.</small></div>${btn("library",`${state.library?"Cerrar":"Explorar los seis conceptos"} ${icon(state.library?"close":"book",17)}`,"","qs-soft")}</div>
- ${state.library?`<div class="qs-library-body"><div class="qs-library-list">${unit().concepts.map((topic,i)=>btn("concept",`<span>${String(i+1).padStart(2,"0")}</span>${escapeHtml(topic.title)}`,i,`qs-library-button ${state.selectedConcept===i?"active":""}`)).join("")}</div>
- <div class="qs-library-text"><span class="qs-kicker">${escapeHtml(c.eyebrow)}</span><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.what)}</p><div class="qs-library-callouts"><div><small>RIESGO</small><p>${escapeHtml(c.risk)}</p></div><div><small>DECISIÓN RECOMENDADA</small><p>${escapeHtml(c.decision)}</p></div></div><div class="qs-library-example"><small>CASO APLICADO</small><p>${escapeHtml(c.example)}</p></div><p class="qs-library-validation"><b>Criterio de validación:</b> ${escapeHtml(c.validation)}</p></div></div>`:""}</div>`;
+ const concepts=unit().concepts;
+ const c=concepts[state.selectedConcept]||concepts[0];
+ return `<div class="qs-fundamentals">
+ <div class="qs-fundamentals-top"><div><span class="qs-kicker">LOS FUNDAMENTOS DE ${escapeHtml(names[state.unit].toUpperCase())}</span><h2>Comprende cada decisión y aplícala en el código.</h2><p>Selecciona un fundamento para revisar su explicación, la situación de negocio y su implementación en Qlik Sense.</p></div><span class="qs-fundamentals-count">06 FUNDAMENTOS</span></div>
+ <div class="qs-fundamentals-nav" role="tablist" aria-label="Fundamentos de ${escapeHtml(names[state.unit])}">
+ ${concepts.map((x,i)=>btn("concept",`<span class="qs-fundamental-num">${String(i+1).padStart(2,"0")}</span><span class="qs-fundamental-name">${escapeHtml(x.title)}</span><span class="qs-fundamental-indicator">${i===state.selectedConcept?"●":"↗"}</span>`,i,`qs-fundamental-button ${i===state.selectedConcept?"selected":""}`)).join("")}
+ </div>
+ <article class="qs-concept-unified">
+ <div class="qs-concept-lesson"><div class="qs-concept-path"><span>FUNDAMENTO ${String(state.selectedConcept+1).padStart(2,"0")} / 06</span><span>${escapeHtml(c.eyebrow)}</span></div>
+ <h2>${escapeHtml(c.title)}</h2><p class="qs-concept-explanation">${escapeHtml(c.what)}</p>
+ <div class="qs-concept-principles"><section><div class="qs-principle-label risk">${icon("info",16)} QUÉ DEBEMOS EVITAR</div><p>${escapeHtml(c.risk)}</p></section><section><div class="qs-principle-label positive">${icon("check",16)} BUENA PRÁCTICA</div><p>${escapeHtml(c.decision)}</p></section></div>
+ <div class="qs-concept-application"><div><span>ASÍ SE VE EN EL CASO COMERCIAL</span><p>${escapeHtml(c.example)}</p></div><div class="qs-concept-application-icon">${icon("arrow",23)}</div></div>
+ </div>
+ ${codeWorkshop()}
+ ${officialDocs()}
+ </article>
+ </div>`;
 }
 
 function understand(){
- const idx=current().core;
- const c=unit().concepts[idx]||unit().concepts[0];
- return `${stepHeader()}<div class="qs-learning"><div class="qs-learning-main"><span class="qs-section-n">02 · ENTIENDE LA CAUSA</span><h2>La práctica correcta<br>tiene un porqué.</h2><p>${escapeHtml(c.what)}</p><div class="qs-learning-cards"><article><span>QUÉ FALLA</span><p>${escapeHtml(current().risk)}</p></article><article><span>QUÉ DEBEMOS HACER</span><p>${escapeHtml(current().decision)}</p></article></div><div class="qs-key-idea"><span>REGLA PARA RECORDAR</span><strong>${escapeHtml(c.decision)}</strong></div></div><aside class="qs-learning-side"><span>DEL PROBLEMA AL CRITERIO</span>${visualFor(state.unit,true)}<p>${escapeHtml(c.validation)}</p></aside></div><div class="qs-concept-zone">${conceptLibrary()}${codeWorkshop()}</div>
+ return `${stepHeader()}
+ <div class="qs-concept-zone">${conceptLibrary()}</div>
  ${actionRow(btn("forward",`Aplicarlo en el caso ${icon("arrow",18)}`,"","qs-primary"))}`;
 }
 function optionCard(act,value,title,body,selected){
@@ -360,7 +385,7 @@ function render(newView=false){
      if(zone){
        const reading=frame.querySelector(".qs-scroll")?.scrollTop||0;
        const activeScroll=frame.querySelector(".qs-code-scroll")?.scrollTop||0;
-       zone.innerHTML=conceptLibrary()+codeWorkshop();
+       zone.innerHTML=conceptLibrary();
        const sc=frame.querySelector(".qs-scroll");
        if(sc)sc.scrollTop=reading;
        const newCode=zone.querySelector(".qs-code-scroll");
