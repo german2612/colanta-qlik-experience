@@ -323,3 +323,17 @@ button:focus-visible{outline:3px solid #83bf67;outline-offset:2px}
 .v7-checklist>div{flex-wrap:wrap}
 }
 @media(prefers-reduced-motion:reduce){.v7 *{transition:none!important;animation:none!important}}
+
+/* Interactive pedagogical model toggle */
+.v7-diagram-actions{display:flex;gap:5px;flex-wrap:wrap}
+.v7-diagram-actions button{border:1px solid #c8dece;background:#fff;border-radius:4px;padding:9px 12px;font-size:10px;font-weight:800;color:#4f8064}
+.v7-diagram-actions button.selected{background:#227d53;color:white;border-color:#227d53}
+.v7-node.negative{border-top-color:#d4a588;background:#fffaf7;border-color:#e9d1c2}
+.v7-node.negative small{color:#b88160}
+.v7-diagram-flag{border-left:3px solid #6daf7b;padding:15px 17px;background:#e0efe3;margin:13px 0 18px}
+.v7-diagram-flag.bad{background:#fff1e9;border-color:#cf9e7b}
+.v7-diagram-flag b{font-size:10px;color:#2a7652;letter-spacing:.9px}
+.v7-diagram-flag.bad b{color:#a26f53}
+.v7-diagram-flag p{font-size:11px;color:#5d8070;margin:8px 0 0;line-height:1.7}
+.v7-diagram-flag.bad p{color:#8e7867}
+@media(max-width:600px){.v7-diagram-heading{display:block}.v7-diagram-actions{margin-top:10px}}
