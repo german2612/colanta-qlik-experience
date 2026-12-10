@@ -37,6 +37,27 @@ Cada archivo del editor puede copiarse al portapapeles. Los scripts de los seis 
 - `qlik-official-resources-v1.js`: 63 vínculos a la documentación oficial de Qlik, clasificados por tema y fundamento.
 - `curriculum-v5.js` y `studio-v6-content.js`: 36 conceptos y ejemplos de Qlik Sense.
 
+## Intervenir: tomar una decisión y observar su efecto
+
+La etapa **Intervenir** ya no presenta controles aislados sin un propósito visible. Cada módulo contiene una actividad guiada con:
+
+1. **El problema:** qué cifra, proceso o visualización está fallando.
+2. **El objetivo:** qué resultado debe lograr la persona.
+3. **Una tarea concreta:** qué decisión debe tomar o qué cambio debe aplicar.
+4. **Efecto inmediato:** datos, tablas, diagramas, facturas, indicadores o revisiones que cambian dentro del mismo caso.
+5. **Comprobación contextual:** retroalimentación diferente para un estado incorrecto, parcial o corregido; progreso y botón para verificar.
+
+| Módulo | Intervención práctica | Resultado observable |
+| --- | --- | --- |
+| Arquitectura | Elegir cómo las tres aplicaciones reciben los datos | De tres consultas directas al ERP a una tarea compartida y QVD |
+| Modelo asociativo | Cambiar una unión que repite el presupuesto | Presupuesto de $10,5 millones a $6,5 millones y cumplimiento de 47,62 % a 76,92 % |
+| Scripts | Aplicar anulación F001, corrección F002 y conciliación | Histórico de dos facturas y total de $215.000 |
+| Rendimiento | Elegir el indicador apropiado para tres síntomas | Se identifican medidas de recarga, memoria y respuesta de objetos, sin inventar tiempos |
+| Estándares | Resolver cuatro hallazgos de una revisión técnica | Fórmula común, responsable, conciliación y revisión de perfiles |
+| Visualización | Ordenar un dashboard y localizar la región con menor cumplimiento | Vista de comparación regional con filtros y selección de Occidente |
+
+El botón **Verificar resultado** permite continuar cuando se alcanza el objetivo. Las elecciones muestran retroalimentación concreta y no vuelven a cargar la pantalla completa. El progreso también se actualiza en el lugar. Si un usuario modifica una factura después de conciliar el histórico, se anula la conciliación anterior.
+
 ## Contenido técnico
 
 | Práctica | Problema concreto | Experimento |
