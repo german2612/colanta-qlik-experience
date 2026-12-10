@@ -238,7 +238,11 @@ function motion(){
  const obs=new IntersectionObserver((entries,o)=>entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('in-view');o.unobserve(entry.target)}}),{threshold:.08,rootMargin:'0px 0px -30px 0px'});
  for(const element of targets){element.classList.add('will-reveal');obs.observe(element);}
 }
-function setscene(i){st.scene=Math.min(Math.max(i,0),C.scenes.length-1);st.reveal=false;render();window.scrollTo({top:0,behavior:'instant'})}
+function animatedRender(){
+ if(typeof document.startViewTransition==='function'&&!(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.startViewTransition(()=>render());}
+ else render();
+}
+function setscene(i){st.scene=Math.min(Math.max(i,0),C.scenes.length-1);st.reveal=false;animatedRender();window.scrollTo({top:0,behavior:'instant'})}
 const CARD_NODES=[{id:'Ventas',x:5,y:14,fields:['%ClienteID','%ProductoID','Fecha','Venta']},{id:'Clientes',x:57,y:10,fields:['%ClienteID','Centro','Nombre']},{id:'Productos',x:57,y:62,fields:['%ProductoID','Familia','Descripción']},{id:'Presupuesto',x:5,y:67,fields:['Centro','Mes','Presupuesto']}];
 function renderExperience(s){const fn=experiences[s.type]||generic;return fn(s)}
 function generic(s){return panel('Idea principal',`<div class="bigidea"><span class="smallcaps">${esc(s.tag)}</span><h2>${esc(s.title)}</h2><p>${esc(s.goal)}</p></div><div class="space"></div>${s.points.map((p,i)=>`<div class="surface" style="margin-bottom:9px"><strong style="color:#0c8d5f">0${i+1}</strong> &nbsp; ${esc(p)}</div>`).join('')}`,'CONTENIDO TÉCNICO')}
@@ -361,7 +365,7 @@ function act(a,val,el){switch(a){
  case 'moduleLaunch':st.home=false;st.scene=C.scenes.findIndex(s=>s.m===Number(val));st.reveal=false;break;
  case 'sceneLaunch':st.home=false;st.scene=Math.min(C.scenes.length-1,Math.max(0,Number(val)));st.reveal=false;break;
  case 'heroSlide':st.heroSlide=Number(val);break;
- case 'next':if(st.scene===C.scenes.length-1){st.home=true;render();window.scrollTo({top:0,behavior:'instant'});return;}setscene(st.scene+1);return;
+ case 'next':if(st.scene===C.scenes.length-1){st.home=true;animatedRender();window.scrollTo({top:0,behavior:'instant'});return;}setscene(st.scene+1);return;
  case 'prev':setscene(st.scene-1);return;
  case 'module':setscene(C.scenes.findIndex(s=>s.m===Number(val)));return;
  
@@ -398,9 +402,9 @@ function act(a,val,el){switch(a){
  case 'quizReset':st.quiz={};st.quizSubmitted=false;break;
  case 'quizSubmit':if(Object.keys(st.quiz).length<5){window.alert('Responde los cinco casos antes de calificar.');return;}st.quizSubmitted=true;break;
  case 'downloadChecklist':downloadFile('Checklist_Buenas_Practicas_Qlik_Sense.txt',checklistText());return;
- case 'downloadProgress':downloadFile('Resultados_Capacitacion_Qlik.json',JSON.stringify({fecha:new Date().toISOString(),escena:st.scene+1,diagnostico:st.answers.diagnosis,evaluacion:st.quiz,resultado:D.questions.filter((q,i)=>st.quiz[i]===q.correct).length},null,2),'application/json');return;
+ case 'downloadProgress':downloadFile('Resultados_Buenas_Practicas_Qlik.json',JSON.stringify({fecha:new Date().toISOString(),apartado:st.scene+1,diagnostico:st.answers.diagnosis,evaluacion:st.quiz,resultado:D.questions.filter((q,i)=>st.quiz[i]===q.correct).length},null,2),'application/json');return;
  }
- render();
+ if(['launch','goHome','moduleLaunch','sceneLaunch','heroSlide'].includes(a)){animatedRender();if(a!=='heroSlide')window.scrollTo({top:0,behavior:'instant'});}else render();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){act(b.dataset.action,b.dataset.value,b);return;}const node=e.target.closest('[data-node]');if(node){st.nodeSelected=node.dataset.node;render()}});
 document.addEventListener('change',e=>{const t=e.target;
