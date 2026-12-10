@@ -265,6 +265,12 @@ function render(){
  <footer class="consult-footer"><span><strong>Colanta · Buenas prácticas de Qlik Sense</strong></span><span>Contenido técnico y simuladores didácticos · No se ejecuta Qlik Engine</span></footer></div>`;
  put();
 }
+function motion(){
+ if(typeof document.querySelectorAll!=='function'||typeof IntersectionObserver==='undefined')return;
+ const targets=Array.from(document.querySelectorAll('.motion-item'));
+ const obs=new IntersectionObserver((items,o)=>items.forEach(item=>{if(item.isIntersecting){item.target.classList.add('in-view');o.unobserve(item.target)}}),{threshold:.08,rootMargin:'0px 0px -25px 0px'});
+ for(const element of targets){element.classList.add('will-reveal');obs.observe(element);}
+}
 function animatedRender(){
  if(typeof document.startViewTransition==='function'&&!(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.startViewTransition(()=>render());}
  else render();
