@@ -199,7 +199,7 @@ function codeEditor(file,annotated,mode,activeLine,markers=[]){
  const source=String(file?.code||"");
  const lines=source.replace(/\r\n/g,"\n").split("\n");
  return `<div class="qs-code-editor ${mode==="risk"?"is-risk":"is-solution"}">
-  <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span></div>
+  <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span>${btn("techCopy",`${icon("file",13)} Copiar`,mode,"qs-code-copy")}</div>
   <div class="qs-code-scroll" tabindex="0" aria-label="Código ${mode==="risk"?"para revisar":"propuesto"}">
    <div class="qs-code-lines">${lines.map((line,i)=>{const n=i+1;const marked=markers.includes(n);const focused=activeLine===n;return `<div class="qs-code-line ${marked?"qs-has-finding":""} ${focused?"qs-line-active":""}"><span class="qs-line-number">${String(n).padStart(2,"0")}</span><span class="qs-line-source">${codeTokens(line)||" "}</span><span class="qs-line-marker">${marked?"●":""}</span></div>`}).join("")}</div>
   </div><div class="qs-code-editor-bottom"><span>Ejemplo educativo · validar en Qlik Sense</span><span>${mode==="risk"?"Puntos de revisión señalados":"Implementación por etapas"}</span></div>
@@ -422,6 +422,15 @@ document.addEventListener("click",event=>{
  case "techFile":{const t=technicalData();state.techFile=Number(v)||0;const i=t.solution.phases.findIndex(x=>x.file===state.techFile);state.techPhase=i>=0?i:0;break;}
  case "techFinding":{const t=technicalData();state.techFinding=Number(v)||0;state.techRiskFile=t.risk.findings[state.techFinding]?.file||0;state.techJump=true;break;}
  case "techPhase":{const t=technicalData();state.techPhase=Number(v)||0;state.techFile=t.solution.phases[state.techPhase]?.file||0;state.techJump=true;break;}
+ case "techCopy":{
+   const t=technicalData();
+   const file=v==="risk"?t.risk.files[state.techRiskFile||0]:t.solution.files[state.techFile||0];
+   const write=window.navigator?.clipboard?.writeText;
+   if(!file||!write){hit.textContent="Copia no disponible";return;}
+   window.navigator.clipboard.writeText(file.code).then(()=>{hit.textContent="Copiado ✓";})
+     .catch(()=>{hit.textContent="No se pudo copiar";});
+   return;
+ }
  case "validate":
    if(!correct()){
      state.error=["Selecciona una extracción compartida y comprueba las dependencias.","Conserva las tablas de hechos sin replicar el presupuesto por factura.","Procesa también las correcciones, anulaciones y controles de integridad.","Añade medidas para los tres síntomas: recarga, memoria y latencia.","Completa los cuatro controles de gobierno para aprobar la publicación.","Usa la vista guiada y selecciona la región con menor cumplimiento entre las cuatro."][state.unit];
