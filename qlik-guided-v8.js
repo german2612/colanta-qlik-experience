@@ -161,15 +161,107 @@ function detect(){
  return `${stepHeader()}<div class="qs-presentation"><div class="qs-present-copy"><span class="qs-section-n">01 · OBSERVA</span><h2>Primero, identifica<br>qué no está funcionando.</h2><p>${escapeHtml(current().intro)}</p><div class="qs-question"><span>LA PREGUNTA CLAVE</span><strong>${escapeHtml(unit().question)}</strong></div></div><div class="qs-present-visual">${visualFor(state.unit,false)}</div></div>
  ${actionRow(btn("forward",`Entender la causa ${icon("arrow",18)}`,"","qs-primary"),false)}`;
 }
-function conceptLibrary(){
- const c=unit().concepts[state.selectedConcept]||unit().concepts[0];
- return `<div class="qs-deep"><div class="qs-deep-header"><div><span class="qs-kicker">BIBLIOTECA TÉCNICA</span><strong>Seis fundamentos de ${names[state.unit]}</strong><small>Profundiza solo cuando lo necesites. No interrumpe el recorrido.</small></div>${btn("library",`${state.library?"Cerrar":"Explorar fundamentos"} ${icon(state.library?"close":"book",17)}`,"","qs-soft")}</div>
- ${state.library?`<div class="qs-library-body"><div class="qs-library-list">${unit().concepts.map((topic,i)=>btn("concept",`<span>${String(i+1).padStart(2,"0")}</span>${escapeHtml(topic.title)}`,i,`qs-library-button ${state.selectedConcept===i?"active":""}`)).join("")}</div><div class="qs-library-text"><span class="qs-kicker">${escapeHtml(c.eyebrow)}</span><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.what)}</p><div class="qs-library-callouts"><div><small>RIESGO</small><p>${escapeHtml(c.risk)}</p></div><div><small>DECISIÓN RECOMENDADA</small><p>${escapeHtml(c.decision)}</p></div></div><div class="qs-library-example"><small>APLICACIÓN AL CASO</small><p>${escapeHtml(c.example)}</p></div><div class="qs-code-switch">${btn("code","Enfoque riesgoso","before",state.code==="before"?"selected":"")}${btn("code","Propuesta","after",state.code==="after"?"selected":"")}</div><pre class="qs-code">${escapeHtml(state.code==="before"?c.before:c.after)}</pre><p class="qs-library-validation"><b>Cómo se valida:</b> ${escapeHtml(c.validation)}</p>${c.source?`<a href="${escapeHtml(c.source)}" target="_blank" rel="noopener noreferrer" class="qs-reference">Ver documentación técnica ↗</a>`:""}</div></div>`:""}</div>`;
+function codeTokens(raw){
+ const rex=/(\/\/.*$|--.*$|'(?:''|[^'])*'|\$\([^)]+\)|\b(?:LOAD|SQL|SELECT|FROM|WHERE|RESIDENT|NoConcatenate|CONCATENATE|LEFT|JOIN|INNER|OUTER|KEEP|DROP|TABLE|FIELD|STORE|INTO|INLINE|MAPPING|SET|LET|TRACE|IF|THEN|ELSE|END|EXIT|SCRIPT|LIB|CONNECT|TO|AS|ORDER|BY|GROUP|DISTINCT|Count|Sum|Num|Date|Floor|ApplyMap|NoOfRows|Peek|Round|Now|Null|GetSelectedCount|GetFieldSelections|If)\b|\b\d+(?:[.,]\d+)?\b)/gim;
+ let html="",last=0,m;
+ while((m=rex.exec(raw))){
+  html+=escapeHtml(raw.slice(last,m.index));
+  const text=m[0];
+  const cls=text.startsWith("//")||text.startsWith("--")?"comment":text.startsWith("'")?"string":text.startsWith("$(")?"variable":/^\d/.test(text)?"number":/^(Sum|Count|Num|Date|Floor|ApplyMap|NoOfRows|Peek|Round|Now|Null|GetSelectedCount|GetFieldSelections|If)$/i.test(text)?"function":"keyword";
+  html+='<span class="qs-syntax-'+cls+'">'+escapeHtml(text)+'</span>';
+  last=rex.lastIndex;
+ }
+ return html+escapeHtml(raw.slice(last));
 }
+
+function technicalData(){
+ const core=window.QLIK_TECH_CASES?.[state.unit];
+ if(core&&core.concept===state.selectedConcept)return {...core,detailed:true};
+ const c=unit().concepts[state.selectedConcept]||unit().concepts[0];
+ return {
+  id:"concept-"+state.unit+"-"+state.selectedConcept,
+  module:state.unit,concept:state.selectedConcept,detailed:false,
+  title:c.title,
+  context:c.example,
+  kind:"Fragmento de referencia · no es un script completo",
+  badge:"Concepto técnico",
+  references:[["Documentación oficial Qlik","https://help.qlik.com/en-US/cloud-services/"]],
+  risk:{files:[{name:"Patron_de_riesgo.txt",code:c.before||"// Ejemplo conceptual"}],findings:[{file:0,line:1,title:"Qué debe revisarse",detail:c.risk}]},
+  solution:{files:[{name:"Patron_recomendado.txt",label:"Propuesta",code:c.after||"// Consultar la documentación"}],
+   phases:[{file:0,line:1,title:"Decisión técnica",why:c.decision}],
+   checks:[c.validation],
+   metrics:[],
+   conclusion:c.decision}
+ };
+}
+
+function codeEditor(file,annotated,mode,activeLine,markers=[]){
+ const source=String(file?.code||"");
+ const lines=source.replace(/\r\n/g,"\n").split("\n");
+ return `<div class="qs-code-editor ${mode==="risk"?"is-risk":"is-solution"}">
+  <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span></div>
+  <div class="qs-code-scroll" tabindex="0" aria-label="Código ${mode==="risk"?"para revisar":"propuesto"}">
+   <div class="qs-code-lines">${lines.map((line,i)=>{const n=i+1;const marked=markers.includes(n);const focused=activeLine===n;return `<div class="qs-code-line ${marked?"qs-has-finding":""} ${focused?"qs-line-active":""}"><span class="qs-line-number">${String(n).padStart(2,"0")}</span><span class="qs-line-source">${codeTokens(line)||" "}</span><span class="qs-line-marker">${marked?"●":""}</span></div>`}).join("")}</div>
+  </div><div class="qs-code-editor-bottom"><span>Ejemplo educativo · validar en Qlik Sense</span><span>${mode==="risk"?"Puntos de revisión señalados":"Implementación por etapas"}</span></div>
+ </div>`;
+}
+
+function codeWorkshop(){
+ const data=technicalData();
+ const mode=["risk","proposal","compare"].includes(state.techMode)?state.techMode:"risk";
+ const rf=Math.max(0,Math.min(data.risk.files.length-1,Number(state.techRiskFile)||0));
+ const sf=Math.max(0,Math.min(data.solution.files.length-1,Number(state.techFile)||0));
+ const findings=data.risk.findings;
+ const steps=data.solution.phases;
+ const selectedFinding=Math.max(0,Math.min(findings.length-1,Number(state.techFinding)||0));
+ const selectedPhase=Math.max(0,Math.min(steps.length-1,Number(state.techPhase)||0));
+ const riskFiles=data.risk.files;
+ const files=data.solution.files;
+ const riskMarkers=findings.filter(x=>x.file===rf).map(x=>x.line);
+ const activeRisk=findings[selectedFinding]?.file===rf?findings[selectedFinding].line:0;
+ const activePhase=steps[selectedPhase]?.file===sf?steps[selectedPhase].line:0;
+ const fileTabs=(which,arr,active)=>`<div class="qs-tech-file-tabs">${arr.map((file,i)=>btn(which,escapeHtml(file.label||file.name),i,i===active?"selected":"")).join("")}</div>`;
+ const riskInfo=`<div class="qs-tech-inspect-head"><span>REVISIÓN DE CÓDIGO</span><h4>${data.detailed?"Encuentra los puntos críticos":"Qué problema representa"}</h4><p>Selecciona un hallazgo para señalar la línea en el ejemplo.</p></div>
+ <div class="qs-tech-findings">${findings.map((finding,i)=>btn("techFinding",`<span class="qs-find-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(finding.title)}</strong><small>${escapeHtml(data.risk.files[finding.file]?.name||"Fragmento")} · L${finding.line}</small></span>`,i,i===selectedFinding?"selected":"")).join("")}</div>
+ <div class="qs-tech-explanation"><b>¿POR QUÉ ES UN RIESGO?</b><p>${escapeHtml(findings[selectedFinding]?.detail||"Revisa el fragmento.")}</p></div>`;
+ const stepInfo=`<div class="qs-tech-inspect-head"><span>REFRACTORIZACIÓN GUIADA</span><h4>${data.detailed?"Las decisiones detrás del script":"Cómo aplicar el criterio"}</h4><p>Recorre las etapas para entender qué cambia y por qué.</p></div>
+ <div class="qs-tech-steps">${steps.map((st,i)=>btn("techPhase",`<span class="qs-step-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(st.title)}</strong><small>${escapeHtml(data.solution.files[st.file]?.label||"Propuesta")}</small></span>`,i,i===selectedPhase?"selected":"")).join("")}</div>
+ <div class="qs-tech-explanation is-good"><b>¿POR QUÉ ESTA DECISIÓN?</b><p>${escapeHtml(steps[selectedPhase]?.why||"Validar el resultado.")}</p></div>`;
+ const riskEditor=`${fileTabs("techRiskFile",riskFiles,rf)}${codeEditor(riskFiles[rf],true,"risk",activeRisk,riskMarkers)}`;
+ const solutionEditor=`${fileTabs("techFile",files,sf)}${codeEditor(files[sf],true,"proposal",activePhase,steps.filter(x=>x.file===sf).map(x=>x.line))}`;
+ let body="";
+ if(mode==="risk")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${riskEditor}</div><aside class="qs-tech-inspector">${riskInfo}</aside></div>`;
+ if(mode==="proposal")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${solutionEditor}</div><aside class="qs-tech-inspector">${stepInfo}</aside></div>`;
+ if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}</div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}</div></div><div class="qs-tech-compare-notes"><span>El cambio importante no es escribir más líneas, sino proteger la granularidad, la integridad y la trazabilidad del caso.</span></div>`;
+ return `<section class="qs-technical-workbench" aria-label="Laboratorio técnico Qlik">
+ <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-kicker">LABORATORIO DE CÓDIGO / ${escapeHtml(data.badge)}</span><h3>${escapeHtml(data.title)}</h3><p>${escapeHtml(data.context)}</p></div><span class="qs-tech-kind">${escapeHtml(data.kind)}</span></div>
+ <div class="qs-tech-workspace">
+ <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","01 · Identificar riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","02 · Analizar propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","03 · Comparar","compare",mode==="compare"?"selected":"")}</div><div class="qs-tech-toolbar-helper">${mode==="risk"?"Revisa el código antes de corregirlo":mode==="proposal"?"Explora los archivos y las decisiones de implementación":"Contrasta ambas estrategias"}</div></div>
+ ${body}
+ <div class="qs-tech-control"><div class="qs-tech-result-head"><span>CONTROLES DE SALIDA</span><strong>¿Cómo sabemos que la mejora es válida?</strong></div>
+ ${data.solution.metrics?.length?`<div class="qs-tech-metrics"><div class="qs-tech-metrics-head"><span>VARIABLE</span><span>ANTES</span><span>PROPUESTA</span></div>${data.solution.metrics.map(r=>`<div><b>${escapeHtml(r[0])}</b><span>${escapeHtml(r[1])}</span><strong>${escapeHtml(r[2])}</strong></div>`).join("")}</div>`:""}
+ <div class="qs-tech-test-list">${data.solution.checks.map((test,i)=>`<div><span>${icon("check",15)}</span><p>${escapeHtml(test)}</p></div>`).join("")}</div>
+ <div class="qs-tech-conclusion"><b>CRITERIO APLICADO</b><p>${escapeHtml(data.solution.conclusion)}</p></div>
+ <div class="qs-tech-source"><span>Documentación de respaldo</span>${(data.references||[]).map(r=>`<a href="${escapeHtml(r[1])}" target="_blank" rel="noopener noreferrer">${escapeHtml(r[0])} ↗</a>`).join("")}</div>
+ <div class="qs-tech-disclaimer">${icon("info",15)} ${data.detailed?"Los scripts son ejemplos didácticos. Ajusta lib://, origen, permisos y controles antes de ejecutarlos; la app no ejecuta Qlik Engine.":"Este ejemplo representa una idea técnica, no un script listo para ejecutar. Consulta el fundamento y la documentación antes de implementarlo."}</div>
+ </div>
+ </div>
+ </section>`;
+}
+
+function conceptLibrary(){return updatedConceptLibrary();}
+
+function updatedConceptLibrary(){
+ const c=unit().concepts[state.selectedConcept]||unit().concepts[0];
+ return `<div class="qs-deep"><div class="qs-deep-header"><div><span class="qs-kicker">FUNDAMENTOS DEL TEMA</span><strong>Seis conceptos de ${escapeHtml(names[state.unit])}</strong><small>El laboratorio técnico del caso principal aparece justo debajo.</small></div>${btn("library",`${state.library?"Cerrar":"Explorar los seis conceptos"} ${icon(state.library?"close":"book",17)}`,"","qs-soft")}</div>
+ ${state.library?`<div class="qs-library-body"><div class="qs-library-list">${unit().concepts.map((topic,i)=>btn("concept",`<span>${String(i+1).padStart(2,"0")}</span>${escapeHtml(topic.title)}`,i,`qs-library-button ${state.selectedConcept===i?"active":""}`)).join("")}</div>
+ <div class="qs-library-text"><span class="qs-kicker">${escapeHtml(c.eyebrow)}</span><h3>${escapeHtml(c.title)}</h3><p>${escapeHtml(c.what)}</p><div class="qs-library-callouts"><div><small>RIESGO</small><p>${escapeHtml(c.risk)}</p></div><div><small>DECISIÓN RECOMENDADA</small><p>${escapeHtml(c.decision)}</p></div></div><div class="qs-library-example"><small>CASO APLICADO</small><p>${escapeHtml(c.example)}</p></div><p class="qs-library-validation"><b>Criterio de validación:</b> ${escapeHtml(c.validation)}</p></div></div>`:""}</div>`;
+}
+
 function understand(){
  const idx=current().core;
  const c=unit().concepts[idx]||unit().concepts[0];
- return `${stepHeader()}<div class="qs-learning"><div class="qs-learning-main"><span class="qs-section-n">02 · ENTIENDE LA CAUSA</span><h2>La práctica correcta<br>tiene un porqué.</h2><p>${escapeHtml(c.what)}</p><div class="qs-learning-cards"><article><span>QUÉ FALLA</span><p>${escapeHtml(current().risk)}</p></article><article><span>QUÉ DEBEMOS HACER</span><p>${escapeHtml(current().decision)}</p></article></div><div class="qs-key-idea"><span>REGLA PARA RECORDAR</span><strong>${escapeHtml(c.decision)}</strong></div></div><aside class="qs-learning-side"><span>DEL PROBLEMA AL CRITERIO</span>${visualFor(state.unit,true)}<p>${escapeHtml(c.validation)}</p></aside></div>${conceptLibrary()}
+ return `${stepHeader()}<div class="qs-learning"><div class="qs-learning-main"><span class="qs-section-n">02 · ENTIENDE LA CAUSA</span><h2>La práctica correcta<br>tiene un porqué.</h2><p>${escapeHtml(c.what)}</p><div class="qs-learning-cards"><article><span>QUÉ FALLA</span><p>${escapeHtml(current().risk)}</p></article><article><span>QUÉ DEBEMOS HACER</span><p>${escapeHtml(current().decision)}</p></article></div><div class="qs-key-idea"><span>REGLA PARA RECORDAR</span><strong>${escapeHtml(c.decision)}</strong></div></div><aside class="qs-learning-side"><span>DEL PROBLEMA AL CRITERIO</span>${visualFor(state.unit,true)}<p>${escapeHtml(c.validation)}</p></aside></div><div class="qs-concept-zone">${conceptLibrary()}${codeWorkshop()}</div>
  ${actionRow(btn("forward",`Aplicarlo en el caso ${icon("arrow",18)}`,"","qs-primary"))}`;
 }
 function optionCard(act,value,title,body,selected){
@@ -264,8 +356,23 @@ function render(newView=false){
      }
    }
    if(!state.home&&!state.journey&&state.step===1){
-     const library=frame.querySelector(".qs-deep");
-     if(library){library.outerHTML=conceptLibrary();restoreFocus();store();return;}
+     const zone=frame.querySelector(".qs-concept-zone");
+     if(zone){
+       const reading=frame.querySelector(".qs-scroll")?.scrollTop||0;
+       const activeScroll=frame.querySelector(".qs-code-scroll")?.scrollTop||0;
+       zone.innerHTML=conceptLibrary()+codeWorkshop();
+       const sc=frame.querySelector(".qs-scroll");
+       if(sc)sc.scrollTop=reading;
+       const newCode=zone.querySelector(".qs-code-scroll");
+       if(newCode){
+         if(state.techJump){
+           const d=technicalData();
+           const pos=state.techMode==="risk"?(d.risk.findings[state.techFinding]?.line||1):(d.solution.phases[state.techPhase]?.line||1);
+           newCode.scrollTop=Math.max(0,(pos-4)*26);
+         }else{newCode.scrollTop=activeScroll;}
+       }
+       state.techJump=false;restoreFocus();store();return;
+     }
    }
    if(state.journey){
      const report=frame.querySelector(".qs-result-dashboard");
@@ -285,7 +392,7 @@ function render(newView=false){
 function navigate(index){
  state.unit=Math.max(0,Math.min(5,Number(index)||0));
  state.home=false;state.journey=false;state.step=0;state.error="";state.library=false;
- state.selectedConcept=0;state.code="before";
+ state.selectedConcept=([0,4,0,0,1,0][state.unit]||0);state.techMode="risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";
  render(true);
 }
 function setStep(next){state.step=Math.max(0,Math.min(3,next));state.error="";state.library=false;render(true);}
@@ -308,8 +415,13 @@ document.addEventListener("click",event=>{
  case "region":state.edits.region=v;state.error="";break;
  case "family":state.edits.family=v;state.error="";break;
  case "library":state.library=!state.library;break;
- case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.code="before";break;
+ case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode="risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
  case "code":state.code=v;break;
+ case "techMode":state.techMode=v;state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;break;
+ case "techRiskFile":state.techRiskFile=Number(v)||0;state.techFinding=0;break;
+ case "techFile":state.techFile=Number(v)||0;state.techPhase=0;break;
+ case "techFinding":{const t=technicalData();state.techFinding=Number(v)||0;state.techRiskFile=t.risk.findings[state.techFinding]?.file||0;state.techJump=true;break;}
+ case "techPhase":{const t=technicalData();state.techPhase=Number(v)||0;state.techFile=t.solution.phases[state.techPhase]?.file||0;state.techJump=true;break;}
  case "validate":
    if(!correct()){
      state.error=["Selecciona una extracción compartida y comprueba las dependencias.","Conserva las tablas de hechos sin replicar el presupuesto por factura.","Procesa también las correcciones, anulaciones y controles de integridad.","Añade medidas para los tres síntomas: recarga, memoria y latencia.","Completa los cuatro controles de gobierno para aprobar la publicación.","Usa la vista guiada y selecciona la región con menor cumplimiento entre las cuatro."][state.unit];
