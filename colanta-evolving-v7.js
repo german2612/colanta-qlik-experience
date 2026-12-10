@@ -75,7 +75,8 @@ const budgetData=()=>budgets.filter(r=>(state.filters.month==="Todos"||months[r.
 const numSales=(list)=>list.reduce((a,r)=>a+r.amount,0);
 const sel=(action,values,current)=>`<div class="v7-selector">${values.map(x=>button(action,escapeText(x),x,x===current?"selected":"")).join("")}</div>`;
 function badBudget(){
-const report=state.mode==="diagnosis"||state.mode==="lab"&&!state.progress[1];
+const testingGood=state.mode==="lab"&&state.module===1&&state.tab==="experiment"&&state.moduleVisit===0&&state.challenge["1:0"]===1;
+const report=state.mode==="diagnosis"||(state.mode==="lab"&&!state.progress[1]&&!testingGood);
 return report?10500000:6500000;
 }
 const stage=()=>state.mode==="diagnosis"?0:state.mode==="reference"?6:complete();
@@ -162,6 +163,11 @@ return `<div class="v7-mini-kpis"><div><small>FACTURAS EN ORIGEN</small><strong>
 if(state.module===3){
 const choice=state.challenge[state.module+":"+i]??0;
 return `<div class="v7-perf-cases">${["Recarga","Memoria","Objetos"].map((x,n)=>`<div><span>${x}</span><div><i style="width:${choice?[44,55,36][n]:[86,75,92][n]}%"></i></div><small>${choice?"Hipótesis a medir":"Síntoma observado"}</small></div>`).join("")}</div>`;
+}
+if(state.module===4){
+const choice=state.challenge[state.module+":"+i]??0;
+const labels=choice?["Fórmula maestra","Script versionado","Pruebas trazables","Accesos verificados"]:["KPI distintos","Script sin dueño","Recarga sin controles","Permisos supuestos"];
+return `<div class="v7-evidence-preview"><span>REVISIÓN DE MANTENIBILIDAD · ${choice?"CON PROPUESTA":"ESTADO INICIAL"}</span><div class="v7-gov-demo">${labels.map(x=>`<div class="${choice?"good":"bad"}"><b>${escapeText(x)}</b><small>${choice?"Control definido":"Riesgo sin resolver"}</small></div>`).join("")}</div></div>`;
 }
 if(state.module===5){
 const choice=state.challenge[state.module+":"+i]??0;
