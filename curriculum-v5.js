@@ -1,5 +1,5 @@
 /* Currículo técnico Colanta: seis módulos basados en documentación oficial Qlik. 
- * Todos los ejemplos son sintéticos o conceptuales; no representan una ejecución real de Qlik Engine. */
+ * El contenido se organiza en seis módulos de desarrollo en Qlik Sense. */
 window.QLIK_LEARNING={
   "modules": [
     {
@@ -323,7 +323,7 @@ window.QLIK_LEARNING={
       "short": "Rendimiento",
       "strap": "Medir el costo real de cada decisión técnica",
       "question": "¿Qué hay que medir para demostrar que una optimización realmente funcionó?",
-      "intro": "El rendimiento no se reduce al tamaño de un archivo QVF. Depende de la memoria durante la recarga y el análisis, las estructuras de datos, la cardinalidad, las expresiones y el volumen de objetos. Las simulaciones muestran tendencias, no benchmarks reales de Qlik Engine.",
+      "intro": "El rendimiento no se reduce al tamaño de un archivo QVF. Depende de la memoria durante la recarga y el análisis, las estructuras de datos, la cardinalidad, las expresiones y el volumen de objetos. La mejora debe comprobarse midiendo tiempos, memoria y respuesta de los objetos en condiciones comparables.",
       "outcome": "Diagnosticar cuellos de botella y seleccionar cambios medibles sin perder precisión ni alterar la semántica del modelo.",
       "focus": [
         "Memoria en recarga y consumo analítico",
@@ -410,7 +410,7 @@ window.QLIK_LEARNING={
             "Que la app ya está lista para publicar."
           ],
           "correct": 1,
-          "why": "Un índice didáctico no equivale a un benchmark del motor ni sustituye pruebas controladas."
+          "why": "Un índice de complejidad no demuestra una mejora real del rendimiento; se necesitan pruebas controladas."
         }
       ]
     },
@@ -454,7 +454,7 @@ window.QLIK_LEARNING={
       "concepts": [
         {
           "title": "Estándares que realmente ayudan",
-          "eyebrow": "Contrato del equipo",
+          "eyebrow": "Reglas de desarrollo compartidas",
           "what": "Convenciones de nombres, variables y elementos maestros facilitan la revisión. Documentar quién define cada indicador, qué campos lo componen y qué excepciones admite ayuda a evitar cifras contradictorias.",
           "risk": "El indicador Margen se define de tres maneras distintas y nadie puede identificar cuál corresponde a la regla de negocio vigente.",
           "decision": "Definir un glosario versionado de métricas; emplear nombres coherentes, reutilización y revisión de cambios. Qlik Deployment Framework puede orientar la estructura, pero no es obligatorio.",
@@ -550,7 +550,7 @@ window.QLIK_LEARNING={
         },
         {
           "scene": 23,
-          "label": "Contrato de indicadores",
+          "label": "Definición de indicadores",
           "hint": "Comprueba qué debe responder cada indicador."
         }
       ],
