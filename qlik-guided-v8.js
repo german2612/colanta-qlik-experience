@@ -367,7 +367,7 @@ function interventionView(){
   return `<div class="qs-intervention-work"><div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · ACTUALIZACIONES DE FACTURAS</span><h3>Reconstruye el histórico vigente</h3><p>Se registraron tres novedades. Aplica cada operación y observa cómo cambia el total.</p>
     <div class="qs-intervention-tasklist">${changes.map((c,i)=>`<div class="qs-intervention-task ${e.script[c.id]?"is-complete":""}">
     <div class="qs-intervention-task-heading"><span>${String(i+1).padStart(2,"0")}</span><div><b>${c.n} · ${c.event}</b><small>${c.note}</small></div></div>
-    <div class="qs-intervention-task-body"><span>${e.script[c.id]?c.after:c.before}</span><button type="button" data-a="script" data-v="${c.id}" ${c.id==="validate"&&!numbersOK?"disabled":""}>${e.script[c.id]?"✓ "+(c.id==="validate"?"Conciliado":"Cambio aplicado"):c.button}</button></div>
+    <div class="qs-intervention-task-body"><span>${e.script[c.id]?c.after:c.before}</span><button type="button" data-a="script" data-v="${c.id}" ${c.id==="validate"&&!numbersOK?"disabled":""}>${e.script[c.id]?"✓ "+(c.id==="validate"?"Total conciliado":"Cambio aplicado"):c.button}</button></div>
     </div>`).join("")}</div>
     </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>FACTURAS QUE ENTRAN AL TOTAL</span><b>${allOK?"CONCILIADO":"ACTUALIZACIÓN EN CURSO"}</b></div>
     <div class="qs-intervention-records">${rows.map(r=>`<div class="${r.active?"is-active":"is-excluded"}"><span>${r.id}</span><strong>${money(r.value)}</strong><small>${r.active?"Cuenta en el total":"ANULADA"}</small></div>`).join("")}</div>
@@ -554,7 +554,14 @@ document.addEventListener("click",event=>{
  case "forward":setStep(state.step+1);return;
  case "arch":state.edits.arch=v;state.error="";break;
  case "model":state.edits.model=v;state.error="";break;
- case "script":state.edits.script[v]=!state.edits.script[v];state.error="";break;
+ case "script":{
+   if(!["replace","delete","validate"].includes(v))return;
+   if(v==="validate"&&!(state.edits.script.delete&&state.edits.script.replace))return;
+   if(v!=="validate")state.edits.script.validate=false;
+   state.edits.script[v]=!state.edits.script[v];
+   state.error="";
+   break;
+ }
  case "perfPick":{const [field,choice]=v.split("|");if(!["reload","memory","object"].includes(field))return;state.edits.perf[field]=choice;state.error="";break;}
  case "govPick":{const [field,choice]=v.split("|");if(!["owner","metric","test","access"].includes(field))return;state.edits.gov[field]=choice;state.error="";break;}
  case "ux":state.edits.ux=v;state.error="";break;
