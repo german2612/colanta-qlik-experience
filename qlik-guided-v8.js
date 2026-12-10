@@ -234,6 +234,14 @@ function resultScreen(){
  <footer class="qs-disclaimer">Este reporte es un ejercicio de formación. No implica pruebas sobre aplicaciones, repositorios ni datos productivos de Colanta.</footer></div>`;
 }
 const frame=document.getElementById("qs-frame");
+// Keep navigation in a separate dock outside the scrolling lesson content.
+function dockLessonActions(){
+ const scroller=frame.querySelector(".qs-scroll");
+ const rail=scroller?.querySelector(".qs-lesson-actions");
+ if(!rail)return;
+ rail.classList.add("qs-action-dock");
+ frame.appendChild(rail);
+}
 function render(newView=false){
  const focused=document.activeElement;
  const focusedAction=focused?.dataset?.a;
@@ -269,6 +277,7 @@ function render(newView=false){
  const next=state.home?home():state.journey?resultScreen():lesson();
  // Fixed app layout and header stay mounted; no View Transitions or scroll animations.
  frame.innerHTML=next;
+ dockLessonActions();
  if(!newView){const view=frame.querySelector(".qs-scroll");if(view)view.scrollTop=priorPos;}
  restoreFocus();
  store();
