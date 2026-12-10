@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f5f7f6">
-<meta name="description" content="Plataforma interactiva de buenas prácticas de desarrollo en Qlik Sense para Colanta: arquitectura, datos, modelamiento, optimización y laboratorios.">
-<title>Colanta | Buenas prácticas de Qlik Sense</title>
+<meta name="description" content="Qlik Sense Practice Studio de Colanta. Aprende, experimenta y valida seis buenas prácticas de desarrollo en un laboratorio interactivo con datos sintéticos.">
+<title>Qlik Sense Practice Studio · Colanta</title>
 
 <style>
 :root{font-family:'DM Sans',Aptos,'Segoe UI',Arial,sans-serif;color:#21312c;background:#f5f7f5;font-synthesis:none;--ink:#19342c;--muted:#6a7971;--line:#dfe8e1;--green:#0a875d;--lightgreen:#eaf7ef;--red:#c95b4b;--shadow:0 14px 40px rgba(31,56,41,.055);--blue:#3d86b7}
@@ -20,10 +20,13 @@
 </style>
 <link rel="stylesheet" href="experience-v4.css">
 <link rel="stylesheet" href="curriculum-v5.css">
+<link rel="stylesheet" href="studio-v6.css?v=6.0">
 </head>
 <body>
 <div id="app"></div>
 <script src="curriculum-v5.js"></script>
+<script src="studio-v6-content.js?v=6.0"></script>
+<script src="studio-v6.js?v=6.0"></script>
 <script>
 window.COURSE = {
 modules:[
@@ -135,9 +138,9 @@ const pct=n=>(n*100).toFixed(1).replace('.',',')+' %';
 const defaultScript=`// Carga de ventas - versión para diagnosticar\nVentas:\nLOAD\n    ID_Factura,\n    ProductoID,\n    Timestamp(FechaHora) as Fecha,\n    Venta,\n    Observacion_Original\nFROM [lib://QVD/Ventas.qvd] (qvd);\n\nTempClientes:\nLOAD ClienteID, Nombre FROM [lib://DAT/Clientes.xlsx] (ooxml);`;
 const scriptSolution=`// 01 · Leer QVD con una operación simple\nVentasRaw:\nLOAD ID_Factura, ProductoID, FechaHora, Venta\nFROM [lib://QVD/Ventas.qvd] (qvd);\n\n// 02 · Preparar fechas después de la lectura\nVentas:\nNoConcatenate LOAD\n    ID_Factura, ProductoID,\n    Date(Floor(FechaHora)) AS Fecha,\n    Venta\nRESIDENT VentasRaw;\nDROP TABLE VentasRaw;\n\n// 03 · Validar recuentos, importes y llaves\nTRACE 'Validar conciliación funcional';`;
 const base={scene:2,home:true,unit:0,view:'guide',topic:0,compare:'after',checkAnswers:{},reveal:false,answers:{},sel:{family:[],center:[],product:[]},selHistory:[{family:[],center:[],product:[]}],selCursor:0,arch:'layers',layers:{'Leer ERP':'extract','Importar Excel':'extract','Consultar API':'extract','Unificar clientes':'transform','Normalizar unidades':'transform','Armar hecho ventas':'present','Crear KPI de margen':'consume','Presentar dashboard':'consume'},qvdTrans:'none',incrMode:'append',modelMode:'bad',cycleFixed:false,qualityOpen:false,nodeSelected:'Ventas',modelPos:null,budgetMode:'wrong',scriptText:defaultScript,scriptChecked:false,joinMode:'naive',mapMode:'unverified',keyOrder:false,cardRows:600000,cardDistinct:35,cardLength:28,cardFields:14,perfChecks:[false,false,false,false],standards:[false,false,false],risk:{},role:'Analista nacional',graphZero:true,graphType:'bar',design:{simplify:false,axes:false,colors:false,labels:false,filters:false},dar:'Dashboard',darCenter:'Todos',quiz:{},quizSubmitted:false};
-let st={...base};try{const raw=sessionStorage.getItem('colanta_qlik_course_v5');if(raw){const a=JSON.parse(raw);st={...st,...a}}}catch(e){}
+let st={...base};try{const raw=sessionStorage.getItem('colanta_qlik_studio_v6');if(raw){const a=JSON.parse(raw);st={...st,...a}}}catch(e){}
 const scene=()=>C.scenes[st.scene],mod=()=>C.modules[scene().m];
-const put=()=>{try{sessionStorage.setItem('colanta_qlik_course_v5',JSON.stringify(st))}catch(e){}};
+const put=()=>{try{sessionStorage.setItem('colanta_qlik_studio_v6',JSON.stringify(st))}catch(e){}};
 const icon=(name)=>({play:'▶',pause:'Ⅱ',notes:'☰',expand:'⛶',reset:'↺',back:'←',next:'→',timer:'◷',download:'↓'}[name]||name);
 const button=(txt,act,val,cls='btn')=>`<button class="${cls}" data-action="${act}"${val!==undefined?` data-value="${esc(val)}"`:''}>${txt}</button>`;
 const opt=(arr,selected,action)=>`<div class="segment">${arr.map(v=>button(esc(v),action,v,'btn '+(v===selected?'active':''))).join('')}</div>`;
@@ -151,124 +154,10 @@ const lines=(labels,values,zero=true)=>{
 };
 const COLANTA_LOGO='data:image/webp;base64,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';
 const TRAINING=window.QLIK_LEARNING;
-function renderLanding(){
- const logo=COLANTA_LOGO;
- const units=TRAINING.modules;
- const volumes={sales:D.sales.length,budgets:D.budgets.length,centers:D.centers.length,clients:D.clients.length};
- const cards=units.map((u,i)=>`<button class="edu-path-row motion-item" data-action="unit" data-value="${i}">
- <span class="step-number">${u.number}</span><strong>${esc(u.title)}</strong>
- <small>${esc(u.strap)}.<br>${esc(u.focus[0])} · ${esc(u.focus[1])}</small><span class="step-arrow">↗</span></button>`).join('');
- const status=units.reduce((count,u,i)=>count+(u.questions.every((q,j)=>st.checkAnswers?.[i+':'+j]===q.correct)?1:0),0);
- return `<div class="education-root consite">
- <header class="consult-nav">
- <a class="consult-identity" href="#inicio" aria-label="Volver al inicio"><img src="${logo}" alt="Colanta"><span><strong>QLIK SENSE<br>BUENAS PRÁCTICAS</strong><small>EXPERIENCIA INTERACTIVA</small></span></a>
- <nav class="consult-links"><a href="#programa">Los seis temas</a><a href="#caso">Caso de negocio</a><a href="#evaluacion">Evaluación</a></nav>
- <button class="consult-action" data-action="launch">Explorar la experiencia <span>↗</span></button></header>
- <main id="inicio">
- <section class="consult-hero"><div class="hero-geoline"></div><div class="consult-hero-content">
- <div class="hero-message"><div class="hero-flag">Aprender a desarrollar con rigor</div><h1>Buenas prácticas de <em>desarrollo en Qlik Sense.</em></h1><p>Seis prácticas esenciales. Un mismo caso de distribución y ventas. Aprende los fundamentos técnicos, prueba alternativas en simuladores y comprueba por qué una decisión funciona —o falla— antes de llevarla a producción.</p>
- <div class="hero-buttons"><button class="hero-primary" data-action="launch">Comenzar por arquitectura <span>↗</span></button><a class="hero-outline" href="#programa">Explorar los seis temas ↗</a></div>
- </div><div class="hero-visual"><div class="glass-diagram"><div class="glass-head"><span></span> CASO DE NEGOCIO · MODELO DE VENTAS</div><div class="glass-body">
- <div class="glass-row"><div class="glass-chip">FUENTES</div><div class="glass-chip green">MODELO</div><div class="glass-chip">ANÁLISIS</div></div>
- <div class="glass-lines"><div class="glass-block"><strong>${nfmt(volumes.sales)} ventas</strong><small>Detalle transaccional</small></div><div class="glass-block"><strong>${nfmt(volumes.budgets)} presupuestos</strong><small>Centro · mes</small></div><div class="glass-block"><strong>${nfmt(volumes.centers)} centros</strong><small>Operación ficticia</small></div><div class="glass-block"><strong>${nfmt(volumes.clients)} clientes</strong><small>Maestro sintético</small></div></div>
- <div class="glass-metric">${[33,49,44,67,64,79,73,91].map(x=>`<i style="--bar-h:${x}%"></i>`).join('')}</div>
- </div></div><div class="hero-fly-label"><b>✓</b> Verifica antes de publicar</div></div></div></section>
- <div class="edu-intro-banner"><div class="edu-intro-inner"><p><strong>El reto central:</strong> las ventas se registran por transacción y producto, mientras el presupuesto existe por centro y mes. ¿Cómo construir una app que no duplique resultados y pueda mantenerse cuando los datos crezcan?</p><div class="edu-dataset"><div><strong>06</strong><span>Buenas prácticas</span></div><div><strong>${nfmt(volumes.sales)}</strong><span>Ventas sintéticas</span></div><div><strong>${status}/6</strong><span>Temas validados</span></div></div></div></div>
- <section id="programa" class="edu-section"><div class="edu-wrap"><div class="kicker motion-item">El contenido</div><h2 class="motion-item">Todo desarrollo sólido necesita estas seis prácticas.</h2><p class="edu-lead motion-item">Cada tema tiene una explicación clara de los conceptos, un ejemplo técnico, ejercicios manipulables y preguntas para verificar lo aprendido. Puedes comenzar por cualquiera.</p>
- <div class="edu-path">${cards}</div></div></section>
- <section id="caso" class="edu-case"><div class="edu-wrap"><div class="kicker motion-item">Un único caso transversal</div><h2 class="motion-item">Una empresa distribuye productos lácteos. Debe confiar en sus ventas y en su presupuesto.</h2>
- <div class="edu-case-body"><div class="edu-pipeline motion-item"><div class="edu-pipeline-steps">
- <div class="edu-pipeline-step"><span>01 · ENTRADAS</span><strong>ERP + Excel</strong></div>
- <div class="edu-pipeline-step"><span>02 · PREPARACIÓN</span><strong>QVD y modelo</strong></div>
- <div class="edu-pipeline-step"><span>03 · CONSUMO</span><strong>App analítica</strong></div>
- </div><p class="edu-pipeline-note">Las cifras y los productos son ficticios. Los laboratorios de selección, JOIN, presupuesto y dashboard se basan en datos internos reproducibles; no requieren acceso a un servidor Qlik.</p></div>
- <div class="motion-item"><div class="edu-case-question">Un presupuesto mensual no se puede <em>repetir por cada venta</em>. Y una app que recarga sin errores no necesariamente está bien modelada.</div><div class="edu-summary"><span>Fuentes y arquitectura</span><span>Modelo y transformación</span><span>Rendimiento y calidad</span><span>Experiencia del usuario</span></div><div style="margin-top:28px"><button class="hero-primary" data-action="unit" data-value="1">Investigar el modelo ↗</button></div></div></div></div></section>
- <section id="evaluacion" class="edu-end"><div class="edu-wrap edu-end-inner"><div><div class="kicker">Caso integrador</div><h2>¿Publicarías esta aplicación?</h2><p>Un desafío final de cinco decisiones técnicas, con explicación de cada respuesta y un checklist para reutilizar en nuevos desarrollos.</p></div><button data-action="capstone">Resolver auditoría técnica ↗</button></div></section>
- </main><footer class="consult-footer"><span><strong>Colanta · Buenas prácticas de Qlik Sense</strong> · Arquitectura, modelamiento, scripts, rendimiento, gobierno y UX</span><span>Laboratorios educativos independientes del motor Qlik</span></footer></div>`;
-}
-function renderGuide(){
- const unit=TRAINING.modules[st.unit];const idx=Math.max(0,Math.min(unit.concepts.length-1,Number(st.topic)||0));const c=unit.concepts[idx];
- const before=st.compare==='before';const code=before?c.before:c.after;
- return `<div class="edu-guide-grid">
- <aside class="edu-guide-index"><div class="edu-index-heading">En este tema aprenderás</div>
- ${unit.concepts.map((item,i)=>`<button class="edu-concept-select ${idx===i?'active':''}" data-action="concept" data-value="${i}"><b>${String(i+1).padStart(2,'0')} · ${esc(item.title)}</b><small>${esc(item.eyebrow)}</small></button>`).join('')}
- <div class="edu-guide-overview"><h3>Qué deberías poder comprobar</h3><ul>${unit.evidence.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div></aside>
- <article class="edu-lesson">
- <div class="edu-section-counter">${unit.number} / COMPRENDER · ${String(idx+1).padStart(2,'0')} de ${unit.concepts.length}</div>
- <h2>${esc(c.title)}</h2>
- <p class="edu-bodycopy">${esc(c.what)}</p>
- <div class="edu-concept-case"><strong>EJEMPLO TRANSVERSAL</strong>${esc(c.example)}</div>
- <div class="edu-riskdecision">
- <div class="risk"><h3>Qué puede salir mal</h3><p>${esc(c.risk)}</p></div>
- <div class="decision"><h3>Cómo decidir mejor</h3><p>${esc(c.decision)}</p></div></div>
- <section class="edu-code-study" aria-label="Comparador de scripts"><header class="edu-code-head"><span>CASO TÉCNICO · FRAGMENTOS EXPLICATIVOS</span>
- <div class="edu-code-buttons"><button class="${before?'active':''}" data-action="compare" data-value="before">Enfoque de riesgo</button><button class="${!before?'active':''}" data-action="compare" data-value="after">Propuesta</button></div></header>
- <pre><code>${esc(code)}</code></pre></section>
- <div class="edu-validation"><div><div class="edu-section-counter">CÓMO DEMOSTRAR QUE FUNCIONA</div><p>${esc(c.validation)}</p></div><a href="${c.source}" target="_blank" rel="noopener noreferrer">Documentación Qlik ↗</a></div>
- <footer class="edu-guide-footer"><button class="edu-btn light" data-action="practice">Probar con datos sintéticos ↗</button>
- <button class="edu-btn" data-action="${idx===unit.concepts.length-1?'check':'nextConcept'}">${idx===unit.concepts.length-1?'Comprobar lo aprendido':'Siguiente concepto'} ↗</button></footer>
- </article></div>`;
-}
-function renderPractice(){
- const unit=TRAINING.modules[st.unit];const active=unit.labs.find(x=>x.scene===st.scene)||unit.labs[0];const s=C.scenes[active.scene];
- return `<div class="edu-practice-layout">
- <aside class="edu-practice-picker"><div class="edu-index-heading">Laboratorios de ${esc(unit.short)}</div><h2>Modifica el caso y observa qué cambia.</h2>
- ${unit.labs.map((item,i)=>`<button class="edu-lab-button ${item.scene===active.scene?'active':''}" data-action="lab" data-value="${item.scene}"><b>${String(i+1).padStart(2,'0')} · ${esc(item.label)}</b><span>${esc(item.hint)}</span></button>`).join('')}
- <div class="edu-guide-overview"><h3>Recuerda</h3><ul>${unit.evidence.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></aside>
- <div class="edu-lab-active"><div class="edu-section-counter">LABORATORIO INTERACTIVO · ${esc(active.label)}</div><p class="edu-bodycopy" style="margin-top:13px">${esc(active.hint)} Experimenta con los controles, contrasta el resultado y conserva el razonamiento que usarías en un desarrollo real.</p>
- ${renderExperience(s)}
- <div class="edu-lab-explanation"><h3>¿Qué se debe validar?</h3><p>${esc(s.goal)}</p>
- ${st.reveal?`<p style="margin-top:15px;border-top:1px solid #caddc8;padding-top:15px"><strong>Criterio técnico: </strong>${esc(s.answer)}</p>`:''}</div>
- <div class="edu-lab-check"><button data-action="reveal">${st.reveal?'Ocultar criterio técnico':'Mostrar criterio técnico'} ↗</button>
- <button data-action="resetScene">Reiniciar este ejercicio ↺</button><button data-action="check">Resolver decisiones de ${esc(unit.short)} →</button></div></div></div>`;
-}
-function renderCheck(){
- const unit=TRAINING.modules[st.unit];let all=true;
- const blocks=unit.questions.map((q,idx)=>{
- const key=st.unit+':'+idx;const selection=st.checkAnswers?.[key];const chosen=selection!==undefined;
- const correct=chosen&&selection===q.correct;if(!correct)all=false;
- return `<div class="edu-question"><div class="edu-question-label">DECISIÓN ${String(idx+1).padStart(2,'0')} DE ${unit.questions.length}</div><h3>${esc(q.q)}</h3>
- <div class="edu-choice-list">${q.options.map((opt,i)=>`<button class="edu-choice ${chosen&&selection===i?(correct?'chosen':'incorrect'):''}" data-action="checkAnswer" data-value="${st.unit}:${idx}:${i}"><b>${String.fromCharCode(65+i)}</b><span>${esc(opt)}</span></button>`).join('')}</div>
- ${chosen?`<div class="edu-feedback ${correct?'':'fail'}"><strong>${correct?'Criterio aplicado correctamente.':'Revisa la decisión.'}</strong> ${esc(q.why)}</div>`:''}</div>`;
- }).join('');
- return `<div class="edu-check-screen"><header class="edu-check-header"><div class="edu-section-counter">${unit.number} · COMPROBAR</div><h2>Demuestra que puedes tomar la decisión técnica.</h2><p>Dos situaciones concretas relacionadas con ${esc(unit.short.toLowerCase())}. Selecciona una respuesta y consulta por qué es adecuada o qué deberías revisar. Puedes cambiar tu elección.</p></header>${blocks}
- <div class="edu-assessment-bottom"><div><strong>${all?'Has validado los dos criterios.':'Toma ambas decisiones para cerrar este tema.'}</strong><p>${all?'Puedes continuar con el siguiente tema o volver a practicar.':'La validación se completa cuando ambas respuestas son correctas; no hay límite de intentos.'}</p></div>
- <button data-action="${st.unit===TRAINING.modules.length-1?'capstone':'nextUnit'}" ${all?'':'disabled'}>${st.unit===TRAINING.modules.length-1?'Auditoría final':'Siguiente práctica'} ↗</button></div></div>`;
-}
-function renderCapstone(){
- const s=C.scenes[24];return `<div class="edu-final-head"><div class="edu-section-counter">CASO INTEGRADOR</div><h2>${esc(TRAINING.finalMeta.title)}</h2><p>Cinco decisiones de auditoría para practicar antes de publicar. Los resultados se calculan a partir de tus respuestas; los datos siguen siendo sintéticos.</p></div>
- <div class="edu-final-steps">${TRAINING.modules.map(u=>`<span>${u.number} · ${esc(u.short)}</span>`).join('')}</div>
- ${renderExperience(s)}
- <div class="edu-final-actions"><button data-action="downloadChecklist">Descargar checklist técnico ↧</button><button data-action="goHome">Volver al contenido ↗</button></div>`;
-}
 function render(){
- if(st.home){document.getElementById('app').innerHTML=renderLanding();put();motion();return;}
- st.unit=Math.max(0,Math.min(TRAINING.modules.length-1,Number(st.unit)||0));
- const unit=TRAINING.modules[st.unit],final=st.view==='capstone';
- const phases=[['guide','Comprender'],['lab','Experimentar'],['check','Comprobar']];
- const completed=unit.questions.every((q,j)=>st.checkAnswers?.[st.unit+':'+j]===q.correct);
- const tab=phase=>phase===st.view;
- const logo=COLANTA_LOGO;
- const progress=TRAINING.modules.reduce((count,u,i)=>count+(u.questions.every((q,j)=>st.checkAnswers?.[i+':'+j]===q.correct)?1:0),0);
- document.getElementById('app').innerHTML=`<div class="education-root">
- <header class="edu-topbar"><button class="edu-brand" data-action="goHome"><img src="${logo}" alt="Colanta"><span><strong>QLIK SENSE · BUENAS PRÁCTICAS</strong><small>APRENDER · EXPERIMENTAR · COMPROBAR</small></span></button>
- <div class="edu-topactions"><button data-action="goHome">Inicio</button><button data-action="capstone" class="edu-special">Auditoría final ↗</button></div></header>
- <nav class="edu-nav-wrap" aria-label="Seis prácticas de desarrollo"><div class="edu-nav">${TRAINING.modules.map((u,i)=>`<button class="${!final&&st.unit===i?'active':''}" data-action="unit" data-value="${i}"><span>${u.number}</span> ${esc(u.short)} ${u.questions.every((q,j)=>st.checkAnswers?.[i+':'+j]===q.correct)?'✓':''}</button>`).join('')}</div></nav>
- <section class="edu-topic-hero"><div class="edu-topic-hero-inner"><div class="edu-topic-eyebrow">${final?'CASO INTEGRADOR · AUDITORÍA DE CALIDAD':'PRÁCTICA '+unit.number+' / 06 · '+esc(unit.strap)}</div>
- <h1>${final?'¿Esta aplicación está lista para producción?':esc(unit.title)}</h1><p>${final?'Integra arquitectura, modelo, scripts, rendimiento, calidad y visualización en un reto técnico verificable.':esc(unit.intro)}</p></div></section>
- ${final?'':`<nav class="edu-phasebar" aria-label="Fases de aprendizaje"><div class="edu-phase-inner">${phases.map(([value,label],i)=>`<button class="${tab(value)?'active':''}" data-action="phase" data-value="${value}"><b>${i+1}</b>${label}</button>`).join('')}</div></nav>`}
- <main class="edu-stage"><div class="edu-stage-inner">
- ${final?renderCapstone():st.view==='lab'?renderPractice():st.view==='check'?renderCheck():renderGuide()}
- </div></main>
- <nav class="edu-branch-nav"><button data-action="goHome">← Índice de buenas prácticas</button><span style="color:#648277;font-size:11px;font-weight:700">Prácticas validadas: ${progress} de 6</span><button data-action="${final?'goHome':completed?'nextUnit':'practice'}">${final?'Volver al inicio':completed?'Siguiente tema':'Ir al laboratorio'} →</button></nav>
- <footer class="consult-footer"><span><strong>Colanta · Buenas prácticas de Qlik Sense</strong></span><span>Contenido técnico y simuladores didácticos · No se ejecuta Qlik Engine</span></footer></div>`;
+ const html=window.QLIK_STUDIO.render({st,D,C,TRAINING,renderExperience,esc,peso,nfmt,logo:COLANTA_LOGO});
+ document.getElementById('app').innerHTML=html;
  put();
-}
-function motion(){
- if(typeof document.querySelectorAll!=='function'||typeof IntersectionObserver==='undefined')return;
- const targets=Array.from(document.querySelectorAll('.motion-item'));
- const obs=new IntersectionObserver((items,o)=>items.forEach(item=>{if(item.isIntersecting){item.target.classList.add('in-view');o.unobserve(item.target)}}),{threshold:.08,rootMargin:'0px 0px -25px 0px'});
- for(const element of targets){element.classList.add('will-reveal');obs.observe(element);}
 }
 function animatedRender(){
  if(typeof document.startViewTransition==='function'&&!(typeof window.matchMedia==='function'&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)){document.startViewTransition(()=>render());}
@@ -391,7 +280,11 @@ function toggleSelection(field,v){const status=filterStatus(field,v);let current
 function resetExercise(type){const initial={diagnosis:()=>delete st.answers.diagnosis,architecture:()=>st.arch='layers',layers:()=>st.layers={...defaultLayers},qvd:()=>st.qvdTrans='none',incremental:()=>st.incrMode='append',associative:()=>{st.sel={family:[],center:[],product:[]};st.selHistory=[{family:[],center:[],product:[]}];st.selCursor=0},grain:()=>st.budgetMode='wrong',model:()=>{st.modelMode='bad';st.modelPos=null;st.nodeSelected='Ventas';st.qualityOpen=false},circular:()=>{st.cycleFixed=false;st.modelPos=null},budget:()=>st.budgetMode='wrong',script:()=>{st.scriptText=defaultScript;st.scriptChecked=false},join:()=>st.joinMode='naive',mapping:()=>st.mapMode='unverified',keys:()=>st.keyOrder=false,cardinality:()=>{st.cardRows=600000;st.cardDistinct=35;st.cardLength=28;st.cardFields=14},performance:()=>st.perfChecks=[false,false,false,false],standards:()=>st.standards=[false,false,false],checklist:()=>{st.risk={};st.riskReveal=false},security:()=>st.role='Analista nacional',visual:()=>{st.graphZero=true;st.graphType='bar'},designer:()=>st.design={simplify:false,axes:false,colors:false,labels:false,filters:false},dar:()=>{st.dar='Dashboard';st.darCenter='Todos'},quiz:()=>{st.quiz={};st.quizSubmitted=false}};initial[type]?.()}
 function downloadFile(filename,body,type='text/plain'){const blob=new Blob([body],{type:type+';charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function checklistText(){return `CHECKLIST · BUENAS PRÁCTICAS QLIK SENSE\nCapacitación Colanta · Material educativo\n\n01. FUENTES Y ARQUITECTURA\n[ ] Fuentes, periodicidad, responsables y dependencias documentadas\n[ ] Procesos de extracción y transformación separados cuando aporte valor\n[ ] Estrategia incremental contempla altas, cambios y eliminaciones\n\n02. MODELO ASOCIATIVO\n[ ] Granularidad de cada hecho y dimensión identificada\n[ ] Llaves y asociaciones justificadas y probadas\n[ ] Llaves sintéticas inesperadas investigadas\n[ ] Referencias circulares resueltas\n[ ] Duplicados y faltantes revisados\n[ ] Presupuesto y ventas comparados a nivel compatible\n\n03. SCRIPT Y RENDIMIENTO\n[ ] JOIN, KEEP o Mapping elegidos según cardinalidad\n[ ] Cargas QVD revisadas para optimización cuando aplique\n[ ] Llaves autonumeradas no se usan como persistentes entre recargas independientes\n[ ] Campos y temporales innecesarios revisados\n[ ] Línea base: recarga, memoria, tamaño y latencia de objetos\n[ ] Mejoras medidas y cifras reconciliadas\n\n04. CALIDAD Y SEGURIDAD\n[ ] Conteos y medidas concilian con la fuente\n[ ] Credenciales protegidas; sin secretos en scripts compartidos\n[ ] Accesos probados y Section Access validado si se utiliza\n[ ] Versionamiento, documentación y plan de reversión\n[ ] Hallazgos bloqueantes resueltos antes de producción\n\n05. EXPERIENCIA ANALÍTICA\n[ ] Definición, unidades, período y filtros de cada KPI claros\n[ ] Escalas y colores no inducen a error\n[ ] Visualizaciones y filtros priorizados\n[ ] Navegación DAR evaluada según el usuario\n\nEVIDENCIA / RESPONSABLE / FECHA / RESULTADO:\n____________________________________________________________\n\nReferencia: https://help.qlik.com/en-US/cloud-services/\n`}
-function act(a,val,el){switch(a){
+function act(a,val,el){
+ const ctx={st,D,C,TRAINING,renderExperience,esc,peso,nfmt,logo:COLANTA_LOGO};
+ if(window.QLIK_STUDIO.handle(a,val,ctx)){render();return;}
+ window.QLIK_STUDIO.observe(a,val,st);
+ switch(a){
  case 'launch':st.home=false;st.unit=0;st.view='guide';st.topic=0;st.scene=TRAINING.modules[0].labs[0].scene;st.reveal=false;break;
  case 'goHome':st.home=true;break;
  case 'unit':case 'moduleLaunch':case 'module':st.home=false;st.unit=Math.max(0,Math.min(5,Number(val)));st.view='guide';st.topic=0;st.compare='after';st.scene=TRAINING.modules[st.unit].labs[0].scene;st.reveal=false;break;
@@ -448,23 +341,36 @@ function act(a,val,el){switch(a){
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b){act(b.dataset.action,b.dataset.value,b);return;}const node=e.target.closest('[data-node]');if(node){st.nodeSelected=node.dataset.node;render()}});
 document.addEventListener('change',e=>{const t=e.target;
- if(t.dataset.range){st[t.dataset.range]=Number(t.value);render();return;}
- if(t.dataset.perf!==undefined){st.perfChecks[+t.dataset.perf]=t.checked;render();return;}
- if(t.dataset.standard!==undefined){st.standards[+t.dataset.standard]=t.checked;render();return;}
- if(t.dataset.risk){st.risk[t.dataset.risk]=t.value;render();return;}
- if(t.dataset.dar){st.darCenter=t.value;render();return;}
+ if(t.dataset.range){st[t.dataset.range]=Number(t.value);window.QLIK_STUDIO.observe('range',t.value,st);render();return;}
+ if(t.dataset.perf!==undefined){st.perfChecks[+t.dataset.perf]=t.checked;window.QLIK_STUDIO.observe('perf',t.checked,st);render();return;}
+ if(t.dataset.standard!==undefined){st.standards[+t.dataset.standard]=t.checked;window.QLIK_STUDIO.observe('standard',t.checked,st);render();return;}
+ if(t.dataset.risk){st.risk[t.dataset.risk]=t.value;window.QLIK_STUDIO.observe('risk',t.value,st);render();return;}
+ if(t.dataset.dar){st.darCenter=t.value;window.QLIK_STUDIO.observe('dar',t.value,st);render();return;}
 });
-document.addEventListener('input',e=>{if(e.target.id==='scriptEditor'){st.scriptText=e.target.value;st.scriptChecked=false;put();}});
+document.addEventListener('input',e=>{
+ if(e.target.dataset.studioSearch!==undefined){
+   st.studio.searchTerm=e.target.value;
+   const pos=e.target.selectionStart;
+   render();
+   const fresh=$('sx-search-input');
+   if(fresh){fresh.focus();try{fresh.setSelectionRange(pos,pos)}catch(x){}}
+   return;
+ }
+ if(e.target.id==='scriptEditor'){st.scriptText=e.target.value;st.scriptChecked=false;window.QLIK_STUDIO.observe('scriptEditor',e.target.value,st);put();}
+});
 let dragged=null;document.addEventListener('dragstart',e=>{const item=e.target.closest('[data-drag]');if(item){dragged=item.dataset.drag;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragged)}});
 document.addEventListener('dragover',e=>{if(e.target.closest('[data-drop]'))e.preventDefault()});
 document.addEventListener('drop',e=>{const target=e.target.closest('[data-drop]');if(target){e.preventDefault();const task=e.dataTransfer.getData('text/plain')||dragged;if(task&&Object.hasOwn(st.layers,task)){st.layers[task]=target.dataset.drop;render()}}dragged=null});
 let grab=null;document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-node]');if(!el)return;const diagram=$('modelDiagram');if(!diagram)return;grab={el,id:el.dataset.node,rect:diagram.getBoundingClientRect(),ox:e.clientX,oy:e.clientY,x:parseFloat(el.style.left),y:parseFloat(el.style.top),moved:false};el.setPointerCapture(e.pointerId)});
 document.addEventListener('pointermove',e=>{if(!grab)return;const dx=(e.clientX-grab.ox)/grab.rect.width*100,dy=(e.clientY-grab.oy)/grab.rect.height*100;if(Math.abs(dx)>1||Math.abs(dy)>1)grab.moved=true;grab.el.style.left=Math.max(0,Math.min(79,grab.x+dx))+'%';grab.el.style.top=Math.max(0,Math.min(68,grab.y+dy))+'%'});
 document.addEventListener('pointerup',e=>{if(!grab)return;st.modelPos=st.modelPos||{};st.modelPos[grab.id]={x:parseFloat(grab.el.style.left),y:parseFloat(grab.el.style.top)};st.nodeSelected=grab.id;grab=null;render()});
-document.addEventListener('keydown',e=>{const t=e.target;if(['INPUT','TEXTAREA','SELECT'].includes(t.tagName)||t.isContentEditable||st.home)return;if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();setscene(st.scene+1)}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();setscene(st.scene-1)}});
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&String(e.key).toLowerCase()==='k'){e.preventDefault();st.studio=st.studio||{};st.studio.searchOpen=!st.studio.searchOpen;render();const input=$('sx-search-input');if(input)input.focus();}
+ else if(e.key==='Escape'&&st.studio?.searchOpen){st.studio.searchOpen=false;render();}
+});
 if(!st.layers||!Object.keys(st.layers).length)st.layers={...defaultLayers};st.sel={family:[],center:[],product:[],...st.sel};if(!Array.isArray(st.selHistory))st.selHistory=[{...st.sel}];st.selHistory=st.selHistory.map(x=>({family:[],center:[],product:[],...x}));
 // Present a non-perfect placement for the drag-and-drop exercise on a fresh session.
-try{if(!sessionStorage.getItem('colanta_qlik_course_v5'))st.layers={...defaultLayers}}catch(e){st.layers={...defaultLayers}}
+try{if(!sessionStorage.getItem('colanta_qlik_studio_v6'))st.layers={...defaultLayers}}catch(e){st.layers={...defaultLayers}}
 render();
 })();
 
