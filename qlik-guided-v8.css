@@ -927,3 +927,10 @@ svg{flex-shrink:0}
  .qs-intervention-approval{flex-wrap:wrap}
  .qs-intervention-completion{padding:12px 17px}
 }
+
+/* Distinguish the faulty starting configuration from the corrected choice. */
+.qs-intervention-choice.chosen.is-risk-choice{background:#fff5ed;border-color:#d8aa8d;box-shadow:inset 0 0 0 1px #e6c5b1}
+.qs-intervention-choice.chosen.is-risk-choice .qs-intervention-choice-marker{background:#bc815e;border-color:#bc815e;color:#fff;font-weight:900}
+.qs-intervention-choice.chosen.is-risk-choice .qs-intervention-choice-text strong{color:#95674c}
+.qs-intervention-choice.chosen.is-risk-choice .qs-intervention-selected{color:#ab7956}
+.qs-intervention-answer-choices button.selected.is-risk-choice{background:#fff4ea;border-color:#d8a47d;color:#995f3f}
