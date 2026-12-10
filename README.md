@@ -58,6 +58,27 @@ La etapa **Intervenir** ya no presenta controles aislados sin un propósito visi
 
 El botón **Verificar resultado** permite continuar cuando se alcanza el objetivo. Las elecciones muestran retroalimentación concreta y no vuelven a cargar la pantalla completa. El progreso también se actualiza en el lugar. Si un usuario modifica una factura después de conciliar el histórico, se anula la conciliación anterior.
 
+## Verificar: una prueba independiente de la intervención
+
+**Objetivo:** comprobar que la buena práctica aprendida funciona ante una **situación que no se había mostrado durante Intervenir**. Verificar no repite los KPI ni una tabla de antes/después.
+
+Cada práctica ofrece una prueba distinta, con nuevo escenario, datos, decisión, ejecución y criterios de aprobación. La siguiente práctica solo se habilita cuando se supera esta prueba.
+
+| Tema | Nuevo caso para poner a prueba el aprendizaje | Evidencia a obtener |
+|---|---|---|
+| Arquitectura | Se solicita una cuarta aplicación, Canal Digital | Reutiliza QVD y definición común sin agregar extracciones directas al ERP |
+| Modelo | Llega F004 para un producto que ya tenía facturas | Ventas $5.800.000; presupuesto sigue $6.500.000; cumplimiento 89,23 % |
+| Scripts | Nuevo archivo corrige F002 y repite F003 | Se actualiza F002, no se duplica F003 y el total es $220.000 |
+| Rendimiento | Se compara 1.000.000 de filas / 80 s contra 600.000 / 60 s | Se detecta que el ensayo no permite atribuir la diferencia al script |
+| Estándares y permisos | Un usuario de Norte puede ver una factura de Costa | Se exige prueba de autorización por perfil y reducción de datos |
+| Visualización | Un nuevo corte de Fermentados cambia la región crítica | Se identifica Costa (71 %) y una brecha de $29 millones |
+
+Cada usuario elige una estrategia y pulsa **Ejecutar prueba**. El resultado muestra condiciones que se cumplen o fallan, explica la causa y permite volver a probar. Un nuevo intento invalida un resultado anterior; cambiar la intervención también exige repetir la verificación.
+
+La revisión se guarda en el navegador y utiliza nuevos datos del caso de trabajo. El informe anterior que repetía los resultados de Intervenir fue retirado.
+
+El archivo `qlik-acceptance-tests-v1.js` contiene las pruebas y sus criterios, y `qlik-guided-v8.js` gestiona su ejecución y el avance.
+
 ## Contenido técnico
 
 | Práctica | Problema concreto | Experimento |
