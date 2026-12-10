@@ -517,3 +517,29 @@ body{background:var(--sx-bg)}
  .sx-page-inner,.sx-app *{animation:none!important}
  ::view-transition-old(root),::view-transition-new(root){animation:none!important}
 }
+
+
+/* v6.1: Scroll-stable application layout, no viewport or root animations.
+   Only the central page is scrollable; header and modules remain physically stable. */
+html,body{height:100%;overflow:hidden!important;scroll-behavior:auto!important}
+#app{height:100%;min-height:0;overflow:hidden}
+.sx-app{height:100dvh;min-height:0;overflow:hidden}
+.sx-main{height:100%;min-height:0;overflow:hidden}
+.sx-topbar{position:relative;top:auto;flex-shrink:0}
+.sx-page{
+  flex:1;min-height:0;
+  overflow-y:auto;overflow-x:hidden;
+  overflow-anchor:none;
+  overscroll-behavior:contain;
+  scroll-behavior:auto!important;
+  scrollbar-gutter:stable;
+}
+.sx-page-inner{animation:none!important;transition:none!important;transform:none!important}
+.sx-app button:hover,.sx-app button:active{transform:none!important}
+::view-transition-old(root),::view-transition-new(root){animation:none!important}
+@media(min-width:701px){.sx-sidebar{position:relative;top:auto;height:100%}}
+@media(max-width:700px){
+  .sx-sidebar{position:fixed;top:auto;bottom:0;height:64px}
+  .sx-main{height:100%;min-height:0;padding-bottom:64px}
+  .sx-page{min-height:0}
+}
