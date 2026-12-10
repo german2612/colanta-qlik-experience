@@ -15,6 +15,19 @@ La experiencia evita menús y modos de aprendizaje paralelos. Una sola acción p
 
 El progreso de seis prácticas se guarda localmente en el navegador. Se puede explorar cada práctica desde la navegación lateral; la ruta sugerida es avanzar en orden.
 
+## Taller técnico interactivo
+
+Dentro de **Comprender** se presenta un taller de revisión de código sin abrir otra página ni desplazar el navegador:
+
+1. **Identificar riesgos:** fragmentos de Qlik comentados como casos reales, resaltado de sintaxis, números de línea y hallazgos seleccionables que enfocan la línea.
+2. **Analizar propuesta:** varios archivos por caso (extracción, transformación, consumo; modelo y métricas; incremental y controles; etc.), acompañados por una ruta de refactorización paso a paso.
+3. **Comparar:** visualización simultánea de la implementación riesgosa y la propuesta, con indicadores antes/después.
+4. **Comprobar:** lista de pruebas de aceptación y enlaces a la documentación oficial pertinente.
+
+Los seis casos centrales incluyen scripts más completos de arquitectura/QVD, granularidad de hechos, carga incremental, rendimiento, gobierno de KPI y expresiones UX. Los otros 30 conceptos conservan sus ejemplos de referencia, etiquetados como fragmentos conceptuales, sin presentarlos falsamente como scripts ejecutables.
+
+Cada archivo se puede copiar al portapapeles desde el editor. Los ejemplos requieren ajustar conexiones, fuentes, permisos, datos, reglas y validaciones en un entorno Qlik real; el sitio web no ejecuta código Qlik.
+
 ## Contenido técnico
 
 | Práctica | Problema concreto | Experimento |
@@ -50,7 +63,8 @@ La validación de rendimiento no presenta supuestos ahorros ni tiempos falsos: r
 
 - `index.html`: entrada única minimalista.
 - `qlik-guided-v8.css`: diseño responsive, espacio de trabajo con desplazamiento interno y navegación estable.
-- `qlik-guided-v8.js`: estado, progresión y simulaciones de las seis prácticas.
+- `qlik-guided-v8.js`: estado, progresión, seis prácticas y editor técnico con inspector interactivo.
+- `qlik-tech-cases-v1.js`: scripts de los seis casos completos, hallazgos por línea y rutas de refactorización.
 - `curriculum-v5.js`: contenidos técnicos y ejemplos.
 - `studio-v6-content.js`: ampliación de los conceptos, hasta 36 fundamentos.
 - `assets/colanta-logo.svg`: recurso visual.
