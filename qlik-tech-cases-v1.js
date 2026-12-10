@@ -37,25 +37,25 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 7,
+          "line": 8,
           "title": "Exclusión sin contrato",
           "detail": "Comercial excluye anuladas; otra aplicación no lo hace. La diferencia puede ser válida solo si el negocio la especifica y certifica."
         },
         {
           "file": 0,
-          "line": 12,
+          "line": 15,
           "title": "Regla local",
           "detail": "La venta neta se calcula dentro de esta app. Otra solución aplica una regla diferente al mismo indicador."
         },
         {
           "file": 1,
-          "line": 3,
+          "line": 4,
           "title": "Extracción repetida",
           "detail": "La consulta se vuelve a ejecutar. Además, se selecciona una población distinta de facturas."
         },
         {
           "file": 1,
-          "line": 12,
+          "line": 13,
           "title": "Mismo nombre, otra medida",
           "detail": "Gerencial llama VentaNeta al importe bruto; una certificación de KPIs detectaría esta contradicción."
         }
@@ -94,7 +94,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 1,
-          "line": 10,
+          "line": 11,
           "title": "Centralizar reglas",
           "why": "La exclusión de anuladas y la definición de VentaNeta viven en la capa de transformación."
         },
@@ -141,8 +141,8 @@ window.QLIK_TECH_CASES = [
     "badge": "Modelo asociativo",
     "references": [
       [
-        "Asociaciones y claves",
-        "https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/LoadData/associations-between-data-tables.htm"
+        "Asociación entre tablas",
+        "https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/LoadData/load-select.htm"
       ],
       [
         "Trabajar con el modelo de datos",
@@ -165,13 +165,13 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 11,
+          "line": 12,
           "title": "Unión que multiplica",
           "detail": "La meta de P01 aparece dos veces al unirla con F001 y F002. El resultado del dashboard queda distorsionado."
         },
         {
           "file": 0,
-          "line": 20,
+          "line": 22,
           "title": "KPI no conciliado",
           "detail": "Sum(ImportePresupuesto) se eleva a $10,5 M. El cumplimiento pasa de 76,92 % a 47,62 %."
         }
@@ -204,7 +204,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 11,
+          "line": 12,
           "title": "Eliminar JOIN materializado",
           "why": "No se copian importes presupuestales a los movimientos de ventas."
         },
@@ -287,7 +287,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 17,
+          "line": 18,
           "title": "Publicación sin controles",
           "detail": "STORE sobrescribe un histórico antes de demostrar unicidad, estado de anuladas y conciliación."
         }
@@ -320,7 +320,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 1,
-          "line": 2,
+          "line": 11,
           "title": "Retirar versiones afectadas",
           "why": "MapCambios identifica las llaves sustituidas. La base histórica conserva únicamente las no modificadas."
         },
@@ -332,7 +332,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 2,
-          "line": 8,
+          "line": 13,
           "title": "Probar antes de guardar",
           "why": "La prueba con 2 facturas y $215.000 es del caso sintético; producción requiere conciliación con la fuente y manejo de fallas."
         }
@@ -403,7 +403,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 12,
+          "line": 13,
           "title": "Sin protocolo comparable",
           "detail": "Cambios de caché, filtros, usuarios y volúmenes pueden explicar diferencias observadas sin que el script sea la causa."
         }
@@ -436,13 +436,13 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 6,
+          "line": 7,
           "title": "Mantener la lectura simple",
           "why": "Un LOAD directo de campos sin expresiones puede mantener la lectura optimizada si se cumplen las condiciones del QVD."
         },
         {
           "file": 1,
-          "line": 2,
+          "line": 3,
           "title": "Aislar transformación",
           "why": "La conversión de fechas y la lógica de negocio se realizan después de cargar RAW; verificar si el costo total realmente mejora."
         },
@@ -507,19 +507,19 @@ window.QLIK_TECH_CASES = [
       "findings": [
         {
           "file": 0,
-          "line": 3,
+          "line": 4,
           "title": "Misma etiqueta, regla incompleta",
           "detail": "La definición del indicador debe precisar tratamiento de descuentos y devoluciones con aprobación del negocio."
         },
         {
           "file": 0,
-          "line": 8,
+          "line": 4,
           "title": "Regla contradictoria",
           "detail": "Un mismo nombre representa dos expresiones diferentes. El usuario pierde confianza aunque ambos cálculos sean técnicamente posibles."
         },
         {
           "file": 0,
-          "line": 12,
+          "line": 14,
           "title": "Sin pruebas de negocio",
           "detail": "No existe evidencia de conciliación, casos límite ni control de cambios para el KPI."
         }
@@ -552,13 +552,13 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 1,
-          "line": 2,
+          "line": 8,
           "title": "Centralizar cálculo",
           "why": "Se calcula una vez y se conserva una columna de resultado, sin copiar expresiones divergentes por hoja."
         },
         {
           "file": 2,
-          "line": 3,
+          "line": 5,
           "title": "Reutilizar el objeto maestro",
           "why": "Las visualizaciones referencian el mismo elemento; las correcciones se gestionan con control de cambios."
         },
@@ -623,13 +623,13 @@ window.QLIK_TECH_CASES = [
       "findings": [
         {
           "file": 0,
-          "line": 3,
+          "line": 4,
           "title": "KPI sin contexto",
           "detail": "Sum(VentaNeta) es válida como expresión, pero su lectura es ambigua si no se conoce la selección activa."
         },
         {
           "file": 0,
-          "line": 6,
+          "line": 7,
           "title": "División sin control",
           "detail": "Si presupuesto es cero o nulo, el cálculo necesita una política explícita de presentación."
         },
@@ -668,7 +668,7 @@ window.QLIK_TECH_CASES = [
         },
         {
           "file": 0,
-          "line": 8,
+          "line": 9,
           "title": "Proteger la división",
           "why": "Definir claramente el tratamiento de presupuestos cero para no inducir a conclusiones erróneas."
         },
