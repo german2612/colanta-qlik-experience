@@ -337,3 +337,11 @@ button:focus-visible{outline:3px solid #83bf67;outline-offset:2px}
 .v7-diagram-flag p{font-size:11px;color:#5d8070;margin:8px 0 0;line-height:1.7}
 .v7-diagram-flag.bad p{color:#8e7867}
 @media(max-width:600px){.v7-diagram-heading{display:block}.v7-diagram-actions{margin-top:10px}}
+
+.v7-gov-demo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.v7-gov-demo>div{padding:17px;border:1px solid #d2e4d7;background:#eff8f0}
+.v7-gov-demo>div.bad{background:#fff8f2;border-color:#e9d3c2}
+.v7-gov-demo b{display:block;font-size:12px;color:#2b7352}
+.v7-gov-demo .bad b{color:#a97558}
+.v7-gov-demo small{display:block;font-size:10px;color:#809a86;margin-top:8px}
+@media(max-width:600px){.v7-gov-demo{grid-template-columns:1fr}}
