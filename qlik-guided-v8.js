@@ -51,8 +51,8 @@ const correct=()=>{
  case 0:return state.edits.arch==="qvd";
  case 1:return state.edits.model==="associate";
  case 2:return Object.values(state.edits.script).every(Boolean);
- case 3:return Object.values(state.edits.perf).every(Boolean);
- case 4:return Object.values(state.edits.gov).every(Boolean);
+ case 3:return state.edits.perf.reload==="reload_time"&&state.edits.perf.memory==="ram_used"&&state.edits.perf.object==="object_response";
+ case 4:return state.edits.gov.owner==="define_owner"&&state.edits.gov.metric==="master_measure"&&state.edits.gov.test==="reconcile"&&state.edits.gov.access==="test_reduction";
  case 5:return state.edits.ux==="guided"&&state.edits.region==="Occidente";
  default:return false;
  }
@@ -292,36 +292,149 @@ function understand(){
 function optionCard(act,value,title,body,selected){
  return `<button type="button" data-a="${act}" data-v="${escapeHtml(value)}" aria-pressed="${selected?"true":"false"}" class="qs-option ${selected?"picked":""}"><span class="qs-radio">${selected?'<i></i>':""}</span><span><strong>${title}</strong><small>${body}</small></span>${selected?`<span class="qs-option-check">${icon("check",16)}</span>`:""}</button>`;
 }
-function experimentBody(){
+function interventionSpec(){
+ return [
+ {label:"ARQUITECTURA",title:"Evita que tres aplicaciones procesen los mismos datos por separado",issue:"Ventas, margen y distribución consultan el ERP y calculan la información con reglas distintas.",task:"Cambia el recorrido de los datos para que las tres aplicaciones compartan la extracción y las reglas.",target:"Una extracción al ERP, un conjunto de QVD preparado y tres aplicaciones que lo reutilizan.",steps:1},
+ {label:"MODELO ASOCIATIVO",title:"Corrige un presupuesto que aparece duplicado",issue:"El dashboard muestra $10.500.000 de presupuesto, aunque la meta aprobada es $6.500.000.",task:"Cambia la relación entre facturas y presupuesto sin modificar los importes de origen.",target:"Presupuesto de $6.500.000 y cumplimiento de 76,92 %.",steps:1},
+ {label:"SCRIPTS DE CARGA",title:"Reconstruye el total correcto de las facturas",issue:"Una factura fue anulada, otra fue corregida y hay una nueva. La carga sigue contando registros antiguos.",task:"Aplica los cambios a las facturas y comprueba el resultado antes de registrar la carga como validada.",target:"Solo F002 y F003 vigentes, con un total de $215.000.",steps:3},
+ {label:"RENDIMIENTO",title:"Identifica qué medir antes de optimizar",issue:"La recarga es lenta, la memoria está alta y un gráfico tarda en responder. Son tres causas potencialmente distintas.",task:"Para cada síntoma, selecciona el indicador que permitiría comprobar una mejora real.",target:"Tres mediciones correctas: recarga, memoria y respuesta del objeto.",steps:3},
+ {label:"ESTÁNDARES Y MANTENIMIENTO",title:"Resuelve cuatro problemas antes de publicar",issue:"Dos hojas muestran Ventas Netas con fórmulas distintas y no existen pruebas ni responsables claros.",task:"Elige la acción que resuelve cada hallazgo de la revisión técnica.",target:"Definición única, responsable, pruebas y permisos revisados.",steps:4},
+ {label:"VISUALIZACIÓN",title:"Encuentra la región con menor cumplimiento",issue:"El dashboard tiene demasiadas tarjetas y no es evidente dónde está el problema.",task:"Organiza la vista y usa la comparación regional para identificar la región con menor cumplimiento.",target:"Vista enfocada y región Occidente identificada.",steps:2}
+ ];
+}
+
+function interventionProgress(){
  const e=state.edits;
- if(state.unit===0)return `<div class="qs-lab-intro"><h3>Decide cómo se conectan los consumidores.</h3><p>Selecciona una arquitectura y observa cómo cambian los puntos de extracción.</p></div><div class="qs-options">${optionCard("arch","direct","Cada aplicación consulta directamente","Tres extracciones independientes y reglas locales.",e.arch==="direct")}${optionCard("arch","qvd","Extracción reutilizable a QVD","Una capa compartida, controles y consumidores independientes.",e.arch==="qvd")}</div>${visualFor(0,e.arch==="qvd")}<div class="qs-lab-finding">${e.arch==="qvd"?"✓ Las aplicaciones dejan de consultar el ERP directamente. La extracción y la actualización de los QVD deben quedar coordinadas.":"Se mantiene el riesgo de lógica duplicada y dependencia del ERP en cada aplicación."}</div>`;
- if(state.unit===1)return `<div class="qs-lab-intro"><h3>Modifica la integración entre dos tablas de hechos.</h3><p>El presupuesto tiene una fila por producto, región y mes; las ventas tienen detalle de factura. Cambia el tratamiento y verifica el total.</p></div><div class="qs-options">${optionCard("model","join","Aplicar JOIN a las facturas","El valor de P01 se replica por cada factura asociada.",e.model==="join")}${optionCard("model","associate","Conservar los hechos separados","No materializa el presupuesto en cada factura; requiere revisar claves y asociaciones.",e.model==="associate")}</div>${visualFor(1,e.model==="associate")}<div class="qs-lab-finding">${e.model==="associate"?"✓ El presupuesto total concilia. Siguiente control: comprobar asociaciones y dimensiones comunes.":"El JOIN aumenta el presupuesto a $10.500.000; todavía no se puede publicar el KPI."}</div>`;
+ const progress=[
+  Number(e.arch==="qvd"),
+  Number(e.model==="associate"),
+  ["replace","delete","validate"].filter(k=>e.script[k]===true).length,
+  ["reload","memory","object"].filter(k=>e.perf[k]===({"reload":"reload_time","memory":"ram_used","object":"object_response"}[k])).length,
+  ["owner","metric","test","access"].filter(k=>e.gov[k]===({"owner":"define_owner","metric":"master_measure","test":"reconcile","access":"test_reduction"}[k])).length,
+  Number(e.ux==="guided")+Number(e.ux==="guided"&&e.region==="Occidente")
+ ];
+ return {done:progress[state.unit],total:interventionSpec()[state.unit].steps};
+}
+
+function interventionChoice(action,value,headline,detail,selected=false){
+ return `<button type="button" class="qs-intervention-choice ${selected?"chosen":""}" data-a="${action}" data-v="${escapeHtml(value)}" aria-pressed="${selected?"true":"false"}"><span class="qs-intervention-choice-marker">${selected?icon("check",15):""}</span><span class="qs-intervention-choice-text"><strong>${escapeHtml(headline)}</strong><small>${escapeHtml(detail)}</small></span>${selected?`<span class="qs-intervention-selected">SELECCIONADA</span>`:""}</button>`;
+}
+
+function interventionFeedback(done,message,detail=""){
+ return `<div class="qs-intervention-feedback ${done?"is-resolved":"is-pending"}"><span class="qs-intervention-feedback-icon">${icon(done?"check":"info",19)}</span><div><strong>${done?"Cambio aplicado":"Resultado actual"}</strong><p>${escapeHtml(message)}</p>${detail?`<small>${escapeHtml(detail)}</small>`:""}</div></div>`;
+}
+
+function interventionView(){
+ const e=state.edits;
+ if(state.unit===0){
+  const right=e.arch==="qvd";
+  return `<div class="qs-intervention-work">
+   <div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · FLUJO DE DATOS</span><h3>¿De dónde obtendrán los datos las aplicaciones?</h3><p>Elige una estrategia. Observa qué cambia en el recorrido de los datos.</p><div class="qs-intervention-choice-list">
+   ${interventionChoice("arch","direct","Cada aplicación lee directamente el ERP","Ventas, margen y distribución repiten extracciones y transformaciones.",!right)}
+   ${interventionChoice("arch","qvd","Una carga prepara los datos para las tres","El ERP se consulta en una tarea común; los modelos se reutilizan en QVD.",right)}
+   </div></div>
+   <div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>ESTO ES LO QUE CAMBIA</span><b>${right?"EXTRACCIÓN COMPARTIDA":"EXTRACCIONES INDEPENDIENTES"}</b></div>
+    <div class="qs-architecture-map"><div class="qs-architecture-origin"><span>ORIGEN</span><strong>ERP</strong></div>
+     <div class="qs-architecture-path ${right?"is-single":"is-multiple"}">${right?`<span class="qs-architecture-line"></span><div class="qs-architecture-qvd"><small>UNA EXTRACCIÓN</small><strong>QVD de ventas</strong><small>Reglas compartidas</small></div><span class="qs-architecture-line"></span>`:`<div class="qs-architecture-arrows">↗<br>→<br>↘</div>`}</div>
+     <div class="qs-architecture-apps">${["Ventas","Margen","Distribución"].map(x=>`<div><small>APP</small><strong>${x}</strong></div>`).join("")}</div></div>
+    <div class="qs-intervention-kpis"><div><small>LECTURAS DIRECTAS AL ERP</small><strong>${right?"1":"3"}</strong></div><div><small>DEFINICIÓN DE VENTA NETA</small><strong>${right?"1 compartida":"3 independientes"}</strong></div></div>
+    ${interventionFeedback(right,"Las tres aplicaciones pueden trabajar sobre los mismos datos preparados.","En una implementación real, la carga debe programarse y conciliarse antes de actualizar las aplicaciones.")}
+   </div></div>`;
+ }
+ if(state.unit===1){
+  const right=e.model==="associate";
+  return `<div class="qs-intervention-work"><div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · RELACIÓN ENTRE TABLAS</span><h3>¿Cómo integrarías ventas y presupuesto?</h3><p>El presupuesto tiene una fila por producto y mes; las ventas tienen varias facturas por producto.</p><div class="qs-intervention-choice-list">
+   ${interventionChoice("model","join","Agregar el presupuesto a cada factura (JOIN)","La meta de P01 se copia en F001 y F002.",!right)}
+   ${interventionChoice("model","associate","Mantener los dos hechos y asociarlos por claves","Se conserva una única meta para P01 y otra para P02.",right)}
+   </div></div>
+   <div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>TOTALES CALCULADOS CON LA ESTRATEGIA ELEGIDA</span><b>${right?"CONCILIADOS":"PRESUPUESTO DUPLICADO"}</b></div>
+    <div class="qs-intervention-budget"><div><small>VENTAS</small><strong>$5.000.000</strong></div><div class="${right?"is-good":"is-risk"}"><small>PRESUPUESTO</small><strong>${right?"$6.500.000":"$10.500.000"}</strong></div><div><small>CUMPLIMIENTO</small><strong>${right?"76,92 %":"47,62 %"}</strong></div></div>
+    <div class="qs-intervention-table-wrap"><table class="qs-intervention-table"><thead><tr><th>FACTURA</th><th>PRODUCTO</th><th>VENTA</th><th>${right?"PRESUPUESTO DEL PRODUCTO":"PRESUPUESTO DESPUÉS DEL JOIN"}</th></tr></thead><tbody>
+    ${[["F001","P01","$2.000.000",right?"P01 → $4.000.000":"$4.000.000"],["F002","P01","$1.000.000",right?"Se utiliza la misma meta P01":"$4.000.000"],["F003","P02","$2.000.000",right?"P02 → $2.500.000":"$2.500.000"]].map(row=>`<tr>${row.map(cell=>`<td>${escapeHtml(cell)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
+    ${interventionFeedback(right,"Se respeta la granularidad de cada hecho. La meta no se repite en las facturas.","Compara las facturas F001 y F002: el presupuesto P01 aparece dos veces solamente en el JOIN incorrecto.")}
+   </div></div>`;
+ }
  if(state.unit===2){
- const changes=[["replace","Aplicar correcciones","F002 se reemplaza por la versión vigente de $125.000."],["delete","Procesar anulaciones","F001 debe quedar fuera del hecho vigente."],["validate","Registrar conciliaciones","Verificar llaves, conteos y total con las fuentes."]];
- const good=Object.values(e.script).every(Boolean);
- const total=(e.script.delete?0:220000)+(e.script.replace?125000:120000)+90000;
- return `<div class="qs-lab-intro"><h3>Completa el proceso incremental.</h3><p>No basta con agregar F003. Elige las operaciones que una recarga consistente debe manejar; comprueba cómo cambia el total vigente.</p></div><div class="qs-lab-checks">${changes.map(([key,title,detail])=>`<button type="button" data-a="script" data-v="${key}" aria-pressed="${e.script[key]?"true":"false"}" class="${e.script[key]?"checked":""}"><span class="qs-checkmark">${e.script[key]?icon("check",15):""}</span><span><strong>${title}</strong><small>${detail}</small></span></button>`).join("")}</div><div class="qs-live-summary"><div><small>FACTURAS VIGENTES</small><strong>${e.script.delete?"2":"3"}</strong></div><div><small>TOTAL RESULTANTE</small><strong>${money(total)}</strong></div><div><small>CONCILIACIÓN</small><strong class="${good?"qs-ok":"qs-pending"}">${good?"Validada":"Incompleta"}</strong></div></div><div class="qs-code-paper"><span>ESTRUCTURA DE CARGA PROPUESTA</span><pre>// Criterio técnico de control incremental
-${e.script.replace?"// 1. Sustituir filas con la misma llave":"// PENDIENTE: manejar versiones corregidas"}
-${e.script.delete?"// 2. Excluir IDs anulados":"// PENDIENTE: procesar anulaciones"}
-${e.script.validate?"// 3. Verificar conteos e importes; TRACE":"// PENDIENTE: conciliación y trazabilidad"}</pre></div>`;
+  const changes=[
+   {id:"delete",n:"F001",event:"FACTURA ANULADA",before:"$220.000",after:"Se excluye del total",button:"Excluir factura anulada",note:"Debe dejar de contar"},
+   {id:"replace",n:"F002",event:"IMPORTE CORREGIDO",before:"$120.000",after:"$125.000",button:"Actualizar importe",note:"Sustituir, no duplicar"},
+   {id:"validate",n:"CONTROL FINAL",event:"VERIFICAR LA CARGA",before:"Sin revisión",after:"2 facturas · $215.000",button:"Conciliar total y filas",note:"Comprobar después de corregir"}
+  ];
+  const rows=[{id:"F001",value:220000,active:!e.script.delete},{id:"F002",value:e.script.replace?125000:120000,active:true},{id:"F003",value:90000,active:true}];
+  const total=rows.filter(r=>r.active).reduce((sum,r)=>sum+r.value,0);
+  const numbersOK=e.script.delete&&e.script.replace;
+  const allOK=numbersOK&&e.script.validate;
+  return `<div class="qs-intervention-work"><div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · ACTUALIZACIONES DE FACTURAS</span><h3>Reconstruye el histórico vigente</h3><p>Se registraron tres novedades. Aplica cada operación y observa cómo cambia el total.</p>
+    <div class="qs-intervention-tasklist">${changes.map((c,i)=>`<div class="qs-intervention-task ${e.script[c.id]?"is-complete":""}">
+    <div class="qs-intervention-task-heading"><span>${String(i+1).padStart(2,"0")}</span><div><b>${c.n} · ${c.event}</b><small>${c.note}</small></div></div>
+    <div class="qs-intervention-task-body"><span>${e.script[c.id]?c.after:c.before}</span><button type="button" data-a="script" data-v="${c.id}" ${c.id==="validate"&&!numbersOK?"disabled":""}>${e.script[c.id]?"✓ "+(c.id==="validate"?"Conciliado":"Cambio aplicado"):c.button}</button></div>
+    </div>`).join("")}</div>
+    </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>FACTURAS QUE ENTRAN AL TOTAL</span><b>${allOK?"CONCILIADO":"ACTUALIZACIÓN EN CURSO"}</b></div>
+    <div class="qs-intervention-records">${rows.map(r=>`<div class="${r.active?"is-active":"is-excluded"}"><span>${r.id}</span><strong>${money(r.value)}</strong><small>${r.active?"Cuenta en el total":"ANULADA"}</small></div>`).join("")}</div>
+    <div class="qs-intervention-big-total"><small>IMPORTE DE FACTURAS VIGENTES</small><strong>${money(total)}</strong><span>${rows.filter(r=>r.active).length} facturas vigentes</span></div>
+    ${interventionFeedback(allOK,"F001 queda excluida, F002 se actualiza y F003 permanece vigente.","Ahora el resultado coincide con 2 facturas y $215.000.")}
+    </div></div>`;
  }
  if(state.unit===3){
- const items=[["reload","Recarga lenta","Medir tiempo de extracción, transformación y persistencia."],["memory","Memoria elevada","Medir memoria del modelo, cardinalidades y recursos del motor."],["object","Gráfico lento","Medir tiempo de respuesta, expresiones y filtros del objeto."]];
- return `<div class="qs-lab-intro"><h3>Construye un diagnóstico completo.</h3><p>Revisa los tres síntomas por separado. Añade un control específico a la línea base. No te mostraremos falsos porcentajes de mejora.</p></div><div class="qs-measure-rows">${items.map(([key,title,detail])=>`<button type="button" data-a="perf" data-v="${key}" class="${e.perf[key]?"measured":""}"><span class="qs-measure-icon">${icon(key==="reload"?"database":key==="memory"?"layers":"chart",19)}</span><span><strong>${title}</strong><small>${detail}</small></span><span class="qs-measure-tag">${e.perf[key]?"En protocolo":"Agregar medida"}</span></button>`).join("")}</div><div class="qs-warning-note">${icon("info",18)} Registra los tiempos y el consumo de memoria en condiciones equivalentes. La mejora se confirma comparando resultados, no por una estimación.</div>`;
+  const items=[
+   {id:"reload",title:"La recarga tarda demasiado",question:"¿Qué dato necesitas para identificar qué etapa es lenta?",options:[["reload_time","Duración de extracción, transformación y guardado"],["app_size","Tamaño del archivo de aplicación"],["sheet_count","Número de hojas publicadas"]],right:"reload_time",consequence:"Permite comparar las etapas de recarga en las mismas condiciones."},
+   {id:"memory",title:"El modelo consume mucha memoria",question:"¿Qué conviene revisar para explicar el consumo?",options:[["ram_used","Memoria consumida, campos y cardinalidades"],["chart_colors","Cantidad de colores de los gráficos"],["reload_schedule","Hora de inicio de recarga"]],right:"ram_used",consequence:"Permite relacionar memoria con la estructura del modelo."},
+   {id:"object",title:"Un gráfico tarda en responder",question:"¿Qué medirías para determinar si mejora?",options:[["object_response","Tiempo del objeto con los mismos filtros"],["qvf_bytes","Peso del archivo QVF"],["sheet_title","Longitud del título de la hoja"]],right:"object_response",consequence:"Permite comparar la respuesta del objeto antes y después."}
+  ];
+  const checked=items.filter(item=>e.perf[item.id]===item.right).length;
+  return `<div class="qs-intervention-work"><div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · DIAGNÓSTICO DE RENDIMIENTO</span><h3>Tres síntomas; tres preguntas diferentes</h3><p>Elige una medición por síntoma. No necesitas inventar tiempos ni porcentajes de mejora.</p>
+    <div class="qs-intervention-question-list">${items.map((item,i)=>`<div class="qs-intervention-question"><div class="qs-intervention-question-head"><span>${String(i+1).padStart(2,"0")}</span><div><strong>${item.title}</strong><small>${item.question}</small></div></div>
+    <div class="qs-intervention-answer-choices">${item.options.map(([value,label])=>`<button type="button" class="${e.perf[item.id]===value?"selected":""}" data-a="perfPick" data-v="${item.id+"|"+value}">${e.perf[item.id]===value?"●":"○"} ${escapeHtml(label)}</button>`).join("")}</div></div>`).join("")}</div>
+   </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>PROTOCOLO DE MEDICIÓN</span><b>${checked} DE 3 INDICADORES CORRECTOS</b></div>
+    <div class="qs-intervention-result-list">${items.map(item=>`<div class="${e.perf[item.id]===item.right?"correct":e.perf[item.id]?"incorrect":""}"><span>${e.perf[item.id]===item.right?"✓":e.perf[item.id]?"!":"—"}</span><div><strong>${item.title}</strong><small>${e.perf[item.id]===item.right?item.consequence:e.perf[item.id]?"Ese dato no permite aislar el problema; elige otra medición.":"Pendiente de seleccionar la medición."}</small></div></div>`).join("")}</div>
+    ${interventionFeedback(checked===3,"Ahora tienes una medición adecuada para cada problema. El siguiente paso es obtener las líneas base y comparar resultados.","Cambiar el código sin medir no demuestra que mejoró el rendimiento.")}
+   </div></div>`;
  }
  if(state.unit===4){
- const controls=[["owner","Definición y propietario","Documentar el indicador de negocio y su responsable."],["metric","Expresión maestra única","Centralizar la fórmula aprobada de Ventas Netas."],["test","Pruebas y conciliación","Validar filas, importes, filtros y cambios antes de publicar."],["access","Permisos y operación","Verificar perfiles, reducción de datos y procedimiento de soporte."]];
- const ok=Object.values(e.gov).filter(Boolean).length;
- return `<div class="qs-lab-intro"><h3>¿Autorizarías esta aplicación para producción?</h3><p>Activa las evidencias exigibles. Una recarga exitosa no demuestra que el desarrollo sea mantenible ni seguro.</p></div><div class="qs-audit-banner"><div><small>CONTROL DE PUBLICACIÓN</small><strong>${ok} de 4 controles</strong></div><span class="${ok===4?"qs-tag-good":"qs-tag-wait"}">${ok===4?"Revisión completa":"Pendiente de revisión"}</span></div><div class="qs-lab-checks">${controls.map(([key,title,detail])=>`<button type="button" data-a="gov" data-v="${key}" aria-pressed="${e.gov[key]?"true":"false"}" class="${e.gov[key]?"checked":""}"><span class="qs-checkmark">${e.gov[key]?icon("check",15):""}</span><span><strong>${title}</strong><small>${detail}</small></span></button>`).join("")}</div>`;
+  const questions=[
+   {id:"owner",problem:"No está claro quién aprueba Ventas Netas",options:[["define_owner","Asignar responsable y aprobar la definición"],["rename_app","Cambiar el nombre de la aplicación"]],good:"define_owner",resolution:"Existe una persona responsable de aprobar el cálculo."},
+   {id:"metric",problem:"Dos hojas usan fórmulas distintas",options:[["master_measure","Unificar el cálculo en una medida maestra"],["copy_kpi","Copiar visualmente las dos tarjetas"]],good:"master_measure",resolution:"Ambas hojas reutilizan la misma fórmula."},
+   {id:"test",problem:"Nadie comprobó los resultados de la recarga",options:[["reconcile","Conciliar importes y filas con el origen"],["success_only","Confiar únicamente en el mensaje de recarga exitosa"]],good:"reconcile",resolution:"Los resultados se contrastan con su fuente."},
+   {id:"access",problem:"No se han probado los permisos de los usuarios",options:[["test_reduction","Probar acceso y reducción de datos por perfil"],["app_access","Asumir que tener acceso a la app es suficiente"]],good:"test_reduction",resolution:"Los permisos se verifican usando los perfiles previstos."}
+  ];
+  const ready=questions.filter(q=>e.gov[q.id]===q.good).length;
+  return `<div class="qs-intervention-work"><div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · REVISIÓN ANTES DE PUBLICAR</span><h3>Resuelve los cuatro hallazgos</h3><p>Para cada situación selecciona una corrección. No todas las acciones garantizan la calidad del desarrollo.</p>
+    <div class="qs-intervention-question-list">${questions.map((q,i)=>`<div class="qs-intervention-question"><div class="qs-intervention-question-head"><span>${String(i+1).padStart(2,"0")}</span><div><strong>${q.problem}</strong><small>¿Qué acción aplicarías?</small></div></div><div class="qs-intervention-answer-choices">${q.options.map(([value,label])=>`<button type="button" class="${e.gov[q.id]===value?"selected":""}" data-a="govPick" data-v="${q.id+"|"+value}">${e.gov[q.id]===value?"●":"○"} ${escapeHtml(label)}</button>`).join("")}</div></div>`).join("")}</div>
+    </div><div class="qs-intervention-effect"><div class="qs-intervention-preview-top"><span>ESTADO DE LA REVISIÓN</span><b>${ready} DE 4 HALLAZGOS RESUELTOS</b></div>
+    <div class="qs-intervention-approval"><div><strong>${ready}/4</strong><span>Controles correctos</span></div><span class="${ready===4?"approved":"pending"}">${ready===4?"LISTO PARA REVISIÓN FINAL":"AÚN REQUIERE CORRECCIONES"}</span></div>
+    <div class="qs-intervention-result-list">${questions.map(q=>`<div class="${e.gov[q.id]===q.good?"correct":e.gov[q.id]?"incorrect":""}"><span>${e.gov[q.id]===q.good?"✓":e.gov[q.id]?"!":"—"}</span><div><strong>${q.problem}</strong><small>${e.gov[q.id]===q.good?q.resolution:e.gov[q.id]?"Esa acción no resuelve el hallazgo. Revisa las opciones.":"Pendiente de resolver."}</small></div></div>`).join("")}</div>
+    ${interventionFeedback(ready===4,"Se definió un responsable, se unificó el KPI y se establecieron las pruebas de datos y permisos.","Los controles deben quedar documentados antes de publicar la aplicación.")}
+   </div></div>`;
  }
- const isGood=e.ux==="guided";
- return `<div class="qs-lab-intro"><h3>Convierte el tablero en una herramienta de decisión.</h3><p>Primero organiza la vista. Después identifica y selecciona la región de menor cumplimiento presupuestal.</p></div><div class="qs-dual-switch">${btn("ux","Vista saturada","clutter",!isGood?"active":"")}${btn("ux","Vista orientada a decisiones","guided",isGood?"active":"")}</div>${dashboard(isGood)}<div class="qs-lab-finding">${isGood?e.region==="Occidente"?"✓ Correcto: Occidente presenta el menor cumplimiento del conjunto." :e.region!=="Todos"?"Compara las barras: hay otra región con un cumplimiento menor." : "La vista es más legible. Ahora identifica qué región tiene el menor cumplimiento y selecciónala.":"La vista presenta demasiados KPI repetidos y no identifica claramente el período."}</div>`;
+ const guided=e.ux==="guided";
+ const selected=e.region==="Occidente";
+ return `<div class="qs-intervention-ux">
+ <div class="qs-intervention-action"><span class="qs-intervention-eyebrow">TU DECISIÓN · EXPERIENCIA DE USUARIO</span><h3>Haz que el dashboard responda una pregunta</h3><p>¿Cuál es la región con menor cumplimiento presupuestal?</p>
+ <div class="qs-intervention-ux-task"><span>01</span><div><strong>Ordena la información</strong><p>Elige una vista que permita comparar ventas y presupuestos.</p>
+ ${interventionChoice("ux","clutter","Mantener las 12 tarjetas","Los indicadores compiten por la atención.",!guided)}
+ ${interventionChoice("ux","guided","Mostrar cumplimiento por región","Prioriza KPI, contexto y comparación regional.",guided)}</div></div>
+ <div class="qs-intervention-ux-task"><span>02</span><div><strong>Identifica la región</strong><p>${guided?"Observa las barras del panel y selecciona la región con menor cumplimiento.":"Primero reorganiza la vista para comparar el cumplimiento."}</p></div></div>
+ </div>
+ <div class="qs-intervention-ux-preview"><div class="qs-intervention-preview-top"><span>EL DASHBOARD CAMBIA CON TUS DECISIONES</span><b>${guided?"COMPARACIÓN REGIONAL":"VISTA SATURADA"}</b></div>
+ ${dashboard(guided)}
+ ${interventionFeedback(guided&&selected,"Has elegido Occidente, la región con menor cumplimiento del conjunto.","La vista muestra el período, los KPI y el contexto de los filtros.")}
+ </div></div>`;
 }
+
 function intervene(){
- const can=correct();
- return `${stepHeader()}<div class="qs-experiment"><div class="qs-experiment-header"><div><span class="qs-section-n">03 · TOMA UNA DECISIÓN</span><h2>Ahora trabaja sobre<br>la solución.</h2><p>Modifica la propuesta y observa las consecuencias en el mismo caso.</p></div><div class="qs-lab-index">${icon("wrench",24)}<span>LABORATORIO<br><strong>${names[state.unit]}</strong></span></div></div><div class="qs-experiment-surface">${experimentBody()}</div></div>
+ const mission=interventionSpec()[state.unit];
+ const p=interventionProgress();
+ const completed=correct();
+ const tip=completed?"La intervención cumple el objetivo. Puedes revisar el resultado.":`Llevas ${p.done} de ${p.total} ${p.total===1?"decisión correcta":"decisiones correctas"}. Observa la consecuencia de cada cambio antes de verificar.`;
+ return `${stepHeader()}
+ <section class="qs-intervention" aria-label="Intervención práctica">
+ <div class="qs-intervention-head"><div><span class="qs-section-n">03 · INTERVENIR / ${mission.label}</span><h2>${escapeHtml(mission.title)}</h2><p>${escapeHtml(mission.issue)}</p></div><div class="qs-intervention-head-status"><span>OBJETIVO DE LA ACTIVIDAD</span><strong>${escapeHtml(mission.target)}</strong></div></div>
+ <div class="qs-intervention-instruction"><span class="qs-intervention-instruction-icon">${icon("wrench",22)}</span><div><small>QUÉ DEBES HACER</small><p>${escapeHtml(mission.task)}</p></div></div>
+ <div class="qs-experiment-surface">${interventionView()}</div>
+ </section>
  <div class="qs-inline-error" role="status" ${state.error?"":"hidden"}>${state.error?`${icon("info",18)} ${escapeHtml(state.error)}`:""}</div>
- ${actionRow(btn("validate",`Comprobar mi solución ${icon("arrow",18)}`,"",`qs-primary ${can?"":"qs-primary-ready"}`))}`;
+ <div class="qs-intervention-completion"><div class="qs-intervention-progress"><span>${completed?"INTERVENCIÓN COMPLETADA":"PROGRESO DE LA INTERVENCIÓN"}</span><strong>${p.done} / ${p.total}</strong><div class="qs-intervention-progress-track"><i style="width:${p.done/p.total*100}%"></i></div><small>${tip}</small></div></div>
+ ${actionRow(btn("validate",`${completed?"Verificar resultado":"Comprobar mi intervención"} ${icon("arrow",18)}`,"",`qs-primary ${completed?"":"qs-primary-ready"}`))}`;
 }
 function verificationEvidence(){
  const info=current();
@@ -374,7 +487,15 @@ function render(newView=false){
      const inline=frame.querySelector(".qs-inline-error");
      if(lab&&inline){
        // Update only the experiment, never the scroll container or its parent.
-       lab.innerHTML=experimentBody();
+       lab.innerHTML=interventionView();
+       const progress=frame.querySelector(".qs-intervention-completion");
+       if(progress){
+         const fresh=interventionProgress();
+         const all=correct();
+         progress.innerHTML=`<div class="qs-intervention-progress"><span>${all?"INTERVENCIÓN COMPLETADA":"PROGRESO DE LA INTERVENCIÓN"}</span><strong>${fresh.done} / ${fresh.total}</strong><div class="qs-intervention-progress-track"><i style="width:${fresh.done/fresh.total*100}%"></i></div><small>${all?"La intervención cumple el objetivo. Puedes revisar el resultado.":`Llevas ${fresh.done} de ${fresh.total} decisiones correctas. Observa la consecuencia de cada cambio antes de verificar.`}</small></div>`;
+       }
+       const nextButton=frame.querySelector('[data-a="validate"]');
+       if(nextButton)nextButton.innerHTML=(correct()?"Verificar resultado":"Comprobar mi intervención")+" "+icon("arrow",18);
        inline.hidden=!state.error;
        inline.innerHTML=state.error?icon("info",18)+" "+escapeHtml(state.error):"";
        restoreFocus();store();return;
@@ -434,8 +555,8 @@ document.addEventListener("click",event=>{
  case "arch":state.edits.arch=v;state.error="";break;
  case "model":state.edits.model=v;state.error="";break;
  case "script":state.edits.script[v]=!state.edits.script[v];state.error="";break;
- case "perf":state.edits.perf[v]=!state.edits.perf[v];state.error="";break;
- case "gov":state.edits.gov[v]=!state.edits.gov[v];state.error="";break;
+ case "perfPick":{const [field,choice]=v.split("|");if(!["reload","memory","object"].includes(field))return;state.edits.perf[field]=choice;state.error="";break;}
+ case "govPick":{const [field,choice]=v.split("|");if(!["owner","metric","test","access"].includes(field))return;state.edits.gov[field]=choice;state.error="";break;}
  case "ux":state.edits.ux=v;state.error="";break;
  case "region":state.edits.region=v;state.error="";break;
  case "family":state.edits.family=v;state.error="";break;
@@ -458,7 +579,7 @@ document.addEventListener("click",event=>{
  }
  case "validate":
    if(!correct()){
-     state.error=["Selecciona una extracción compartida y comprueba las dependencias.","Conserva las tablas de hechos sin replicar el presupuesto por factura.","Procesa también las correcciones, anulaciones y controles de integridad.","Añade medidas para los tres síntomas: recarga, memoria y latencia.","Completa los cuatro controles de gobierno para aprobar la publicación.","Usa la vista guiada y selecciona la región con menor cumplimiento entre las cuatro."][state.unit];
+     state.error=["Selecciona la estrategia que prepara datos comunes para las tres aplicaciones.","Evita copiar el presupuesto en cada factura. Mantén ambos hechos en su nivel de detalle.","Excluye F001, actualiza F002 y concilia el total con dos facturas vigentes.","Selecciona una medición apropiada para cada síntoma. Revisa los resultados del panel derecho.","Resuelve los cuatro hallazgos con acciones concretas. Revisa la explicación junto a cada uno.","Cambia a la vista por cumplimiento y selecciona la región con menor porcentaje."][state.unit];
      break;
    }
    setStep(3);return;
