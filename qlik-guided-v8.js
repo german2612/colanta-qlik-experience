@@ -53,7 +53,7 @@ const correct=()=>{
  case 2:return Object.values(state.edits.script).every(Boolean);
  case 3:return Object.values(state.edits.perf).every(Boolean);
  case 4:return Object.values(state.edits.gov).every(Boolean);
- case 5:return state.edits.ux==="guided"&&state.edits.region!=="Todos";
+ case 5:return state.edits.ux==="guided"&&state.edits.region==="Occidente";
  default:return false;
  }
 };
@@ -198,7 +198,7 @@ ${e.script.validate?"// 3. Verificar conteos e importes; TRACE":"// PENDIENTE: c
  return `<div class="qs-lab-intro"><h3>¿Autorizarías esta aplicación para producción?</h3><p>Activa las evidencias exigibles. Una recarga exitosa no demuestra que el desarrollo sea mantenible ni seguro.</p></div><div class="qs-audit-banner"><div><small>CONTROL DE PUBLICACIÓN</small><strong>${ok} de 4 controles</strong></div><span class="${ok===4?"qs-tag-good":"qs-tag-wait"}">${ok===4?"Revisión completa":"Pendiente de revisión"}</span></div><div class="qs-lab-checks">${controls.map(([key,title,detail])=>`<button type="button" data-a="gov" data-v="${key}" aria-pressed="${e.gov[key]?"true":"false"}" class="${e.gov[key]?"checked":""}"><span class="qs-checkmark">${e.gov[key]?icon("check",15):""}</span><span><strong>${title}</strong><small>${detail}</small></span></button>`).join("")}</div>`;
  }
  const isGood=e.ux==="guided";
- return `<div class="qs-lab-intro"><h3>Convierte el tablero en una herramienta de decisión.</h3><p>Primero organiza la vista. Después selecciona una región para explorar el resultado en contexto.</p></div><div class="qs-dual-switch">${btn("ux","Vista saturada","clutter",!isGood?"active":"")}${btn("ux","Vista orientada a decisiones","guided",isGood?"active":"")}</div>${dashboard(isGood)}<div class="qs-lab-finding">${isGood?e.region!=="Todos"?"✓ Ya puedes explicar el cumplimiento de la región seleccionada.":"La vista es más legible. Ahora selecciona una región para completar el análisis.":"La vista presenta demasiados KPI repetidos y no identifica claramente el período."}</div>`;
+ return `<div class="qs-lab-intro"><h3>Convierte el tablero en una herramienta de decisión.</h3><p>Primero organiza la vista. Después identifica y selecciona la región de menor cumplimiento presupuestal.</p></div><div class="qs-dual-switch">${btn("ux","Vista saturada","clutter",!isGood?"active":"")}${btn("ux","Vista orientada a decisiones","guided",isGood?"active":"")}</div>${dashboard(isGood)}<div class="qs-lab-finding">${isGood?e.region==="Occidente"?"✓ Correcto: Occidente presenta el menor cumplimiento del conjunto." :e.region!=="Todos"?"Compara las barras: hay otra región con un cumplimiento menor." : "La vista es más legible. Ahora identifica qué región tiene el menor cumplimiento y selecciónala.":"La vista presenta demasiados KPI repetidos y no identifica claramente el período."}</div>`;
 }
 function intervene(){
  const can=correct();
@@ -303,7 +303,7 @@ document.addEventListener("click",event=>{
  case "code":state.code=v;break;
  case "validate":
    if(!correct()){
-     state.error=["Selecciona una extracción compartida y comprueba las dependencias.","Conserva las tablas de hechos sin replicar el presupuesto por factura.","Procesa también las correcciones, anulaciones y controles de integridad.","Añade medidas para los tres síntomas: recarga, memoria y latencia.","Completa los cuatro controles de gobierno para aprobar la publicación.","Usa la vista guiada y selecciona una región para analizarla."][state.unit];
+     state.error=["Selecciona una extracción compartida y comprueba las dependencias.","Conserva las tablas de hechos sin replicar el presupuesto por factura.","Procesa también las correcciones, anulaciones y controles de integridad.","Añade medidas para los tres síntomas: recarga, memoria y latencia.","Completa los cuatro controles de gobierno para aprobar la publicación.","Usa la vista guiada y selecciona la región con menor cumplimiento entre las cuatro."][state.unit];
      break;
    }
    setStep(3);return;
