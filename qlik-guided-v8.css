@@ -1250,3 +1250,263 @@ svg{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){
   .qs-concept-unified .qs-topic-sources-toggle{transition:none!important;}
 }
+
+/* v17.2 — Three distinct Comprender sections, consistent across all six modules. */
+.qs-fundamentals .qs-understand-section-guide{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:9px;
+  margin:0 0 clamp(20px,2.2vw,27px);
+}
+.qs-understand-section-guide>span{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:12px clamp(11px,1.5vw,18px);
+  border:1px solid #dce9df;
+  border-radius:9px;
+  background:#f4faf5;
+  color:#4c735a;
+  font-size:11px;
+  font-weight:750;
+}
+.qs-understand-section-guide b{
+  display:grid;
+  place-items:center;
+  width:27px;
+  height:27px;
+  flex:0 0 27px;
+  border-radius:7px;
+  background:#dcefe1;
+  color:#217b4c;
+  font-size:10px;
+  font-weight:900;
+}
+.qs-fundamentals .qs-concept-unified{
+  display:grid;
+  gap:clamp(19px,2.4vw,30px);
+  min-width:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  overflow:visible;
+}
+.qs-concept-unified .qs-understand-card{
+  min-width:0;
+  margin:0;
+  background:#fff;
+  border:1px solid #d9e8dd;
+  border-radius:12px;
+  overflow:hidden;
+  box-shadow:0 10px 29px rgba(19,78,48,.06);
+}
+.qs-concept-unified .qs-understand-section-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:flex-start;
+  gap:15px;
+  min-width:0;
+  padding:clamp(17px,2vw,23px) clamp(18px,2.5vw,30px);
+  background:linear-gradient(110deg,#f3f9f4 0%,#fff 100%);
+  border-bottom:1px solid #dce9df;
+}
+.qs-concept-unified .qs-understand-section-index{
+  display:grid;
+  place-items:center;
+  width:42px;
+  height:42px;
+  flex:0 0 42px;
+  border-radius:12px;
+  background:#1a7550;
+  color:#fff;
+  font:900 13px/1 Manrope,Arial,sans-serif;
+  box-shadow:0 6px 13px rgba(19,109,71,.13);
+}
+.qs-concept-unified .qs-understand-section-copy{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  min-width:0;
+  flex:1 1 auto;
+  gap:5px;
+}
+.qs-concept-unified .qs-understand-section-kicker{
+  color:#478c62;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1.25px;
+  line-height:1.45;
+}
+.qs-concept-unified .qs-understand-section-copy h3,
+.qs-concept-unified .qs-understand-section-copy>strong{
+  margin:0;
+  color:#1b4e39;
+  font:850 clamp(18px,1.8vw,23px)/1.3 Manrope,Arial,sans-serif;
+  letter-spacing:-.35px;
+  text-align:left;
+}
+.qs-concept-unified .qs-understand-section-copy p,
+.qs-concept-unified .qs-understand-section-copy>small{
+  margin:2px 0 0;
+  color:#758e7c;
+  font-size:11px;
+  font-weight:500;
+  line-height:1.6;
+  text-align:left;
+}
+.qs-concept-unified .qs-understand-card--foundation .qs-fundamentals-nav{
+  margin:0;
+  padding:clamp(15px,2vw,22px) clamp(17px,2.5vw,30px);
+  background:#fbfdfb;
+  border-bottom:1px solid #e4eee6;
+}
+.qs-concept-unified .qs-understand-card--foundation .qs-concept-lesson{
+  padding-top:clamp(21px,2.4vw,28px);
+}
+.qs-concept-unified .qs-understand-card--example .qs-technical-workbench{
+  margin:0;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+.qs-concept-unified .qs-understand-card--example .qs-tech-top{
+  border-radius:0;
+  padding:clamp(20px,2.2vw,27px) clamp(19px,2.6vw,32px);
+}
+.qs-concept-unified > .qs-topic-sources.qs-understand-card--docs{
+  display:block;
+  margin:0;
+  padding:0;
+  background:#fff;
+  border:1px solid #d9e8dd;
+  border-radius:12px;
+  box-shadow:0 10px 29px rgba(19,78,48,.06);
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-sources-toggle{
+  min-height:96px;
+  padding:clamp(17px,2vw,23px) clamp(18px,2.5vw,30px);
+  background:linear-gradient(110deg,#f3f9f4 0%,#fff 100%);
+  border-bottom:0;
+  cursor:pointer;
+  align-items:center;
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-sources-toggle:hover{
+  background:#ebf5ed;
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-title{
+  align-items:flex-start;
+  justify-content:center;
+  gap:5px;
+  min-width:0;
+  flex:1 1 auto;
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-title>strong{
+  font:850 clamp(18px,1.8vw,23px)/1.3 Manrope,Arial,sans-serif;
+  letter-spacing:-.35px;
+  color:#1b4e39;
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-title>small{
+  white-space:normal;
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-actions{
+  align-self:center;
+  gap:13px;
+}
+.qs-concept-unified .qs-understand-card--docs[open] .qs-topic-sources-toggle{
+  border-bottom:1px solid #dce9df;
+}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-sources-content{
+  padding:clamp(19px,2.4vw,27px) clamp(18px,2.5vw,30px) 30px;
+}
+@media(max-width:850px){
+  .qs-fundamentals .qs-understand-section-guide{gap:7px;}
+  .qs-understand-section-guide>span{font-size:10px;padding:10px;gap:8px;}
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-actions{gap:8px;}
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-caption{display:none;}
+}
+@media(max-width:650px){
+  .qs-fundamentals .qs-understand-section-guide{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:5px;
+    margin-bottom:17px;
+  }
+  .qs-understand-section-guide>span{
+    flex-direction:column;
+    justify-content:center;
+    gap:6px;
+    min-height:63px;
+    padding:8px 5px;
+    border-radius:8px;
+    text-align:center;
+    font-size:9px;
+    line-height:1.35;
+  }
+  .qs-understand-section-guide b{
+    width:23px;
+    height:23px;
+    flex-basis:23px;
+    font-size:9px;
+  }
+  .qs-fundamentals .qs-concept-unified{gap:16px;}
+  .qs-concept-unified .qs-understand-card{border-radius:10px;}
+  .qs-concept-unified .qs-understand-section-head{
+    padding:15px 14px;
+    gap:10px;
+  }
+  .qs-concept-unified .qs-understand-section-index{
+    width:34px;
+    height:34px;
+    flex-basis:34px;
+    border-radius:9px;
+    font-size:11px;
+  }
+  .qs-concept-unified .qs-understand-section-copy h3,
+  .qs-concept-unified .qs-understand-section-copy>strong,
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-title>strong{
+    font-size:17px;
+    letter-spacing:-.2px;
+  }
+  .qs-concept-unified .qs-understand-section-kicker{
+    font-size:8px;
+    letter-spacing:.8px;
+  }
+  .qs-concept-unified .qs-understand-section-copy p,
+  .qs-concept-unified .qs-understand-section-copy>small{
+    font-size:10px;
+  }
+  .qs-concept-unified .qs-understand-card--foundation .qs-fundamentals-nav{
+    padding:13px 12px;
+  }
+  .qs-concept-unified .qs-understand-card--example .qs-tech-top{
+    padding:18px 15px;
+  }
+  .qs-concept-unified > .qs-topic-sources.qs-understand-card--docs{
+    margin:0;
+    border-radius:10px;
+  }
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-sources-toggle{
+    min-height:82px;
+    padding:15px 13px;
+    gap:8px;
+  }
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-actions{
+    gap:6px;
+  }
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-count{
+    padding:4px 6px;
+    font-size:9px;
+  }
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-toggle-chevron{
+    width:27px;
+    height:27px;
+    flex-basis:27px;
+  }
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-sources-content{
+    padding:17px 13px 23px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .qs-concept-unified .qs-understand-card--docs .qs-topic-sources-toggle{transition:none!important;}
+}
