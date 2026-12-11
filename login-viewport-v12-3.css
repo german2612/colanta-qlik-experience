@@ -235,3 +235,77 @@ body.ce-login-body{
 @media(prefers-reduced-motion:reduce){
   .ce-login-v12 .ce-network-stage{transition:none!important;will-change:auto!important}
 }
+
+/* v12.4 — Brand hierarchy and stable mouse interaction.
+   Keep the three SVG icons anchored. Their connecting particles remain animated. */
+.ce-login-v12 .ce-network-stage{
+  transform:none!important;
+  transition:none!important;
+}
+.ce-login-v12 .ce-network-node{
+  will-change:auto!important;
+  transform:none!important;
+  filter:none!important;
+  transition:none!important;
+}
+.ce-login-v12 .ce-network-node:hover,
+.ce-login-v12 .ce-network-node:focus-visible{
+  transform:none!important;
+  filter:none!important;
+}
+/* Use a restrained color glow rather than resizing nodes and thickening paths. */
+.ce-login-v12 .ce-network .ce-path{
+  stroke-width:2px!important;
+  filter:none!important;
+  transition:stroke-opacity .25s ease!important;
+}
+.ce-login-v12 .ce-network .ce-path-muted{stroke-width:1.2px!important}
+.ce-login-v12 .ce-network-node:hover .ce-node-halo,
+.ce-login-v12 .ce-network-node:focus-visible .ce-node-halo{
+  fill:rgba(178,247,177,.09);
+  stroke:rgba(210,255,199,.58);
+}
+.ce-login-v12 .ce-network-node:hover .ce-node-disc,
+.ce-login-v12 .ce-network-node:focus-visible .ce-node-disc{
+  stroke:rgba(218,255,209,.62);
+}
+/* The product name is the visual identity, not a tiny label beside Colanta. */
+.ce-login-v12 .ce-brand-title{
+  gap:clamp(6px,.9vh,10px);
+  min-width:0;
+}
+.ce-login-v12 .ce-brand-title strong{
+  font-family:'Manrope','Inter',system-ui,sans-serif;
+  font-size:clamp(21px,1.85vw,30px);
+  line-height:1.12;
+  font-weight:850;
+  letter-spacing:1.1px;
+  color:#f5fff3;
+  white-space:nowrap;
+}
+.ce-login-v12 .ce-brand-title span{
+  font-size:clamp(11px,.96vw,13px);
+  line-height:1.4;
+  letter-spacing:.45px;
+  color:#bce3c5;
+  white-space:nowrap;
+}
+@media(min-width:761px) and (max-width:1250px){
+  .ce-login-v12 .ce-hero-brand{gap:clamp(10px,1.5vw,20px)}
+  .ce-login-v12 .ce-brand-title strong{font-size:clamp(17px,1.75vw,23px);letter-spacing:.8px}
+  .ce-login-v12 .ce-brand-title span{font-size:clamp(10px,1vw,12px)}
+}
+@media(max-width:760px){
+  .ce-login-v12 .ce-brand-title strong{
+    font-size:clamp(17px,3.3vw,22px);
+    letter-spacing:.65px;
+  }
+  .ce-login-v12 .ce-brand-title span{font-size:clamp(10px,1.7vw,12px)}
+}
+@media(max-width:430px){
+  .ce-login-v12 .ce-brand-title strong{
+    font-size:clamp(15px,4.3vw,18px);
+    letter-spacing:.45px;
+  }
+  .ce-login-v12 .ce-brand-title span{font-size:10.5px}
+}
