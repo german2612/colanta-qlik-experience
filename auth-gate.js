@@ -18,22 +18,11 @@
   }
 
   function loadingMarkup(stage='session'){
-    const node=(name,caption,svg)=>'<div class="ce-preload-node"><div class="ce-preload-orb">'+svg+'</div><strong>'+name+'</strong><small>'+caption+'</small></div>';
-    const database='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>';
-    const network='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="m7 6 10 0M6 7l5 10m7-9-5 9"/></svg>';
-    const chart='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16v-4m6 4V6m6 10v-7"/></svg>';
     return '<main class="ce-preload" data-stage="'+stage+'" aria-label="Preparación de Qlik Studio" aria-busy="true">'+
       '<div class="ce-preload-glow ce-preload-glow-a" aria-hidden="true"></div>'+
       '<div class="ce-preload-glow ce-preload-glow-b" aria-hidden="true"></div>'+
       '<section class="ce-preload-center">'+
         '<header class="ce-preload-brand"><img src="assets/colanta-logo.svg" alt="Colanta" width="54" height="54"><div><strong>QLIK STUDIO</strong><span>DATA INTELLIGENCE EXPERIENCE</span></div></header>'+
-        '<div class="ce-preload-flow" aria-hidden="true">'+
-          node('FUENTES','Datos',database)+
-          '<div class="ce-preload-link"><span class="ce-preload-link-beam"></span></div>'+
-          node('MODELO','Motor asociativo',network)+
-          '<div class="ce-preload-link ce-preload-link-late"><span class="ce-preload-link-beam"></span></div>'+
-          node('ANALÍTICA','Decisiones',chart)+
-        '</div>'+
         '<div class="ce-preload-content" role="status" aria-live="polite" aria-atomic="true">'+
           '<div class="ce-preload-live"><span class="ce-preload-live-dot" aria-hidden="true"></span><span id="ce-preload-step">INICIALIZANDO ENTORNO</span></div>'+
           '<h1 id="ce-preload-title">Preparando tu espacio</h1>'+
