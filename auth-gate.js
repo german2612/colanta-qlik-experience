@@ -16,63 +16,120 @@
     });
   }
   function premiumLoginMarkup(info=''){
- const arrow='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
- const user='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
- const lock='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>';
- const eye='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
- const shield='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4.5 5.5v5.6c0 5 3.3 8.7 7.5 10.9 4.2-2.2 7.5-5.9 7.5-10.9V5.5L12 2Z"/><path d="m9 12 2 2 4-4"/></svg>';
- const escaped=String(info??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- return `<div class="ce-login-layout ce-login-v10 ce-login-v11">
-  <section class="ce-login-left" id="ce-login-hero" aria-label="Qlik Studio Colanta">
-   <div class="ce-cinematic-bg" aria-hidden="true">
-    <div class="ce-aurora ce-aurora-one"></div><div class="ce-aurora ce-aurora-two"></div>
-    <div class="ce-perspective-grid"></div><div class="ce-light-sweep"></div>
-    <div class="ce-data-streak ce-streak-one"></div><div class="ce-data-streak ce-streak-two"></div><div class="ce-data-streak ce-streak-three"></div>
-    <div class="ce-spark-field"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ce-data-universe ce-flow-visual">
-     <div class="ce-flow-head"><span class="ce-flow-label">ECOSISTEMA ANALÍTICO</span><span class="ce-flow-status"><i></i> DATOS CONECTADOS</span></div>
-     <div class="ce-flow-intro"><strong>De los datos a las decisiones.</strong><span>Un recorrido para desarrollar mejor.</span></div>
-     <div class="ce-flow-chain">
-      <div class="ce-flow-step"><span class="ce-flow-step-no">01 / ORIGEN</span><span class="ce-flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></span><strong>Fuentes</strong><small>ERP · Excel · API</small></div>
-      <div class="ce-flow-arrow"><i></i><span>→</span></div>
-      <div class="ce-flow-step ce-flow-step-main"><span class="ce-flow-step-no">02 / PREPARACIÓN</span><span class="ce-flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><strong>QVD</strong><small>Datos consistentes</small></div>
-      <div class="ce-flow-arrow"><i></i><span>→</span></div>
-      <div class="ce-flow-step"><span class="ce-flow-step-no">03 / ANÁLISIS</span><span class="ce-flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 16v-5M12 16V6M17 16V9"/><rect x="5" y="16" width="4" height="4"/><rect x="10" y="16" width="4" height="4"/><rect x="15" y="16" width="4" height="4"/></svg></span><strong>Qlik Sense</strong><small>Decisiones confiables</small></div>
-     </div>
-     <div class="ce-flow-insight"><div class="ce-flow-insight-title"><span>VISIÓN ANALÍTICA</span><small>MODELO COMERCIAL</small></div><div class="ce-flow-chart"><i style="height:34%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:84%"></i><i style="height:69%"></i><i style="height:100%"></i><i style="height:81%"></i><i style="height:94%"></i><i style="height:70%"></i></div><div class="ce-flow-insight-caption"><span><i></i> VENTAS</span><span><i></i> PRESUPUESTO</span></div></div>
-     <div class="ce-flow-bottom"><span class="ce-flow-pulse"></span> Arquitectura · Modelamiento · Rendimiento</div>
-    </div>
-   </div>
-   <div class="ce-login-brand">
-    <div class="ce-logo-stage"><div class="ce-logo-aura"></div><img class="ce-colanta-logo" src="assets/colanta-logo.svg?v=11" alt="Colanta" width="240" height="180"></div>
-    <div class="ce-brand-line" aria-hidden="true"></div><div class="ce-brand-names"><strong>QLIK STUDIO</strong><span>ANALÍTICA · COLANTA</span></div>
-   </div>
-   <main class="ce-hero-content">
-    <div class="ce-login-kicker"><i></i><span>EXPERIENCIA INTERACTIVA DE DESARROLLO</span></div>
-    <h1><span class="ce-title-line">Buenas prácticas</span><span class="ce-title-line">en <em>Qlik Sense.</em></span></h1>
-    <div class="ce-title-accent" aria-hidden="true"><span></span><i></i></div>
-    <p>Comprende los fundamentos, experimenta con datos y demuestra tu criterio técnico en una experiencia creada para Colanta.</p>
-    <div class="ce-login-features"><span><b>01</b> Explora</span><span><b>02</b> Experimenta</span><span><b>03</b> Demuestra</span></div>
-   </main>
-   <footer class="ce-login-foot ce-login-footer-v11"><span class="ce-foot-system"><i class="ce-foot-indicator"></i> QLIK STUDIO · COLANTA</span><div class="ce-powered"><span>POWERED BY</span><img src="assets/gpstrategy-logo.svg?v=11" alt="GPStrategy by Mercanza" width="184" height="44"></div></footer>
-  </section>
-  <section class="ce-login-right">
-   <div class="ce-right-atmosphere" aria-hidden="true"><i></i><i></i><i></i></div>
-   <div class="ce-right-topline"><span class="ce-right-topline-signal"></span><span>ENTORNO DE APRENDIZAJE</span><span>·</span><span>ACCESO PERSONAL</span></div>
-   <form id="ce-login-form" class="ce-login-card">
-    <div class="ce-login-form-header"><div class="ce-login-form-overline"><span class="ce-login-overline-dot"></span> TU ESPACIO DE TRABAJO</div><div class="ce-access-symbol" aria-hidden="true">${shield}</div></div>
-    <h2>Bienvenido a<br><span>Qlik Studio.</span></h2>
-    <p>Ingresa tus credenciales para continuar con las prácticas y guardar tus resultados.</p>
-    <div class="ce-form-divider"><span>IDENTIFICACIÓN</span><i></i></div>
-    <label class="ce-credential-label" for="ce-username">Usuario<div class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Escribe tu usuario" required maxlength="64"/></div></label>
-    <label class="ce-credential-label" for="ce-password">Contraseña<div class="ce-input-shell">${lock}<input id="ce-password" name="password" autocomplete="current-password" type="password" placeholder="Ingresa tu contraseña" required maxlength="128"/><button type="button" id="ce-toggle-password" class="ce-show-password" aria-label="Mostrar contraseña" aria-pressed="false">${eye}</button></div></label>
-    <div id="ce-login-error" class="ce-login-message" role="alert" ${!info?'hidden':''}>${escaped}</div>
-    <button type="submit" id="ce-login-submit" class="ce-submit-login"><span>Ingresar a Qlik Studio</span>${arrow}</button>
-    <div class="ce-login-secure">${shield}<span>Acceso privado. Tus actividades y calificaciones se guardan en tu cuenta.</span></div>
-   </form>
-   <div class="ce-right-bottom"><span>QLIK STUDIO · COLANTA</span><span>FORMACIÓN EN QLIK SENSE</span></div>
-  </section>
- </div>`;
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const eye='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+  const user='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
+  const lock='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>';
+  const arrow='<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>';
+  return `<div class="ce-login-layout ce-login-v12">
+    <section class="ce-login-left ce-hero" id="ce-login-hero" aria-label="Qlik Studio">
+      <div class="ce-hero-light" aria-hidden="true"><i></i><i></i></div>
+      <div class="ce-hero-mesh" aria-hidden="true"></div>
+      <header class="ce-hero-brand">
+        <img class="ce-brand-colanta" src="assets/colanta-logo.svg?v=12.0" alt="Colanta" width="184" height="142">
+        <span class="ce-brand-separator" aria-hidden="true"></span>
+        <div class="ce-brand-title"><strong>QLIK STUDIO</strong><span>Data Intelligence Experience</span></div>
+      </header>
+      <div class="ce-hero-copy">
+        <h1>Domina el <span>desarrollo</span><br>en Qlik Sense.</h1>
+        <p>Explora buenas prácticas, experimenta con datos y fortalece tus habilidades a través de una experiencia interactiva.</p>
+      </div>
+      <div class="ce-network-stage">
+        <svg class="ce-network" viewBox="0 0 970 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Flujo conceptual: fuentes de datos conectadas con un modelo asociativo que permite obtener análisis.">
+          <defs>
+            <linearGradient id="ce-path-gradient" x1="0" y1="0" x2="1" y2="0">
+              <stop stop-color="#6bb58c" stop-opacity=".30"/>
+              <stop offset=".45" stop-color="#c6f1b0" stop-opacity=".82"/>
+              <stop offset="1" stop-color="#8ddcaa" stop-opacity=".40"/>
+            </linearGradient>
+            <radialGradient id="ce-central-fill"><stop stop-color="#154c3c"/><stop offset="1" stop-color="#083529"/></radialGradient>
+            <radialGradient id="ce-node-glow"><stop stop-color="#a7faad" stop-opacity=".24"/><stop offset="1" stop-color="#a7faad" stop-opacity="0"/></radialGradient>
+            <filter id="ce-light-dot" x="-200%" y="-200%" width="500%" height="500%"><feGaussianBlur stdDeviation="4"/></filter>
+          </defs>
+          <g class="ce-network-background">
+            <path d="M55 190H915M485 19V341" stroke="#b1f5b2" stroke-opacity=".07" stroke-dasharray="2 11"/>
+            <circle cx="485" cy="183" r="147" fill="none" stroke="#bdf6bf" stroke-opacity=".09" stroke-dasharray="4 11"/>
+            <circle cx="485" cy="183" r="119" fill="none" stroke="#bdf6bf" stroke-opacity=".16"/>
+            <circle cx="485" cy="183" r="163" fill="none" stroke="#bdf6bf" stroke-opacity=".045"/>
+          </g>
+          <g class="ce-network-connections">
+            <path id="ce-flow-source-a" class="ce-path ce-path-source" d="M259 183 C330 183 345 132 408 166"/>
+            <path id="ce-flow-source-b" class="ce-path ce-path-source ce-path-muted" d="M263 183 C337 189 356 241 408 199"/>
+            <path id="ce-flow-analytics-a" class="ce-path ce-path-analytics" d="M562 166 C637 118 653 183 712 183"/>
+            <path id="ce-flow-analytics-b" class="ce-path ce-path-analytics ce-path-muted" d="M562 200 C640 248 655 188 712 183"/>
+            <path class="ce-path-draw ce-path-source" d="M259 183 C330 183 345 132 408 166"/>
+            <path class="ce-path-draw ce-path-analytics" d="M562 166 C637 118 653 183 712 183"/>
+            <circle class="ce-connection-dot" r="4" fill="#d6ffbf">
+              <animateMotion dur="5.2s" repeatCount="indefinite" path="M259 183 C330 183 345 132 408 166"/>
+            </circle>
+            <circle class="ce-connection-dot" r="3.6" fill="#b3f6ba">
+              <animateMotion dur="4.5s" begin="-1.3s" repeatCount="indefinite" path="M562 166 C637 118 653 183 712 183"/>
+            </circle>
+            <circle class="ce-connection-dot ce-connection-dot-soft" r="2.5" fill="#e8ffcb">
+              <animateMotion dur="7.4s" begin="-3.1s" repeatCount="indefinite" path="M263 183 C337 189 356 241 408 199"/>
+            </circle>
+          </g>
+          <g class="ce-network-node ce-network-node--source" tabindex="0" role="group" aria-label="Fuentes: información del ERP, archivos y APIs">
+            <circle cx="208" cy="183" r="61" class="ce-node-halo"/>
+            <circle cx="208" cy="183" r="52" class="ce-node-disc"/>
+            <g transform="translate(190 162)" stroke="#dbf9dc" stroke-width="1.8" fill="none" stroke-linejoin="round">
+              <ellipse cx="18" cy="6" rx="17" ry="6"/><path d="M1 6v17c0 3.3 7.6 6 17 6s17-2.7 17-6V6M1 16c0 3.3 7.6 6 17 6s17-2.7 17-6"/>
+            </g>
+            <text x="208" y="267" class="ce-node-name" text-anchor="middle">Fuentes</text>
+            <text x="208" y="285" class="ce-node-caption" text-anchor="middle">ERP · ARCHIVOS · API</text>
+          </g>
+          <g class="ce-network-node ce-network-node--model" tabindex="0" role="group" aria-label="Modelo asociativo: conecta los datos y establece relaciones">
+            <circle cx="485" cy="183" r="110" fill="url(#ce-node-glow)"/>
+            <circle cx="485" cy="183" r="91" class="ce-model-ring"/>
+            <circle cx="485" cy="183" r="78" class="ce-model-disc"/>
+            <circle cx="485" cy="183" r="65" class="ce-model-ring-inner"/>
+            <g transform="translate(464 162)" stroke="#d8f8d4" stroke-width="2" fill="none">
+              <circle cx="7" cy="7" r="5"/><circle cx="34" cy="7" r="5"/><circle cx="20" cy="34" r="5"/>
+              <path d="m11 11 7 17m13-17-7 17M13 7h16"/>
+            </g>
+            <text x="485" y="231" class="ce-model-label" text-anchor="middle">MODELO</text>
+            <text x="485" y="312" class="ce-node-name" text-anchor="middle">Motor asociativo</text>
+          </g>
+          <g class="ce-network-node ce-network-node--analytics" tabindex="0" role="group" aria-label="Analítica: información preparada para interpretar y tomar decisiones">
+            <circle cx="763" cy="183" r="61" class="ce-node-halo"/>
+            <circle cx="763" cy="183" r="52" class="ce-node-disc"/>
+            <g transform="translate(745 159)" stroke="#e3fbe1" stroke-width="1.9" fill="none" stroke-linecap="round">
+              <path d="M1 43h36M7 38V25M19 38V11M31 38V19"/><circle cx="7" cy="19" r="2" fill="#bdf4a5" stroke="none"/><circle cx="19" cy="5" r="2" fill="#bdf4a5" stroke="none"/><circle cx="31" cy="14" r="2" fill="#bdf4a5" stroke="none"/>
+            </g>
+            <text x="763" y="267" class="ce-node-name" text-anchor="middle">Analítica</text>
+            <text x="763" y="285" class="ce-node-caption" text-anchor="middle">DECISIONES</text>
+          </g>
+          <g class="ce-graph-details">
+            <circle cx="85" cy="79" r="2" fill="#d4f6c2" fill-opacity=".5"/><circle cx="921" cy="68" r="2" fill="#d4f6c2" fill-opacity=".5"/>
+            <path d="M70 96v-22h22M907 88h21v-21" fill="none" stroke="#baf2b6" stroke-opacity=".14"/>
+          </g>
+        </svg>
+      </div>
+    </section>
+    <section class="ce-login-right ce-access-panel">
+      <div class="ce-access-ambient" aria-hidden="true"></div>
+      <form id="ce-login-form" class="ce-access-form">
+        <div class="ce-access-accent" aria-hidden="true"></div>
+        <h2>Bienvenido a Qlik Studio</h2>
+        <p class="ce-access-intro">Ingresa tus credenciales para continuar.</p>
+        <div class="ce-access-fields">
+          <label class="ce-credential-label" for="ce-username">Usuario
+            <span class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Tu usuario" required maxlength="64"></span>
+          </label>
+          <label class="ce-credential-label" for="ce-password">Contraseña
+            <span class="ce-input-shell">${lock}<input id="ce-password" name="password" autocomplete="current-password" type="password" placeholder="Tu contraseña" required maxlength="128"><button type="button" id="ce-toggle-password" class="ce-show-password" aria-label="Mostrar contraseña" aria-pressed="false">${eye}</button></span>
+          </label>
+        </div>
+        <div id="ce-login-error" class="ce-login-message" role="alert" aria-live="assertive" ${!info?'hidden':''}>${esc(info)}</div>
+        <button id="ce-login-submit" type="submit" class="ce-access-button">
+          <span class="ce-button-text">Entrar a Qlik Studio</span>
+          <span class="ce-button-arrow">${arrow}</span>
+          <span class="ce-button-spinner" aria-hidden="true"></span>
+        </button>
+        <div class="ce-powered-v12"><span>Powered by</span><img src="assets/gpstrategy-logo.svg?v=12.0" width="190" height="45" alt="GPStrategy"></div>
+      </form>
+    </section>
+  </div>`;
 }
   function loginPage(info=''){
     document.title='Ingreso · Qlik Studio Colanta';
@@ -107,7 +164,7 @@
       event.preventDefault();
       const button=document.getElementById('ce-login-submit');
       const msg=document.getElementById('ce-login-error');
-      button.disabled=true;button.textContent='Verificando acceso...';msg.hidden=true;
+      button.disabled=true;button.classList.add('is-loading');button.setAttribute('aria-busy','true');msg.hidden=true;
       try{
         const fields=new FormData(form);
         const response=await fetch('/api/auth/login',{method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',body:JSON.stringify({username:fields.get('username'),password:fields.get('password')})});
@@ -117,7 +174,7 @@
         user=payload.user;
         await enter();
       }catch(e){loginPage(e.message||'Error al ingresar');}
-      finally{button.disabled=false;button.textContent='Ingresar a la aplicación →';}
+      finally{button.disabled=false;button.classList.remove('is-loading');button.removeAttribute('aria-busy');}
     });
   }
   async function enter(){
