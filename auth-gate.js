@@ -115,6 +115,12 @@
         '<div class="ce-admin-table-wrap"><table class="ce-admin-table"><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Resultados</th></tr></thead><tbody>'+
         users.map(x=>'<tr><td>'+esc(x.username)+'</td><td>'+esc(x.display_name)+'</td><td>'+esc(x.role)+'</td><td>'+Object.keys(best[x.username]||{}).length+'/6 módulos</td></tr>').join('')+
         '</tbody></table></div>'+
+        '<section class="ce-attempts"><h3>Intentos y respuestas registradas</h3><p>Puedes desplegar cada intento para revisar las respuestas y los criterios evaluados.</p>'+
+        (results.filter(x=>x.module_id!==null).length?results.filter(x=>x.module_id!==null).slice(0,100).map(x=>
+        '<details class="ce-attempt"><summary><strong>'+esc(x.username)+'</strong><span>Módulo '+(Number(x.module_id)+1)+'</span><b>'+x.score+'/100</b><small>'+esc(new Date(x.submitted_at).toLocaleString('es-CO'))+'</small></summary>'+
+        '<div><h4>Respuestas registradas</h4><pre>'+esc(JSON.stringify(x.answers||{},null,2))+'</pre>'+
+        '<h4>Criterios de evaluación</h4><div class="ce-criteria">'+(Array.isArray(x.criteria)?x.criteria:[]).map(c=>'<p><span>'+(c.passed?'✓':'!')+'</span>'+esc(c.label)+' <b>'+c.earned+'/'+c.points+'</b></p>').join('')+'</div></div></details>').join(''):'<p>Todavía no hay evaluaciones enviadas.</p>')+
+        '</section>'+
         '<form id="ce-add-user" class="ce-add-user"><h3>Registrar participante</h3><div><label>Usuario<input name="username" required minlength="3" maxlength="64"/></label>'+
         '<label>Nombre<input name="displayName" required maxlength="120"/></label>'+
         '<label>Contraseña inicial<input name="password" type="password" required minlength="10" autocomplete="new-password"/></label></div>'+
