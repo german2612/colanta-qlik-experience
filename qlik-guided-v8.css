@@ -1089,3 +1089,65 @@ svg{flex-shrink:0}
  .qs-side-powered{padding-top:8px;}
  .qs-side-bottom .qs-side-meter{margin-top:7px;margin-bottom:9px;}
 }
+
+/* v12.7 — Optional official Qlik reference accordion in every foundation.
+   Native <details> is closed by default and supports keyboard interaction. */
+.qs-topic-sources{
+ display:block;
+ padding:0;
+ background:#f7faf7;
+ border-top:1px solid #dce8de;
+}
+.qs-topic-sources-toggle{
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:14px;
+ min-height:65px;
+ width:100%;
+ padding:17px clamp(18px,2.9vw,38px);
+ list-style:none;
+ cursor:pointer;
+ user-select:none;
+ color:#24583e;
+ transition:background-color .18s ease;
+}
+.qs-topic-sources-toggle::-webkit-details-marker{display:none}
+.qs-topic-sources-toggle::marker{content:""}
+.qs-topic-sources-toggle:hover{background:#edf5ee}
+.qs-topic-sources-toggle:focus-visible{outline:3px solid #7ab88e;outline-offset:-4px}
+.qs-topic-toggle-title,.qs-topic-toggle-actions{display:flex;align-items:center;min-width:0}
+.qs-topic-toggle-title{gap:11px}
+.qs-topic-toggle-title>svg{color:#37865b;flex:0 0 18px}
+.qs-topic-toggle-title strong{font-size:11px;font-weight:900;letter-spacing:1px;line-height:1.45}
+.qs-topic-toggle-actions{gap:14px;flex:0 0 auto}
+.qs-topic-toggle-count{font-size:10px;font-weight:850;color:#4b8661;white-space:nowrap}
+.qs-topic-toggle-caption{font-size:11px;font-weight:800;color:#267f52;white-space:nowrap}
+.qs-topic-toggle-chevron{
+ display:grid;
+ place-items:center;
+ width:25px;
+ height:25px;
+ border-radius:50%;
+ background:#e2f0e4;
+ color:#267f52;
+ transition:transform .18s ease;
+ transform:rotate(90deg);
+}
+.qs-topic-sources[open] .qs-topic-toggle-chevron{transform:rotate(-90deg)}
+.qs-topic-sources[open] .qs-topic-sources-toggle{background:#eef5ef;border-bottom:1px solid #dce8de}
+.qs-topic-sources-content{padding:23px clamp(18px,3vw,39px) 33px}
+.qs-topic-sources-content .qs-topic-sources-head h3{margin-top:0}
+.qs-topic-sources-content .qs-topic-featured{margin-top:21px}
+@media(max-width:650px){
+ .qs-topic-sources-toggle{padding:14px 15px;min-height:57px;gap:8px}
+ .qs-topic-toggle-title{gap:7px}
+ .qs-topic-toggle-title strong{font-size:9px;letter-spacing:.4px}
+ .qs-topic-toggle-actions{gap:8px}
+ .qs-topic-toggle-count{font-size:9px}
+ .qs-topic-toggle-caption{display:none}
+ .qs-topic-sources-content{padding:18px 14px 24px}
+}
+@media(prefers-reduced-motion:reduce){
+ .qs-topic-sources-toggle,.qs-topic-toggle-chevron{transition:none!important}
+}
