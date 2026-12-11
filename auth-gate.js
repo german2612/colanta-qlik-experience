@@ -69,8 +69,10 @@
     }
   }
   function showLoading(stage='session'){
+    const existing=document.body.querySelector('.ce-preload');
     document.body.className='ce-login-body ce-is-preparing';
-    document.body.innerHTML=loadingMarkup(stage);
+    // Keep animations continuous when switching from session verification to loading resources.
+    if(!existing)document.body.innerHTML=loadingMarkup(stage);
     setLoadingStage(stage);
   }
 
