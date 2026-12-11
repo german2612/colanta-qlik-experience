@@ -51,6 +51,7 @@ const done=()=>state.completed.filter(Boolean).length;
 const current=()=>caseInfo[state.unit];
 const unit=()=>course.modules[state.unit];
 const correct=()=>{
+ if(window.ColantaLabV13)return window.ColantaLabV13.isVerified(state.unit);
  switch(state.unit){
  case 0:return state.edits.arch==="qvd";
  case 1:return state.edits.model==="associate";
@@ -303,6 +304,7 @@ function optionCard(act,value,title,body,selected){
  return `<button type="button" data-a="${act}" data-v="${escapeHtml(value)}" aria-pressed="${selected?"true":"false"}" class="qs-option ${selected?"picked":""}"><span class="qs-radio">${selected?'<i></i>':""}</span><span><strong>${title}</strong><small>${body}</small></span>${selected?`<span class="qs-option-check">${icon("check",16)}</span>`:""}</button>`;
 }
 function interventionSpec(){
+ if(window.ColantaLabV13)return window.ColantaLabV13.spec(state.unit);
  return [
  {label:"ARQUITECTURA",title:"Evita que tres aplicaciones procesen los mismos datos por separado",issue:"Ventas, margen y distribución consultan el ERP y calculan la información con reglas distintas.",task:"Cambia el recorrido de los datos para que las tres aplicaciones compartan la extracción y las reglas.",target:"Una extracción al ERP, un conjunto de QVD preparado y tres aplicaciones que lo reutilizan.",steps:1},
  {label:"MODELO ASOCIATIVO",title:"Corrige un presupuesto que aparece duplicado",issue:"El dashboard muestra $10.500.000 de presupuesto, aunque la meta aprobada es $6.500.000.",task:"Cambia la relación entre facturas y presupuesto sin modificar los importes de origen.",target:"Presupuesto de $6.500.000 y cumplimiento de 76,92 %.",steps:1},
@@ -314,6 +316,7 @@ function interventionSpec(){
 }
 
 function interventionProgress(){
+ if(window.ColantaLabV13)return window.ColantaLabV13.progress(state.unit);
  const e=state.edits;
  const progress=[
   Number(e.arch==="qvd"),
@@ -336,6 +339,7 @@ function interventionFeedback(done,message,detail=""){
 }
 
 function interventionView(){
+ if(window.ColantaLabV13)return window.ColantaLabV13.render(state.unit);
  const e=state.edits;
  if(state.unit===0){
   const right=e.arch==="qvd";
@@ -436,7 +440,7 @@ function intervene(){
  const mission=interventionSpec()[state.unit];
  const p=interventionProgress();
  const completed=correct();
- const tip=completed?"La intervención cumple el objetivo. Puedes revisar el resultado.":`Llevas ${p.done} de ${p.total} ${p.total===1?"decisión correcta":"decisiones correctas"}. Observa la consecuencia de cada cambio antes de verificar.`;
+ const tip=window.ColantaLabV13?(completed?"Las tres pruebas del laboratorio fueron superadas. Continúa al examen integral.":`${p.done} de ${p.total} pruebas superadas. Configura las decisiones y ejecuta las pruebas de aceptación.`):(completed?"La intervención cumple el objetivo. Puedes revisar el resultado.":`Llevas ${p.done} de ${p.total} ${p.total===1?"decisión correcta":"decisiones correctas"}. Observa la consecuencia de cada cambio antes de verificar.`);
  return `${stepHeader()}
  <section class="qs-intervention" aria-label="Intervención práctica">
  <div class="qs-intervention-head"><div><span class="qs-section-n">03 · INTERVENIR / ${mission.label}</span><h2>${escapeHtml(mission.title)}</h2><p>${escapeHtml(mission.issue)}</p></div><div class="qs-intervention-head-status"><span>OBJETIVO DE LA ACTIVIDAD</span><strong>${escapeHtml(mission.target)}</strong></div></div>
@@ -545,7 +549,7 @@ function render(newView=false){
        if(progress){
          const fresh=interventionProgress();
          const all=correct();
-         progress.innerHTML=`<div class="qs-intervention-progress"><span>${all?"INTERVENCIÓN COMPLETADA":"PROGRESO DE LA INTERVENCIÓN"}</span><strong>${fresh.done} / ${fresh.total}</strong><div class="qs-intervention-progress-track"><i style="width:${fresh.done/fresh.total*100}%"></i></div><small>${all?"La intervención cumple el objetivo. Puedes revisar el resultado.":`Llevas ${fresh.done} de ${fresh.total} decisiones correctas. Observa la consecuencia de cada cambio antes de verificar.`}</small></div>`;
+         progress.innerHTML=`<div class="qs-intervention-progress"><span>${all?"PRUEBAS COMPLETADAS":"PRUEBAS DEL LABORATORIO"}</span><strong>${fresh.done} / ${fresh.total}</strong><div class="qs-intervention-progress-track"><i style="width:${fresh.done/fresh.total*100}%"></i></div><small>${all?"Las tres pruebas fueron superadas. Puedes presentar el examen integral.":"Configura las tres decisiones del laboratorio y ejecuta las pruebas de aceptación."}</small></div>`;
        }
        const nextButton=frame.querySelector('[data-a="validate"]');
        if(nextButton)nextButton.innerHTML=(correct()?"Verificar resultado":"Comprobar mi intervención")+" "+icon("arrow",18);
@@ -669,6 +673,7 @@ document.addEventListener("click",event=>{
    break;
  case "validate":
    if(!correct()){
+     if(window.ColantaLabV13){state.error="El laboratorio requiere tres decisiones configuradas y las tres pruebas de aceptación superadas. Revisa los resultados antes de continuar.";break;}
      state.error=["Selecciona la estrategia que prepara datos comunes para las tres aplicaciones.","Evita copiar el presupuesto en cada factura. Mantén ambos hechos en su nivel de detalle.","Excluye F001, actualiza F002 y concilia el total con dos facturas vigentes.","Selecciona una medición apropiada para cada síntoma. Revisa los resultados del panel derecho.","Resuelve los cuatro hallazgos con acciones concretas. Revisa la explicación junto a cada uno.","Cambia a la vista por cumplimiento y selecciona la región con menor porcentaje."][state.unit];
      break;
    }
