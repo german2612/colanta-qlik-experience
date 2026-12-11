@@ -253,7 +253,10 @@
     attachAccount();
   }
   function attachAccount(){
-    document.body.classList.remove('ce-login-body');
+    const stagedApp=document.body.querySelector('.qs-app');
+    document.body.classList.remove('ce-login-body','ce-is-preparing');
+    if(stagedApp)stagedApp.style.removeProperty('display');
+    document.body.querySelector('.ce-preload')?.remove();
     const tools=document.querySelector('.qs-top-right');
     if(!tools)return;
     tools.insertAdjacentHTML('beforeend','<div class="ce-account"><span>'+esc(user.display_name||user.username)+'</span>'+
