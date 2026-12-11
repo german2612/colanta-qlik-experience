@@ -70,6 +70,14 @@
     (error?'<p class="q13-error" role="alert">'+esc(error)+'</p>':'')+
     resultBlock(i)+'</section>';
  }
+ // Keep the lesson's internal scroll position when native radio focus moves.
+ // On certain browsers, an off-screen focus target can scroll the outer document.
+ let pointerAnswerScroll=null;
+ document.addEventListener("pointerdown",event=>{
+   const label=event.target.closest?.(".q13-answer");
+   const pane=label?.closest(".qs-scroll");
+   pointerAnswerScroll=pane?{pane,top:pane.scrollTop}:null;
+ },{passive:true});
  document.addEventListener("change",event=>{
    const input=event.target.closest?.("[data-q13-question]");if(!input)return;
    const i=Number(input.dataset.q13Module),key=input.dataset.q13Question,selected=Number(input.value);
@@ -84,6 +92,20 @@
    const bar=root.querySelector(".q13-progress i");if(bar)bar.style.width=(count*10)+"%";
    const submit=root.querySelector("[data-q13-submit]");if(submit)submit.disabled=count!==10;
    root.querySelector(".q13-result")?.remove();
+   const snapshot=pointerAnswerScroll;
+   pointerAnswerScroll=null;
+   if(snapshot){
+     const restore=()=>{
+       if(snapshot.pane.isConnected&&Math.abs(snapshot.pane.scrollTop-snapshot.top)>1){
+         snapshot.pane.scrollTop=snapshot.top;
+       }
+       // The app has a dedicated scroll pane; the top-level document must not drift.
+       const page=document.scrollingElement;
+       if(page&&page.scrollTop!==0)page.scrollTop=0;
+     };
+     restore();
+     window.requestAnimationFrame?.(restore);
+   }
  });
  document.addEventListener("click",async event=>{
    if(event.target.closest?.("[data-q13-retry]")){await loadCatalog();return;}
