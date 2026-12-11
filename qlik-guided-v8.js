@@ -447,7 +447,8 @@ function interventionView(){
 }
 
 function intervene(){
- const mission=interventionSpec()[state.unit];
+ // v15.1: modern labs return one spec object; legacy mode returns a list.
+ const mission=window.ColantaLabV13?interventionSpec():interventionSpec()[state.unit];
  const p=interventionProgress();
  const completed=correct();
  const tip=window.ColantaLabV13?(completed?"Las tres pruebas del laboratorio fueron superadas. Continúa al examen integral.":`${p.done} de ${p.total} pruebas superadas. Configura las decisiones y ejecuta las pruebas de aceptación.`):(completed?"La intervención cumple el objetivo. Puedes revisar el resultado.":`Llevas ${p.done} de ${p.total} ${p.total===1?"decisión correcta":"decisiones correctas"}. Observa la consecuencia de cada cambio antes de verificar.`);
