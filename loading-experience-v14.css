@@ -1,0 +1,367 @@
+/* Qlik Studio · Colanta | v14 — Cinematic loading, real status, no artificial delay */
+body.ce-is-preparing{
+  width:100%!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+  margin:0!important;
+  background:#f6faf7!important;
+}
+.ce-preload{
+  --pre-ink:#164c39;
+  --pre-muted:#789889;
+  --pre-green:#1e8c5b;
+  isolation:isolate;
+  position:relative;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  width:100%;
+  height:100dvh;
+  min-height:0;
+  background:
+    radial-gradient(ellipse 55% 55% at 50% 46%,rgba(206,240,216,.37),transparent 72%),
+    linear-gradient(160deg,#ffffff 0%,#f6faf7 54%,#eff7f1 100%);
+  color:var(--pre-ink);
+  font-family:'Manrope','DM Sans','Aptos',sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+.ce-preload:before{
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  opacity:.45;
+  background-image:
+    linear-gradient(rgba(57,121,83,.055) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(57,121,83,.055) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:radial-gradient(ellipse at center,black 8%,transparent 78%);
+}
+.ce-preload-glow{
+  position:absolute;
+  z-index:-1;
+  pointer-events:none;
+  width:min(60vw,620px);
+  aspect-ratio:1;
+  border-radius:50%;
+  filter:blur(65px);
+  opacity:.4;
+}
+.ce-preload-glow-a{
+  top:-32vw;
+  right:-14vw;
+  background:radial-gradient(circle,#c6efd2 0%,transparent 67%);
+  animation:ce-preload-float 12s ease-in-out infinite alternate;
+}
+.ce-preload-glow-b{
+  bottom:-38vw;
+  left:-17vw;
+  background:radial-gradient(circle,#dcf5db 0%,transparent 68%);
+  animation:ce-preload-float 15s ease-in-out infinite alternate-reverse;
+}
+.ce-preload-center{
+  width:min(640px,calc(100% - 38px));
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  margin:auto;
+  padding:clamp(16px,3vh,34px) 0;
+  animation:ce-preload-enter .58s cubic-bezier(.2,.85,.2,1) both;
+}
+.ce-preload-brand{
+  display:flex;
+  gap:13px;
+  justify-content:center;
+  align-items:center;
+  margin:0 0 clamp(27px,5.5vh,60px);
+}
+.ce-preload-brand img{
+  display:block;
+  width:clamp(42px,6vh,54px);
+  height:clamp(42px,6vh,54px);
+  object-fit:contain;
+  flex:0 0 auto;
+}
+.ce-preload-brand>div{
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:5px;
+  text-align:left;
+}
+.ce-preload-brand strong{
+  color:#184d3b;
+  font-size:clamp(18px,2.4vw,24px);
+  line-height:1.08;
+  letter-spacing:-.8px;
+  font-weight:900;
+}
+.ce-preload-brand span{
+  color:#719884;
+  font-size:clamp(7px,.72vw,9px);
+  line-height:1.3;
+  font-weight:850;
+  letter-spacing:1.4px;
+}
+.ce-preload-flow{
+  display:grid;
+  grid-template-columns:minmax(0,105px) minmax(24px,1fr) minmax(0,122px) minmax(24px,1fr) minmax(0,105px);
+  align-items:start;
+  width:min(520px,100%);
+  gap:0;
+  margin:0 0 clamp(22px,4vh,43px);
+}
+.ce-preload-node{
+  display:flex;
+  flex-direction:column;
+  justify-content:flex-start;
+  align-items:center;
+  position:relative;
+  z-index:1;
+  min-width:0;
+  text-align:center;
+}
+.ce-preload-orb{
+  position:relative;
+  display:grid;
+  place-items:center;
+  width:clamp(66px,9vh,90px);
+  height:clamp(66px,9vh,90px);
+  border-radius:50%;
+  color:#247e53;
+  background:linear-gradient(153deg,#fff 5%,#ebf7ed 100%);
+  border:1px solid #c8e4d1;
+  box-shadow:
+    inset 0 1px 1px rgba(255,255,255,.92),
+    0 9px 28px rgba(24,110,68,.07),
+    0 0 0 7px rgba(222,242,227,.33);
+  animation:ce-preload-orb 3.5s ease-in-out infinite;
+}
+.ce-preload-orb:after{
+  content:"";
+  position:absolute;
+  inset:-9px;
+  border-radius:50%;
+  border:1px solid rgba(77,164,110,.18);
+  opacity:.7;
+  transform:scale(1);
+  animation:ce-preload-ring 3.5s ease-out infinite;
+}
+.ce-preload-node:nth-child(3) .ce-preload-orb{
+  color:#f8fff9;
+  background:linear-gradient(150deg,#1a6f50,#10523f);
+  border:1px solid #3b9970;
+  box-shadow:0 12px 31px rgba(24,104,69,.17),0 0 0 8px rgba(183,225,195,.25);
+  animation-delay:-.35s;
+}
+.ce-preload-node:nth-child(5) .ce-preload-orb{animation-delay:-.8s}
+.ce-preload-node:nth-child(3) .ce-preload-orb:after{animation-delay:-.35s}
+.ce-preload-node:nth-child(5) .ce-preload-orb:after{animation-delay:-.8s}
+.ce-preload-node strong{
+  display:block;
+  margin-top:17px;
+  color:#22573f;
+  font:850 10px/1.4 'Manrope',sans-serif;
+  letter-spacing:1.15px;
+}
+.ce-preload-node small{
+  display:block;
+  color:#7e9b88;
+  font:600 9px/1.6 'DM Sans',sans-serif;
+  margin-top:5px;
+  white-space:nowrap;
+}
+.ce-preload-link{
+  position:relative;
+  height:2px;
+  margin-top:clamp(33px,4.5vh,45px);
+  background:linear-gradient(90deg,rgba(72,170,107,.22),rgba(57,151,91,.57),rgba(72,170,107,.22));
+}
+.ce-preload-link:after{
+  content:"";
+  position:absolute;
+  left:0;
+  top:-2px;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  background:#49b678;
+  box-shadow:0 0 10px 3px rgba(64,176,101,.24);
+  animation:ce-preload-particle 2.35s cubic-bezier(.3,.2,.6,.9) infinite;
+}
+.ce-preload-link-late:after{animation-delay:1.1s}
+.ce-preload-link-beam{
+  display:block;
+  width:100%;
+  height:100%;
+  background:linear-gradient(90deg,transparent,rgba(94,201,132,.8),transparent);
+  background-size:40% 100%;
+  background-repeat:no-repeat;
+  animation:ce-preload-beam 2.35s linear infinite;
+}
+.ce-preload-link-late .ce-preload-link-beam{animation-delay:1.1s}
+.ce-preload-content{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  max-width:600px;
+  padding:0 8px;
+}
+.ce-preload-live{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  color:#429367;
+  font:850 10px/1.4 'DM Sans',sans-serif;
+  letter-spacing:1.8px;
+  min-height:19px;
+}
+.ce-preload-live-dot{
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:#2b9e63;
+  box-shadow:0 0 0 4px rgba(68,166,100,.11);
+  animation:ce-preload-dot 1.65s ease-in-out infinite;
+}
+.ce-preload-content h1{
+  color:#184e3b;
+  font:850 clamp(25px,3.6vw,39px)/1.23 'Manrope',sans-serif;
+  margin:13px 0 10px;
+  letter-spacing:-1.25px;
+}
+.ce-preload-content p{
+  color:#809989;
+  font:500 clamp(11px,1vw,13px)/1.75 'DM Sans',sans-serif;
+  margin:0;
+  min-height:23px;
+}
+.ce-preload-progress{
+  position:relative;
+  width:min(375px,82%);
+  height:4px;
+  border-radius:8px;
+  background:#d9e9dc;
+  margin-top:clamp(27px,5vh,47px);
+  overflow:hidden;
+}
+.ce-preload-progress-shimmer{
+  position:absolute;
+  left:-42%;
+  top:0;
+  height:100%;
+  width:42%;
+  border-radius:8px;
+  background:linear-gradient(90deg,transparent,rgba(33,142,87,.7),transparent);
+  animation:ce-preload-track 1.7s ease-in-out infinite;
+}
+.ce-preload-progress-fill{
+  position:absolute;
+  height:100%;
+  left:0;
+  top:0;
+  width:0;
+  background:linear-gradient(90deg,#55b97d,#148550);
+  border-radius:8px;
+  transition:width .25s ease-out;
+}
+.ce-preload[data-stage="ready"] .ce-preload-progress-shimmer{display:none}
+.ce-preload-milestones{
+  display:flex;
+  justify-content:space-between;
+  gap:14px;
+  width:min(375px,82%);
+  margin-top:12px;
+}
+.ce-preload-milestones span{
+  color:#9aafa0;
+  font:750 10px/1.5 'DM Sans',sans-serif;
+  transition:color .2s ease;
+}
+.ce-preload[data-stage="session"] .ce-preload-milestones span:first-child,
+.ce-preload[data-stage="records"] .ce-preload-milestones span:nth-child(-n+2),
+.ce-preload[data-stage="assets"] .ce-preload-milestones span,
+.ce-preload[data-stage="ready"] .ce-preload-milestones span{color:#3e9062}
+.ce-preload-footer{
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:clamp(13px,3vh,28px);
+  color:#9fb3a6;
+  font:850 9px/1.4 'DM Sans',sans-serif;
+  letter-spacing:2px;
+  text-align:center;
+  pointer-events:none;
+}
+@keyframes ce-preload-enter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes ce-preload-orb{
+  0%,100%{transform:translateY(0)}
+  50%{transform:translateY(-4px)}
+}
+@keyframes ce-preload-ring{
+  0%{opacity:.45;transform:scale(.98)}
+  65%{opacity:0;transform:scale(1.12)}
+  100%{opacity:0;transform:scale(1.12)}
+}
+@keyframes ce-preload-particle{
+  from{left:0;opacity:0}
+  20%{opacity:1}
+  80%{opacity:1}
+  to{left:calc(100% - 6px);opacity:0}
+}
+@keyframes ce-preload-beam{
+  from{background-position:-50% center}
+  to{background-position:150% center}
+}
+@keyframes ce-preload-dot{
+  0%,100%{box-shadow:0 0 0 4px rgba(68,166,100,.11)}
+  50%{box-shadow:0 0 0 7px rgba(68,166,100,.035)}
+}
+@keyframes ce-preload-track{
+  from{left:-42%}
+  to{left:110%}
+}
+@keyframes ce-preload-float{
+  from{transform:translate3d(0,0,0)}
+  to{transform:translate3d(-28px,23px,0)}
+}
+@media(max-width:540px){
+  .ce-preload{background:radial-gradient(ellipse at center,#f1f9f3,#f8fbf8 77%)}
+  .ce-preload-center{width:calc(100% - 28px)}
+  .ce-preload-brand{margin-bottom:clamp(19px,5vh,42px)}
+  .ce-preload-flow{grid-template-columns:minmax(0,82px) minmax(15px,1fr) minmax(0,92px) minmax(15px,1fr) minmax(0,82px);margin-bottom:clamp(17px,3vh,34px)}
+  .ce-preload-orb{width:clamp(58px,8vh,73px);height:clamp(58px,8vh,73px)}
+  .ce-preload-orb svg{width:25px;height:25px}
+  .ce-preload-link{margin-top:clamp(28px,4vh,37px)}
+  .ce-preload-node strong{font-size:9px;letter-spacing:.65px;margin-top:15px}
+  .ce-preload-node small{font-size:8px;white-space:normal}
+  .ce-preload-live{font-size:9px;letter-spacing:1.15px}
+  .ce-preload-content h1{font-size:clamp(23px,6.2vw,31px)}
+  .ce-preload-milestones{gap:8px;width:min(350px,92%)}
+  .ce-preload-progress{width:min(350px,92%)}
+  .ce-preload-milestones span{font-size:9px}
+}
+@media(max-height:620px){
+  .ce-preload-brand{margin-bottom:18px}
+  .ce-preload-flow{margin-bottom:15px}
+  .ce-preload-orb{width:58px;height:58px}
+  .ce-preload-link{margin-top:28px}
+  .ce-preload-node strong{margin-top:10px}
+  .ce-preload-progress{margin-top:20px}
+  .ce-preload-content h1{margin:7px 0 4px}
+  .ce-preload-footer{bottom:8px;font-size:8px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ce-preload *,
+  .ce-preload *::before,
+  .ce-preload *::after{animation:none!important;transition:none!important}
+  .ce-preload-progress-shimmer{width:45%;left:26%;background:#86cda0}
+}
