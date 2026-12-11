@@ -88,7 +88,7 @@ const root=`<div class="qs-app">
   <div class="qs-brand"><div class="qs-brand-logo"><img src="assets/colanta-logo.svg" alt="Colanta"></div><div><strong>Qlik Studio</strong><span>BUENAS PRÁCTICAS</span></div></div>
   <div class="qs-side-title">EL RECORRIDO</div>
   <nav class="qs-modules" id="qs-modules"></nav>
-  <div class="qs-side-bottom"><div class="qs-side-progress" id="qs-side-progress"></div><div class="qs-side-meter"><i id="qs-side-meter"></i></div></div>
+  <div class="qs-side-bottom"><div class="qs-side-progress" id="qs-side-progress"></div><div class="qs-side-meter"><i id="qs-side-meter"></i></div><div class="qs-side-powered" aria-label="Powered by GPStrategy by Mercanza"><span>Powered by</span><img src="assets/gpstrategy-logo.svg" width="140" height="33" alt="GPStrategy by Mercanza"></div></div>
  </aside>
  <div class="qs-main">
   <header class="qs-top"><div class="qs-breadcrumb"><span>COLANTA</span><b>/</b><strong id="qs-breadcrumb">Visión general</strong></div><div class="qs-top-right"><span class="qs-mock-tag"><i></i> ANÁLISIS COMERCIAL</span><button type="button" class="qs-top-home" data-a="home">Vista general</button></div></header>
