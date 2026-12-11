@@ -96,7 +96,7 @@ if(preparationScreen){
 }else document.body.innerHTML=root;
 function sidebar(){
  const nav=document.getElementById("qs-modules");
- nav.innerHTML=names.map((n,i)=>`<button type="button" class="qs-nav ${!state.home&&state.unit===i?"is-active":""}" data-a="jump" data-v="${i}" ${!state.home&&state.unit===i?'aria-current="step"':""}><span class="qs-nav-index">${state.completed[i]?icon("check",16):String(i+1).padStart(2,"0")}</span><span class="qs-nav-label"><b>${n}</b><small>${state.completed[i]?"Mejora aplicada":i===state.unit&&!state.home?"En desarrollo":"Por explorar"}</small></span></button>`).join("");
+ nav.innerHTML=names.map((n,i)=>`<button type="button" class="qs-nav ${!state.home&&state.unit===i?"is-active":""}" data-a="jump" data-v="${i}" ${!state.home&&state.unit===i?'aria-current="step"':""}><span class="qs-nav-index">${state.completed[i]?icon("check",16):String(i+1).padStart(2,"0")}</span><span class="qs-nav-label"><b>${n}</b><small>${state.completed[i]?"Evaluación aprobada":i===state.unit&&!state.home?"En desarrollo":"Por explorar"}</small></span></button>`).join("");
  document.getElementById("qs-side-progress").innerHTML=`<span>EVOLUCIÓN DEL CASO</span><strong>${done()}/6</strong>`;
  document.getElementById("qs-side-meter").style.width=(done()/6*100)+"%";
  document.getElementById("qs-breadcrumb").textContent=state.home?"Visión general":state.journey?"Resultado":names[state.unit];
@@ -145,15 +145,15 @@ function home(){
  const allDone=done()===6;
  const next=Math.max(0,state.completed.findIndex(v=>!v));
  return `<div class="qs-scroll qs-home">
- <div class="qs-home-head"><div><span class="qs-kicker">QLIK SENSE / APRENDIZAJE APLICADO</span><h1>Mejoremos una aplicación,<br><em>decisión por decisión.</em></h1><p>Una aplicación comercial presenta seis problemas habituales de desarrollo. Descubre qué falla, comprende el criterio técnico y aplica una mejora que permanece en la solución.</p>
- <div class="qs-hero-actions">${btn(allDone?"summary":"start",`${allDone?"Ver la transformación completa":done()?`Continuar con ${names[next]}`:"Comenzar con arquitectura"} ${icon("arrow",18)}`,next,"qs-primary")}<span>6 prácticas · 1 caso integrado</span></div></div>
+ <div class="qs-home-head"><div><span class="qs-kicker">QLIK SENSE / APRENDIZAJE APLICADO</span><h1>Mejoremos una aplicación,<br><em>decisión por decisión.</em></h1><p>Una aplicación comercial presenta seis problemas habituales de desarrollo. Identifica qué falla, analiza las buenas prácticas y demuestra lo aprendido en una evaluación integral.</p>
+ <div class="qs-hero-actions">${btn(allDone?"summary":"start",`${allDone?"Ver la transformación completa":done()?`Continuar con ${names[next]}`:"Comenzar con arquitectura"} ${icon("arrow",18)}`,next,"qs-primary")}<span>6 módulos · 1 caso integrado</span></div></div>
  <div class="qs-home-figure"><div class="qs-live-dot"><i></i> ESTADO DEL CASO</div><div class="qs-home-figure-title">Una cifra que no cuadra</div>${metric("PRESUPUESTO REPORTADO",money(10500000),"Deberían ser $6.500.000","qs-home-danger")}<div class="qs-home-comparison"><span>Presupuesto real</span><strong>${money(6500000)}</strong></div><div class="qs-home-figure-bottom">El recorrido revela qué decisión provoca la diferencia y cómo prevenirla.</div></div>
  </div>
- <div class="qs-home-lower"><div class="qs-home-lower-title"><span class="qs-kicker">LO QUE VAS A TRANSFORMAR</span><h2>Seis decisiones conectadas</h2></div><div class="qs-home-tiles">${caseInfo.map((p,i)=>`<button type="button" data-a="jump" data-v="${i}"><span class="qs-tile-top"><b>${String(i+1).padStart(2,"0")}</b>${state.completed[i]?'<i>✓ APLICADO</i>':""}</span><strong>${names[i]}</strong><small>${p.short}</small><span class="qs-tile-bottom">Explorar ${icon("arrow",16)}</span></button>`).join("")}</div></div>
+ <div class="qs-home-lower"><div class="qs-home-lower-title"><span class="qs-kicker">LO QUE VAS A ANALIZAR</span><h2>Seis problemas conectados</h2></div><div class="qs-home-tiles">${caseInfo.map((p,i)=>`<button type="button" data-a="jump" data-v="${i}"><span class="qs-tile-top"><b>${String(i+1).padStart(2,"0")}</b>${state.completed[i]?'<i>✓ APROBADO</i>':""}</span><strong>${names[i]}</strong><small>${p.short}</small><span class="qs-tile-bottom">Explorar ${icon("arrow",16)}</span></button>`).join("")}</div></div>
  </div>`;
 }
 function stepHeader(){
- return `<div class="qs-lesson-title"><div class="qs-lesson-overline"><span>PRÁCTICA ${String(state.unit+1).padStart(2,"0")} / 06</span><span class="qs-lesson-category">${names[state.unit]}</span></div><h1>${current().head}</h1><p>${current().short}</p></div>
+ return `<div class="qs-lesson-title"><div class="qs-lesson-overline"><span>MÓDULO ${String(state.unit+1).padStart(2,"0")} / 06</span><span class="qs-lesson-category">${names[state.unit]}</span></div><h1>${current().head}</h1><p>${current().short}</p></div>
  <div class="qs-journey-steps" aria-label="Avance de la práctica">${stopLabels.map((label,i)=>`<div class="${i===state.step?"is-current":i<state.step?"is-previous":""}"><span>${i<state.step?icon("check",13):String(i+1)}</span><strong>${label}</strong></div>`).join("")}</div>`;
 }
 function actionRow(content,back=true){
@@ -314,9 +314,9 @@ function lesson(){
  <footer class="qs-lesson-footer"><button type="button" data-a="reset">Reiniciar recorrido</button></footer></div>`;
 }
 function resultScreen(){
- return `<div class="qs-scroll qs-result"><span class="qs-kicker">RESULTADO / EVOLUCIÓN DE LA APLICACIÓN</span><div class="qs-result-hero"><div><h1>De seis problemas<br>a seis criterios comprobables.</h1><p>El recorrido reúne las decisiones aplicadas sobre arquitectura, modelo, scripts, rendimiento, gobierno y experiencia de análisis.</p><div class="qs-result-actions">${btn("jump","Volver a una práctica",0,"qs-secondary")}${btn("home","Ir a la vista general",0,"qs-soft")}</div></div><div class="qs-result-score"><strong>${done()}/6</strong><span>PRÁCTICAS CONCLUIDAS</span></div></div>
- <div class="qs-result-grid">${caseInfo.map((v,i)=>`<button type="button" data-a="jump" data-v="${i}" class="${state.completed[i]?"complete":""}"><span>${icon(icons[i],24)}</span><strong>${names[i]}</strong><p>${escapeHtml(v.success)}</p><small>${state.completed[i]?"✓ Mejora aplicada":"Revisar esta práctica"} ${icon("arrow",15)}</small></button>`).join("")}</div>
- <div class="qs-result-dashboard"><span class="qs-kicker">LA VISTA COMERCIAL DESPUÉS DE MEJORARLA</span>${dashboard(true,true)}</div>
+ return `<div class="qs-scroll qs-result"><span class="qs-kicker">RESULTADO / EVOLUCIÓN DE LA APLICACIÓN</span><div class="qs-result-hero"><div><h1>De seis problemas<br>a seis criterios comprobables.</h1><p>El recorrido consolida los criterios aprendidos y evaluados sobre arquitectura, modelo, scripts, rendimiento, gobierno y experiencia de análisis.</p><div class="qs-result-actions">${btn("jump","Volver a una práctica",0,"qs-secondary")}${btn("home","Ir a la vista general",0,"qs-soft")}</div></div><div class="qs-result-score"><strong>${done()}/6</strong><span>MÓDULOS APROBADOS</span></div></div>
+ <div class="qs-result-grid">${caseInfo.map((v,i)=>`<button type="button" data-a="jump" data-v="${i}" class="${state.completed[i]?"complete":""}"><span>${icon(icons[i],24)}</span><strong>${names[i]}</strong><p>${escapeHtml(v.success)}</p><small>${state.completed[i]?"✓ Evaluación aprobada":"Revisar esta práctica"} ${icon("arrow",15)}</small></button>`).join("")}</div>
+ <div class="qs-result-dashboard"><span class="qs-kicker">EJEMPLO DE VISTA COMERCIAL CON BUENAS PRÁCTICAS</span>${dashboard(true,true)}</div>
  </div>`;
 }
 const frame=document.getElementById("qs-frame");
@@ -374,7 +374,7 @@ function render(newView=false){
    }
    if(state.journey){
      const report=frame.querySelector(".qs-result-dashboard");
-     if(report){report.innerHTML='<span class="qs-kicker">LA VISTA COMERCIAL DESPUÉS DE MEJORARLA</span>'+dashboard(true,true);restoreFocus();store();return;}
+     if(report){report.innerHTML='<span class="qs-kicker">EJEMPLO DE VISTA COMERCIAL CON BUENAS PRÁCTICAS</span>'+dashboard(true,true);restoreFocus();store();return;}
    }
  }
  sidebar();
