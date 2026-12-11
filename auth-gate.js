@@ -10,7 +10,7 @@
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(src==='qlik-guided-v8.js'?'17.0':['qlik-tech-cases-v1.js','qlik-script-examples-audit-v15.js'].includes(src)?'15.0':src==='assessment-v13.js'?'17.4':'9.2');
+      tag.src=src+'?v='+(src==='qlik-guided-v8.js'?'17.0':['qlik-tech-cases-v1.js','qlik-script-examples-audit-v15.js'].includes(src)?'15.0':src==='assessment-v13.js'?'17.5':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
