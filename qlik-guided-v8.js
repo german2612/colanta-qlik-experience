@@ -33,9 +33,11 @@ const defaultState=()=>({
  quality:Array.from({length:6},()=>({choice:"",ran:false})),
  library:false,selectedConcept:0,code:"before",error:"",journey:false
 });
+const storageUser=String(window.ColantaCurrentUser?.username||"invitado").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
+const storageKey="colanta-guided-v9-"+storageUser;
 let state=defaultState();
 try{
- const x=JSON.parse(localStorage.getItem("colanta-guided-v8")||"null");
+ const x=JSON.parse(localStorage.getItem(storageKey)||"null");
  if(x&&Array.isArray(x.completed)&&x.completed.length===6&&x.edits){
    state={...state,...x,completed:x.completed.map(Boolean),
      edits:{...state.edits,...x.edits,script:{...state.edits.script,...x.edits.script},perf:{...state.edits.perf,...x.edits.perf},gov:{...state.edits.gov,...x.edits.gov}},
@@ -44,7 +46,7 @@ try{
    state.step=Math.max(0,Math.min(3,+state.step||0));
  }
 }catch(e){}
-const store=()=>{try{localStorage.setItem("colanta-guided-v8",JSON.stringify(state));}catch(e){}};
+const store=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}};
 const done=()=>state.completed.filter(Boolean).length;
 const current=()=>caseInfo[state.unit];
 const unit=()=>course.modules[state.unit];
@@ -669,7 +671,7 @@ document.addEventListener("click",event=>{
    else navigate(state.unit+1);
    return;
  case "reset":
-   if(!window.confirm("¿Reiniciar las seis prácticas? Se perderán las decisiones guardadas en este navegador."))return;
+   if(!window.confirm("¿Reiniciar el recorrido local? Las evaluaciones guardadas en tu cuenta se conservarán."))return;
    state=defaultState();render(true);return;
  default:return;
  }
