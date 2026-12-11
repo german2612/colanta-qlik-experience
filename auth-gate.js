@@ -22,24 +22,30 @@
  const eye='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
  const shield='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4.5 5.5v5.6c0 5 3.3 8.7 7.5 10.9 4.2-2.2 7.5-5.9 7.5-10.9V5.5L12 2Z"/><path d="m9 12 2 2 4-4"/></svg>';
  const escaped=String(info??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- return `<div class="ce-login-layout ce-login-v10">
+ return `<div class="ce-login-layout ce-login-v10 ce-login-v11">
   <section class="ce-login-left" id="ce-login-hero" aria-label="Qlik Studio Colanta">
    <div class="ce-cinematic-bg" aria-hidden="true">
     <div class="ce-aurora ce-aurora-one"></div><div class="ce-aurora ce-aurora-two"></div>
     <div class="ce-perspective-grid"></div><div class="ce-light-sweep"></div>
     <div class="ce-data-streak ce-streak-one"></div><div class="ce-data-streak ce-streak-two"></div><div class="ce-data-streak ce-streak-three"></div>
     <div class="ce-spark-field"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-    <div class="ce-data-universe">
-     <div class="ce-universe-halo"></div><div class="ce-universe-orbit ce-orbit-one"></div><div class="ce-universe-orbit ce-orbit-two"></div><div class="ce-universe-orbit ce-orbit-three"></div>
-     <div class="ce-universe-axis"></div><div class="ce-universe-core"><div class="ce-core-icon">Q</div><span>QLIK</span><small>DATA ENGINE</small></div>
-     <div class="ce-universe-node ce-node-erp"><span class="ce-node-led"></span>ERP <small>ORIGEN</small></div>
-     <div class="ce-universe-node ce-node-qvd"><span class="ce-node-led"></span>QVD <small>CAPA DE DATOS</small></div>
-     <div class="ce-universe-node ce-node-analytics"><span class="ce-node-led"></span>BI <small>ANALÍTICA</small></div>
-     <div class="ce-universe-readout"><span><i></i> ARQUITECTURA ASOCIATIVA</span><strong>DATOS → CONOCIMIENTO</strong><div class="ce-readout-bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+    <div class="ce-data-universe ce-flow-visual">
+     <div class="ce-flow-head"><span class="ce-flow-label">ECOSISTEMA ANALÍTICO</span><span class="ce-flow-status"><i></i> DATOS CONECTADOS</span></div>
+     <div class="ce-flow-intro"><strong>De los datos a las decisiones.</strong><span>Un recorrido para desarrollar mejor.</span></div>
+     <div class="ce-flow-chain">
+      <div class="ce-flow-step"><span class="ce-flow-step-no">01 / ORIGEN</span><span class="ce-flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v7c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12v7c0 1.7 3.6 3 8 3s8-1.3 8-3v-7"/></svg></span><strong>Fuentes</strong><small>ERP · Excel · API</small></div>
+      <div class="ce-flow-arrow"><i></i><span>→</span></div>
+      <div class="ce-flow-step ce-flow-step-main"><span class="ce-flow-step-no">02 / PREPARACIÓN</span><span class="ce-flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><strong>QVD</strong><small>Datos consistentes</small></div>
+      <div class="ce-flow-arrow"><i></i><span>→</span></div>
+      <div class="ce-flow-step"><span class="ce-flow-step-no">03 / ANÁLISIS</span><span class="ce-flow-step-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18M7 16v-5M12 16V6M17 16V9"/><rect x="5" y="16" width="4" height="4"/><rect x="10" y="16" width="4" height="4"/><rect x="15" y="16" width="4" height="4"/></svg></span><strong>Qlik Sense</strong><small>Decisiones confiables</small></div>
+     </div>
+     <div class="ce-flow-insight"><div class="ce-flow-insight-title"><span>VISIÓN ANALÍTICA</span><small>MODELO COMERCIAL</small></div><div class="ce-flow-chart"><i style="height:34%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:84%"></i><i style="height:69%"></i><i style="height:100%"></i><i style="height:81%"></i><i style="height:94%"></i><i style="height:70%"></i></div><div class="ce-flow-insight-caption"><span><i></i> VENTAS</span><span><i></i> PRESUPUESTO</span></div></div>
+     <div class="ce-flow-bottom"><span class="ce-flow-pulse"></span> Arquitectura · Modelamiento · Rendimiento</div>
+    </div>
     </div>
    </div>
    <div class="ce-login-brand">
-    <div class="ce-logo-stage"><div class="ce-logo-aura"></div><img class="ce-colanta-logo" src="assets/colanta-logo.svg" alt="Colanta" width="220" height="162"></div>
+    <div class="ce-logo-stage"><div class="ce-logo-aura"></div><img class="ce-colanta-logo" src="assets/colanta-logo.svg?v=11" alt="Colanta" width="240" height="180"></div>
     <div class="ce-brand-line" aria-hidden="true"></div><div class="ce-brand-names"><strong>QLIK STUDIO</strong><span>ANALÍTICA · COLANTA</span></div>
    </div>
    <main class="ce-hero-content">
@@ -49,7 +55,7 @@
     <p>Comprende los fundamentos, experimenta con datos y demuestra tu criterio técnico en una experiencia creada para Colanta.</p>
     <div class="ce-login-features"><span><b>01</b> Explora</span><span><b>02</b> Experimenta</span><span><b>03</b> Demuestra</span></div>
    </main>
-   <footer class="ce-login-foot"><span><i class="ce-foot-indicator"></i> COLANTA <b>×</b> GPSTRATEGY</span><span class="ce-foot-system">QLIK STUDIO / LEARNING EXPERIENCE</span></footer>
+   <footer class="ce-login-foot ce-login-footer-v11"><span class="ce-foot-system"><i class="ce-foot-indicator"></i> QLIK STUDIO · COLANTA</span><div class="ce-powered"><span>POWERED BY</span><img src="assets/gpstrategy-logo.svg?v=11" alt="GPStrategy by Mercanza" width="184" height="44"></div></footer>
   </section>
   <section class="ce-login-right">
    <div class="ce-right-atmosphere" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -65,7 +71,7 @@
     <button type="submit" id="ce-login-submit" class="ce-submit-login"><span>Ingresar a Qlik Studio</span>${arrow}</button>
     <div class="ce-login-secure">${shield}<span>Acceso privado. Tus actividades y calificaciones se guardan en tu cuenta.</span></div>
    </form>
-   <div class="ce-right-bottom"><span>COLANTA · GPSTRATEGY</span><span>FORMACIÓN EN QLIK SENSE</span></div>
+   <div class="ce-right-bottom"><span>QLIK STUDIO · COLANTA</span><span>FORMACIÓN EN QLIK SENSE</span></div>
   </section>
  </div>`;
 }
