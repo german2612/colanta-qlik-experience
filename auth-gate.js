@@ -42,7 +42,6 @@
      <div class="ce-flow-insight"><div class="ce-flow-insight-title"><span>VISIÓN ANALÍTICA</span><small>MODELO COMERCIAL</small></div><div class="ce-flow-chart"><i style="height:34%"></i><i style="height:62%"></i><i style="height:48%"></i><i style="height:84%"></i><i style="height:69%"></i><i style="height:100%"></i><i style="height:81%"></i><i style="height:94%"></i><i style="height:70%"></i></div><div class="ce-flow-insight-caption"><span><i></i> VENTAS</span><span><i></i> PRESUPUESTO</span></div></div>
      <div class="ce-flow-bottom"><span class="ce-flow-pulse"></span> Arquitectura · Modelamiento · Rendimiento</div>
     </div>
-    </div>
    </div>
    <div class="ce-login-brand">
     <div class="ce-logo-stage"><div class="ce-logo-aura"></div><img class="ce-colanta-logo" src="assets/colanta-logo.svg?v=11" alt="Colanta" width="240" height="180"></div>
