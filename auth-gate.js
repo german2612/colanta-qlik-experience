@@ -167,8 +167,8 @@
         <h2>Bienvenido a Qlik Studio</h2>
         <p class="ce-access-intro">Ingresa tus credenciales para continuar.</p>
         <div class="ce-access-fields">
-          <label class="ce-credential-label" for="ce-username">Usuario
-            <span class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Tu usuario" required maxlength="64"></span>
+          <label class="ce-credential-label" for="ce-username">Correo o usuario
+            <span class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="correo@colanta.com.co" required maxlength="64"></span>
           </label>
           <label class="ce-credential-label" for="ce-password">Contraseña
             <span class="ce-input-shell">${lock}<input id="ce-password" name="password" autocomplete="current-password" type="password" placeholder="Tu contraseña" required maxlength="128"><button type="button" id="ce-toggle-password" class="ce-show-password" aria-label="Mostrar contraseña" aria-pressed="false">${eye}</button></span>
@@ -303,7 +303,7 @@
         '<div><h4>Respuestas registradas</h4><pre>'+esc(JSON.stringify(x.answers||{},null,2))+'</pre>'+
         '<h4>Criterios de evaluación</h4><div class="ce-criteria">'+(Array.isArray(x.criteria)?x.criteria:[]).map(c=>'<p><span>'+(c.passed?'✓':'!')+'</span>'+esc(c.label)+' <b>'+c.earned+'/'+c.points+'</b></p>').join('')+'</div></div></details>').join(''):'<p>Todavía no hay evaluaciones enviadas.</p>')+
         '</section>'+
-        '<form id="ce-add-user" class="ce-add-user"><h3>Registrar participante</h3><div><label>Usuario<input name="username" required minlength="3" maxlength="64"/></label>'+
+        '<form id="ce-add-user" class="ce-add-user"><h3>Registrar participante</h3><div><label>Correo o usuario<input name="username" autocomplete="off" autocapitalize="none" required minlength="3" maxlength="64" placeholder="correo@colanta.com.co"/></label>'+
         '<label>Nombre<input name="displayName" required maxlength="120"/></label>'+
         '<label>Contraseña inicial<input name="password" type="password" required minlength="10" autocomplete="new-password"/></label></div>'+
         '<button type="submit">Crear participante</button><p id="ce-add-feedback" role="status"></p></form>';
