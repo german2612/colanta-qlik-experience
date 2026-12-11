@@ -71,7 +71,14 @@
     if(i===3)return '<div class="ce-preview-comparison"><div><span>PRUEBA A</span><strong>80 s</strong><small>1.000.000 filas</small></div><div><span>PRUEBA B</span><strong>60 s</strong><small>600.000 filas</small></div></div><p>El volumen cambia un 40 %. Primero evalúa la comparabilidad antes de declarar una mejora.</p>';
     if(i===4){return '<div class="ce-preview-checks">'+['Responsable','Medida única','Conciliación','Permisos'].map((x,j)=>'<div><span>'+(valueOf(a,['owner','metric','reconciliation','access'][j])?'●':'○')+'</span>'+x+'</div>').join('')+'</div>';}
     const rows=[['Norte',92],['Antioquia',95],['Occidente',86],['Costa',71]];
-    return '<div class="ce-preview-bars">'+rows.map(([r,p])=>'<div><b>'+r+'</b><span><i style="width:'+p+'%"></i></span><strong>'+p+' %</strong></div>').join('')+'</div><p>Analiza cada cumplimiento respecto de su presupuesto, no solo las ventas.</p>';
+    const values={sales:['Ventas','$325 M'],budget:['Presupuesto','$380 M'],compliance:['Cumplimiento','85,53 %'],customers:['Clientes','—'],styles:['Hojas','—']};
+    const picked=Array.isArray(a.kpis)?a.kpis:[];
+    const indicators='<div class="ce-preview-kpis">'+picked.map(key=>values[key]?'<div><small>'+values[key][0]+'</small><strong>'+values[key][1]+'</strong></div>':'').join('')+'</div>';
+    let graphic='';
+    if(a.chart==='pie')graphic='<div class="ce-ux-pie"><div class="ce-pie"></div><p>Una torta dificulta comparar qué región está más lejos del presupuesto.</p></div>';
+    else if(a.chart==='gauge')graphic='<div class="ce-ux-gauges">'+rows.map(([r,p])=>'<div><small>'+r+'</small><strong>'+p+' %</strong></div>').join('')+'</div>';
+    else graphic='<div class="ce-preview-bars">'+rows.map(([r,p])=>'<div class="'+(a.region===r?'ce-highlight-region':'')+'"><b>'+r+'</b><span><i style="width:'+p+'%"></i></span><strong>'+p+' %</strong></div>').join('')+'</div>';
+    return indicators+graphic+'<p>Compara los porcentajes contra la meta y verifica que la región elegida corresponda con la menor barra.</p>';
   }
   function resultsPanel(i){
     const item=latest[i];
