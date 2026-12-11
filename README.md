@@ -2,6 +2,61 @@
 
 Aplicación interactiva de **buenas prácticas de desarrollo en Qlik Sense** con un recorrido didáctico basado en un mismo caso comercial ficticio.
 
+## Acceso y evaluación multiusuario (versión 9.2)
+
+La aplicación ahora funciona mediante una pantalla de **inicio de sesión**. El navegador carga los módulos de Qlik Studio después de validar la sesión en el servidor.
+
+### Arquitectura instalada
+
+- **Frontend:** Qlik Studio con seis laboratorios evaluables, en el mismo repositorio GitHub.
+- **Backend:** funciones Node.js de Vercel bajo `/api/`.
+- **Datos:** Neon PostgreSQL, proyecto separado `colanta-qlik-studio-evaluaciones` (`polished-grass-77604873`), base `colanta_training` en São Paulo.
+- **Autenticación:** contraseñas PBKDF2-SHA256 con sal única y 310.000 iteraciones, sesiones temporales en base de datos y cookie HttpOnly + Secure.
+- **Privacidad de resultados:** cada participante solo consulta sus intentos. El administrador tiene un panel para registrar usuarios y consultar resultados.
+- **Corrección:** el servidor califica las respuestas, no acepta un puntaje enviado desde el navegador. Se guarda la respuesta completa, la puntuación, el detalle de criterios y la fecha de cada intento.
+
+El usuario administrador inicial es **GPSTRATEGY**. Su contraseña inicial fue configurada en la base de datos y **nunca debe agregarse a este repositorio**.
+
+### Habilitación del entorno Vercel
+
+**Pendiente una sola vez por proyecto desplegado:** en la configuración del proyecto Vercel activo, abre *Settings → Environment Variables* y agrega:
+
+- `DATABASE_URL`: cadena PostgreSQL obtenida en **Neon → colanta-qlik-studio-evaluaciones → Connect**.
+- Entornos: **Production** y, si corresponde, **Preview**.
+- Tipo: **Sensitive** o **Encrypted**. No seleccionar Plain.
+
+Al guardar, ejecuta **Redeploy** del despliegue de producción para que las funciones reciban la variable. No pegues la cadena en GitHub, código fuente, tickets ni chat.
+
+Se puede verificar el servicio visitando `/api/health` en el dominio publicado:
+- `{"status":"ready","database":true}`: conexión operativa.
+- `{"status":"setup_required","database":false}`: falta la variable.
+- `{"status":"connection_failed","database":false}`: revisar host, SSL y credenciales.
+
+### Rutas del backend
+
+| Ruta | Método | Uso |
+|---|---|---|
+| `/api/auth/login` | POST | Validación de credenciales y creación de sesión |
+| `/api/auth/me` | GET | Identificación de usuario conectado |
+| `/api/auth/logout` | POST | Cerrar sesión |
+| `/api/assessments` | GET/POST | Consultar evaluaciones propias o enviar y calificar un intento |
+| `/api/admin/users` | GET/POST | Administrar participantes; solo administrador |
+| `/api/admin/results` | GET | Consultar resultados de todos; solo administrador |
+| `/api/health` | GET | Diagnóstico público sin exponer secretos |
+
+### Seis evaluaciones prácticas
+
+Cada módulo incluye una actividad que se resuelve dentro de la aplicación sin Qlik Sense instalado:
+
+1. Arquitectura: configurar tres consumidores de datos, transformación común, conciliación y dependencias.
+2. Modelo: elegir relaciones, definir el nivel del presupuesto y calcular el cumplimiento con una factura adicional.
+3. Scripts: procesar anulación, corrección y repetición de facturas; conciliar un total numérico.
+4. Rendimiento: determinar si dos pruebas son comparables y elegir mediciones adecuadas.
+5. Estándares: corregir cuatro hallazgos de métrica, responsabilidad, conciliación y permisos.
+6. Visualización: elegir la representación, priorizar KPI, identificar la región crítica y calcular la brecha.
+
+El sistema asigna **0 a 100 puntos por evaluación** y conserva todos los intentos. La aprobación se configura actualmente en 80 puntos. Los seis módulos requieren aprobación para completar la ruta. El administrador podrá incorporar más participantes desde la propia aplicación cuando se confirme la lista de usuarios.
+
 ## Entra, entiende y trabaja
 
 La experiencia evita menús y modos de aprendizaje paralelos. Una sola acción principal orienta cada práctica:
