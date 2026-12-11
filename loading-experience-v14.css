@@ -76,7 +76,7 @@ body.ce-is-preparing{
   gap:13px;
   justify-content:center;
   align-items:center;
-  margin:0 0 clamp(27px,5.5vh,60px);
+  margin:0 0 clamp(18px,3.1vh,31px);
 }
 .ce-preload-brand img{
   display:block;
@@ -336,7 +336,7 @@ body.ce-is-preparing{
 @media(max-width:540px){
   .ce-preload{background:radial-gradient(ellipse at center,#f1f9f3,#f8fbf8 77%)}
   .ce-preload-center{width:calc(100% - 28px)}
-  .ce-preload-brand{margin-bottom:clamp(19px,5vh,42px)}
+  .ce-preload-brand{margin-bottom:clamp(16px,2.8vh,27px)}
   .ce-preload-flow{grid-template-columns:minmax(0,82px) minmax(15px,1fr) minmax(0,92px) minmax(15px,1fr) minmax(0,82px);margin-bottom:clamp(17px,3vh,34px)}
   .ce-preload-orb{width:clamp(58px,8vh,73px);height:clamp(58px,8vh,73px)}
   .ce-preload-orb svg{width:25px;height:25px}
