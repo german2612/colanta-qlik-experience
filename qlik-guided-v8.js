@@ -443,7 +443,7 @@ function qualitySpec(){return window.QLIK_ACCEPTANCE_TESTS?.[state.unit]||null}
 
 function qualityState(){return state.quality?.[state.unit]||{choice:"",ran:false}}
 
-function qualityPassed(){const t=qualitySpec(),q=qualityState();return !!(t&&q.ran&&q.choice===t.good)}
+function qualityPassed(){return Boolean(window.ColantaEvaluation?.isPassed(state.unit));}
 
 function qualityChoice(id){
  const t=qualitySpec();
@@ -492,17 +492,11 @@ function verificationBody(){
 }
 
 function verify(){
- const spec=qualitySpec();
- if(!spec)return `${stepHeader()}<p>No se encontró la prueba de calidad.</p>`;
  const passed=qualityPassed();
  return `${stepHeader()}
- <section class="qs-qa" aria-label="Prueba de calidad del desarrollo">
- <div class="qs-qa-header"><div><span class="qs-section-n">04 · PRUEBA DE CALIDAD</span><h2>¿La solución resiste<br>un nuevo escenario?</h2><p>No vamos a repetir el resultado anterior. Esta vez aparece un cambio que no estaba en la práctica. Comprueba si el criterio técnico sigue siendo válido.</p></div><div class="qs-qa-header-side"><span>LA META</span><strong>${escapeHtml(spec.cta)}</strong><small>Una prueba nueva antes de concluir la práctica.</small></div></div>
- <div class="qs-qa-content">${verificationBody()}</div>
- </section>
- ${actionRow(`<button type="button" data-a="advance" class="qs-primary qs-qa-advance" ${passed?"":"disabled"}>${passed?"Práctica superada · continuar":"Supera la prueba para continuar"} ${icon("arrow",18)}</button>`)}`;
+ <div class="ce-stage">${window.ColantaEvaluation?.render(state.unit)||"<p>La evaluación no está disponible.</p>"}</div>
+ ${actionRow(`<button type="button" data-a="advance" class="qs-primary qs-qa-advance" ${passed?"":"disabled"}>${passed?"Evaluación aprobada · continuar":"Aprueba la evaluación para continuar"} ${icon("arrow",18)}</button>`)}`;
 }
-
 function lesson(){
  const screens=[detect,understand,intervene,verify];
  return `<div class="qs-scroll qs-lesson">${screens[state.step]() }
@@ -572,13 +566,13 @@ function render(newView=false){
      }
    }
    if(!state.home&&!state.journey&&state.step===3){
-     const workspace=frame.querySelector(".qs-qa-content");
+     const workspace=frame.querySelector(".ce-stage");
      if(workspace){
-       workspace.innerHTML=verificationBody();
+       workspace.innerHTML=window.ColantaEvaluation?.render(state.unit)||"";
        const advance=frame.querySelector('[data-a="advance"]');
        if(advance){
          advance.disabled=!qualityPassed();
-         advance.innerHTML=(qualityPassed()?"Práctica superada · continuar":"Supera la prueba para continuar")+" "+icon("arrow",18);
+         advance.innerHTML=(qualityPassed()?"Evaluación aprobada · continuar":"Aprueba la evaluación para continuar")+" "+icon("arrow",18);
        }
        restoreFocus();store();return;
      }
@@ -684,5 +678,6 @@ document.addEventListener("click",event=>{
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&state.library){state.library=false;render(false);}
 });
+window.COLANTA_RENDER=()=>render(false);
 render(true);
 })();
