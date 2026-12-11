@@ -126,6 +126,7 @@
   });
   return {checks,passed:checks.every(x=>x.passed)&&text.trim().length>15};
  }
+ function spec(i){const l=labs[i];return {label:l.label,title:l.title,issue:l.issue,task:"Edita tres fragmentos de Qlik Script, expresiones o configuración, consulta las pistas y ejecuta el diagnóstico técnico. Aquí se construye una solución: no hay preguntas de opción múltiple.",target:"Tres entregables revisados estructuralmente. La calificación individual corresponde al examen posterior.",steps:3};}
  function progress(i){i=Number(i);if(!labs[i])return {done:0,total:3};
   return {done:labs[i].fields.filter((f,j)=>drafts[i].reviewed[f.id]===drafts[i].texts[f.id]&&inspect(i,j).passed).length,total:3};}
  function isVerified(i){return progress(i).done===3;}
