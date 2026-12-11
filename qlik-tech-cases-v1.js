@@ -252,7 +252,7 @@ window.QLIK_TECH_CASES = [
     "module": 2,
     "concept": 0,
     "title": "Implementar cambios y anulaciones con control",
-    "context": "F001 fue anulada, F002 cambió su importe y F003 es nueva. Concatenar un delta no produce una tabla histórica consistente.",
+    "context": "F001 se anuló, F002 recibió dos versiones de corrección y F003 llegó duplicada. Un append o un MERGE sin resolver la versión más reciente deja registros obsoletos y dobles.",
     "kind": "Script Qlik / patrón incremental",
     "badge": "Carga incremental",
     "references": [
@@ -298,43 +298,43 @@ window.QLIK_TECH_CASES = [
         {
           "name": "01_Entradas.qvs",
           "label": "Entradas",
-          "code": "// REGISTROS CON CAMBIOS Y ANULACIONES\nHist:\nLOAD FacturaID, Importe INLINE [\nFacturaID, Importe\nF001, 220000\nF002, 120000\n];\n\nNovedades:\nLOAD FacturaID, Importe, Estado INLINE [\nFacturaID, Importe, Estado\nF001, 0, ANULADA\nF002, 125000, ACTIVA\nF003, 90000, ACTIVA\n];\n\n// Ordenar por fecha de modificación\n// y deduplicar antes de la consolidación."
+          "code": "// 01 · HISTÓRICO ANTERIOR (2 facturas).\nHist:\nLOAD * INLINE [\nFacturaID, Importe\nF001, 220000\nF002, 120000\n];\n\n// DELTA: anulada, dos revisiones y alta duplicada.\n// Version es creciente dentro de FacturaID.\nNovedadesRaw:\nLOAD * INLINE [\nFacturaID, Version, Importe, Estado\nF001, 2, 0, ANULADA\nF002, 1, 120000, ACTIVA\nF002, 2, 125000, ACTIVA\nF003, 1, 90000, ACTIVA\nF003, 1, 90000, ACTIVA\n];\n\n// Eliminar entregas físicamente repetidas.\nNovedades:\nNoConcatenate LOAD DISTINCT\n FacturaID, Num(Version) AS Version,\n Importe, Estado\nRESIDENT NovedadesRaw;\nDROP TABLE NovedadesRaw;"
         },
         {
           "name": "02_Consolidar.qvs",
           "label": "Consolidación",
-          "code": "// IDs que recibieron alguna novedad\nMapCambios:\nMAPPING LOAD FacturaID, 1\nRESIDENT Novedades;\n\n// Mantener solo filas históricas no afectadas\nVentasVigentes:\nNoConcatenate LOAD\n  FacturaID, Importe\nRESIDENT Hist\nWHERE ApplyMap('MapCambios',FacturaID,0)=0;\n\n// Incorporar última versión activa por ID\nCONCATENATE (VentasVigentes)\nLOAD FacturaID, Importe\nRESIDENT Novedades\nWHERE Estado='ACTIVA';\n\n// Liberar staging\nDROP TABLE Hist;\nDROP TABLE Novedades;"
+          "code": "// 02 · IDENTIFICAR ÚLTIMA VERSIÓN POR FACTURA.\nUltimaVersion:\nLOAD FacturaID, Max(Version) AS Version\nRESIDENT Novedades\nGROUP BY FacturaID;\n\nINNER JOIN (UltimaVersion)\nLOAD FacturaID, Version, Importe, Estado\nRESIDENT Novedades;\n\n// Rechazar empates conflictivos en versión máxima.\nControlVersion:\nLOAD Count(FacturaID) AS Filas,\n     Count(DISTINCT FacturaID) AS Claves\nRESIDENT UltimaVersion;\nLET vF=Peek('Filas',0,'ControlVersion');\nLET vC=Peek('Claves',0,'ControlVersion');\nIF $(vF)<>$(vC) THEN\n  TRACE ERROR: versiones máximas ambiguas;\n  EXIT SCRIPT;\nEND IF\nDROP TABLE ControlVersion;\n\n// Sustituir facturas afectadas por su última versión.\nMapCambiadas:\nMAPPING LOAD FacturaID, 1 RESIDENT UltimaVersion;\nVentasVigentes:\nNoConcatenate LOAD FacturaID, Importe\nRESIDENT Hist\nWHERE ApplyMap('MapCambiadas',FacturaID,0)=0;\nCONCATENATE (VentasVigentes)\nLOAD FacturaID, Importe RESIDENT UltimaVersion\nWHERE Estado='ACTIVA';\n\nDROP TABLE Hist;\nDROP TABLE Novedades;\nDROP TABLE UltimaVersion;"
         },
         {
           "name": "03_Conciliar.qvs",
           "label": "Control y publicación",
-          "code": "// Conjunto ya consolidado en memoria\nControl:\nLOAD Count(FacturaID) AS Filas,\n     Sum(Importe) AS ImporteTotal\nRESIDENT VentasVigentes;\n\nLET vFilas = Peek('Filas',0,'Control');\nLET vTotal = Peek('ImporteTotal',0,'Control');\nTRACE Filas vigentes: $(vFilas);\nTRACE Importe vigente: $(vTotal);\n\n// Control de las facturas F001, F002 y F003.\nIF $(vFilas) <> 2 OR $(vTotal) <> 215000 THEN\n  TRACE ERROR: conciliación fallida;\n  EXIT SCRIPT;\nEND IF\n\n// Publicar tras completar controles.\nSTORE VentasVigentes INTO\n [lib://QVD/HistValidado.qvd] (qvd);\nDROP TABLE Control;"
+          "code": "// 03 · PRUEBAS DE INTEGRIDAD ANTES DE PUBLICAR.\nControl:\nLOAD Count(FacturaID) AS Filas,\n     Count(DISTINCT FacturaID) AS Claves,\n     Sum(Importe) AS Total\nRESIDENT VentasVigentes;\n\nLET vFilas=Peek('Filas',0,'Control');\nLET vClaves=Peek('Claves',0,'Control');\nLET vTotal=Peek('Total',0,'Control');\n\nTRACE Facturas vigentes $(vFilas);\nTRACE Claves distintas $(vClaves);\nTRACE Venta total $(vTotal);\n\nIF $(vFilas)<>2 OR $(vClaves)<>2\n   OR $(vTotal)<>215000 THEN\n  TRACE ERROR: conciliación de datos fallida;\n  // No publicar; revisar log y orquestador.\n  EXIT SCRIPT;\nEND IF\n\nSTORE VentasVigentes INTO\n [lib://QVD/HistValidado.qvd] (qvd);\nDROP TABLE Control;\n// Con datos reales, conciliar contra ERP y no\n// confiar solo en constantes del caso sintético."
         }
       ],
       "phases": [
         {
           "file": 0,
-          "line": 1,
-          "title": "Controlar las entradas",
-          "why": "Ordenar los cambios por fecha, conservar la versión más reciente de cada factura y registrar las anulaciones."
+          "line": 8,
+          "title": "Preparar revisiones y anulaciones",
+          "why": "Las versiones se consideran por clave de factura y Version. El duplicado físico de F003 se elimina antes de resolver la versión vigente."
         },
         {
           "file": 1,
-          "line": 11,
-          "title": "Retirar versiones afectadas",
-          "why": "MapCambios identifica las llaves sustituidas. La base histórica conserva únicamente las no modificadas."
+          "line": 2,
+          "title": "Elegir la última versión sin empates",
+          "why": "Max(Version) con la unión exacta al registro resuelve la corrección de F002. La validación bloquea empates conflictivos que podrían duplicar facturas."
         },
         {
           "file": 1,
-          "line": 13,
-          "title": "Insertar solo activas",
-          "why": "La anulación no se convierte en un registro vigente. Una corrección reemplaza el importe antiguo."
+          "line": 25,
+          "title": "Sustituir histórico afectado",
+          "why": "Las claves del delta retiran versiones antiguas. Solo las versiones finales activas vuelven al histórico; F001 anulada no se suma."
         },
         {
           "file": 2,
-          "line": 13,
-          "title": "Probar antes de guardar",
-          "why": "Comprobar que el resultado tiene dos facturas y $215.000, sin versiones duplicadas ni registros anulados."
+          "line": 2,
+          "title": "Verificar y publicar el QVD",
+          "why": "Se comprueban cantidad, unicidad e importe (2 facturas; 215.000 COP). EXIT SCRIPT detiene el bloque; el orquestador debe gestionar el fallo de publicación."
         }
       ],
       "checks": [
