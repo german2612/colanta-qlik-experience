@@ -695,5 +695,12 @@ document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&state.library){state.library=false;render(false);}
 });
 window.COLANTA_RENDER=()=>render(false);
+window.COLANTA_SYNC_ASSESSMENTS=(summary)=>{
+ if(!Array.isArray(summary)||summary.length!==6)return;
+ // A legacy single-case assessment cannot certify the new 10-question examination.
+ state.completed=state.completed.map((wasComplete,i)=>Boolean(wasComplete&&summary[i]?.passed));
+ store();
+ render(false);
+};
 render(true);
 })();
