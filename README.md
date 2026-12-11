@@ -1,5 +1,18 @@
 # Qlik Studio · Colanta
 
+## Auditoría de ejemplos Qlik Sense · versión 15 (11/12/2026)
+
+Se auditaron los **36 ejemplos de los seis módulos** con un criterio orientado a participantes de nivel intermedio-alto.
+
+- **28 ejemplos actualizados**: 27 fundamentos secundarios y el caso avanzado de incrementalidad (resolución de última versión y control de duplicados).
+- **8 ejemplos conservados**: sus patrones técnicos ya eran adecuados.
+- **Distinción explícita** entre Qlik Script, expresiones de gráfico y diseño UX.
+- **Supuestos y limitaciones** explicados en la interfaz para evitar copiar sin contexto.
+- Comprobaciones de sintaxis JavaScript e integridad de contenidos; **los fragmentos Qlik no se han ejecutado en un motor Qlik real**.
+
+La matriz completa y las decisiones se encuentran en [Auditoría técnica de ejemplos Qlik](docs/auditoria-ejemplos-qlik-v15.md). Los ejemplos se actualizan mediante `qlik-script-examples-audit-v15.js`, cargado después del currículo y antes de `qlik-guided-v8.js`. Los seis casos extendidos residen en `qlik-tech-cases-v1.js`.
+
+
 ## Novedades del recorrido interactivo · versión 13
 
 La ruta guiada mantiene los seis módulos y el recorrido **Detectar → Comprender → Intervenir → Verificar**, con dos cambios en profundidad:
