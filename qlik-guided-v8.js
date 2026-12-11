@@ -259,11 +259,17 @@ function officialDocs(){
  <span class="qs-topic-doc-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.description)}</small></span>
  <span class="qs-topic-doc-arrow">↗</span>
  </a>`;
- return `<section class="qs-topic-sources" aria-label="Documentación oficial de Qlik">
- <div class="qs-topic-sources-head"><div><span class="qs-kicker">DOCUMENTACIÓN OFICIAL QLIK</span><h3>Profundiza en ${escapeHtml(c.title.toLowerCase())}</h3><p>Documentación relacionada con el fundamento y su implementación en Qlik Sense.</p></div><span class="qs-topic-source-total">${docs.length} recursos</span></div>
+ return `<details class="qs-topic-sources" data-module="${state.unit}" data-concept="${state.selectedConcept}">
+ <summary class="qs-topic-sources-toggle">
+   <span class="qs-topic-toggle-title">${icon("book",18)}<strong>DOCUMENTACIÓN OFICIAL QLIK</strong></span>
+   <span class="qs-topic-toggle-actions"><span class="qs-topic-toggle-count">${docs.length} recursos</span><span class="qs-topic-toggle-caption">Consultar enlaces</span><span class="qs-topic-toggle-chevron" aria-hidden="true">${icon("arrow",17)}</span></span>
+ </summary>
+ <div class="qs-topic-sources-content">
+ <div class="qs-topic-sources-head"><div><h3>Profundiza en ${escapeHtml(c.title.toLowerCase())}</h3><p>Documentación relacionada con el fundamento y su implementación en Qlik Sense.</p></div></div>
  <div class="qs-topic-featured"><div class="qs-topic-source-label">RECOMENDADOS PARA ESTE FUNDAMENTO</div><div class="qs-topic-featured-grid">${primary.map(card).join("")}</div></div>
  <div class="qs-topic-more-sources"><div class="qs-topic-source-label">MÁS DOCUMENTACIÓN DEL MÓDULO</div><div class="qs-topic-doc-compact">${additional.map(d=>`<a href="${escapeHtml(d.url)}" target="_blank" rel="noopener noreferrer"><span>${escapeHtml(d.title)}</span><small>${escapeHtml(d.group)}</small><b>↗</b></a>`).join("")}</div></div>
- </section>`;
+ </div>
+ </details>`;
 }
 
 function conceptLibrary(){return updatedConceptLibrary();}
@@ -553,7 +559,10 @@ function render(newView=false){
      if(zone){
        const reading=frame.querySelector(".qs-scroll")?.scrollTop||0;
        const activeScroll=frame.querySelector(".qs-code-scroll")?.scrollTop||0;
+       const expandedDocs=zone.querySelector(".qs-topic-sources[open]");
+       const keepDocsOpen=!!expandedDocs&&expandedDocs.dataset.module===String(state.unit)&&expandedDocs.dataset.concept===String(state.selectedConcept);
        zone.innerHTML=conceptLibrary();
+       if(keepDocsOpen){const nextDocs=zone.querySelector(".qs-topic-sources");if(nextDocs)nextDocs.open=true;}
        const sc=frame.querySelector(".qs-scroll");
        if(sc)sc.scrollTop=reading;
        const newCode=zone.querySelector(".qs-code-scroll");
