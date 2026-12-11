@@ -9,10 +9,11 @@ export default async function handler(req,res){
     return json(res,200,{users});
   }
   const data=await input(req,res,6000);if(!data)return;
-  const username=safeString(data.username,64).toUpperCase();
+  const rawUsername=safeString(data.username,64);
+  const username=rawUsername.includes('@')?rawUsername.toLowerCase():rawUsername.toUpperCase();
   const displayName=safeString(data.displayName,120);
   const password=typeof data.password==='string'?data.password:'';
-  if(!/^[A-Z0-9_.-]{3,64}$/.test(username)||!displayName||password.length<10||password.length>128)
+  if(!/^(?:[A-Z0-9_.-]{3,64}|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})$/i.test(username)||!displayName||password.length<10||password.length>128)
     return json(res,400,{error:'Usuario válido, nombre y contraseña de mínimo 10 caracteres requeridos'});
   const count=await db.query('SELECT count(*)::int AS n FROM app_users');
   if(Number(count[0].n)>=500)return json(res,429,{error:'Límite de usuarios alcanzado'});
