@@ -135,7 +135,7 @@
   </div>`;
 }
   function loginPage(info=''){
-    document.title='Ingreso · Qlik Studio Colanta';
+    document.title='Qlik Studio Colanta';
     document.body.className='ce-login-body';
     document.body.innerHTML=premiumLoginMarkup(info);
     const form=document.getElementById('ce-login-form');
@@ -149,20 +149,6 @@
       toggle.classList.toggle('is-visible',visible);
       pass.focus({preventScroll:true});
     });
-    const hero=document.getElementById('ce-login-hero');
-    if(hero&&window.matchMedia?.('(pointer:fine) and (prefers-reduced-motion: no-preference)')?.matches){
-      let queued=false, dx=0,dy=0;
-      hero.addEventListener('pointermove',e=>{
-        const r=hero.getBoundingClientRect();
-        dx=((e.clientX-r.left)/r.width-.5)*24;
-        dy=((e.clientY-r.top)/r.height-.5)*20;
-        if(!queued){
-          queued=true;
-          requestAnimationFrame(()=>{hero.style.setProperty('--ce-parallax-x',dx.toFixed(1)+'px');hero.style.setProperty('--ce-parallax-y',dy.toFixed(1)+'px');queued=false;});
-        }
-      },{passive:true});
-      hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--ce-parallax-x','0px');hero.style.setProperty('--ce-parallax-y','0px');});
-    }
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       const button=document.getElementById('ce-login-submit');
