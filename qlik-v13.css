@@ -136,3 +136,34 @@
 }
 @media(max-width:480px){.q13-lab-left,.q13-lab-right{padding:16px 12px}.q13-lab-metrics{grid-template-columns:1fr}.q13-lab-task-heading>b{display:none}.q13-overview-title{align-items:flex-start;flex-direction:column;gap:5px}.q13-answer{padding:11px}}
 @media(prefers-reduced-motion:reduce){.q13-progress i,.q13-lab-run-progress i,.q13-lab-option,.q13-answer{transition:none!important}}
+
+/* v15 · Audited Qlik example assumptions and technical labeling */
+.qs-tech-assumption{
+ display:flex;
+ align-items:flex-start;
+ gap:clamp(12px,2vw,23px);
+ padding:13px clamp(18px,2.8vw,30px);
+ background:#f0f7f1;
+ border-bottom:1px solid #d5e7da;
+}
+.qs-tech-assumption strong{
+ display:block;
+ flex:0 0 182px;
+ max-width:33%;
+ font-size:9px;
+ line-height:1.55;
+ color:#3d865c;
+ letter-spacing:.65px;
+ font-weight:900;
+}
+.qs-tech-assumption p{
+ flex:1;
+ margin:0;
+ font-size:11px;
+ line-height:1.7;
+ color:#537b5e;
+}
+@media(max-width:700px){
+ .qs-tech-assumption{display:block;padding:14px 17px}
+ .qs-tech-assumption strong{max-width:none;margin-bottom:6px}
+}
