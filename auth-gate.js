@@ -3,14 +3,14 @@
     'curriculum-v5.js','studio-v6-content.js','qlik-tech-cases-v1.js',
     'qlik-script-examples-audit-v15.js',
     'qlik-official-resources-v1.js','qlik-acceptance-tests-v1.js',
-    'assessment-v13.js','qlik-lab-v13.js','qlik-guided-v8.js'
+    'assessment-v13.js','qlik-lab-v16.js','qlik-guided-v8.js'
   ];
   let user=null, initialized=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(src==='qlik-guided-v8.js'?'15.1':['qlik-tech-cases-v1.js','qlik-script-examples-audit-v15.js'].includes(src)?'15.0':['assessment-v13.js','qlik-lab-v13.js'].includes(src)?'13.0':'9.2');
+      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-lab-v16.js'].includes(src)?'16.0':['qlik-tech-cases-v1.js','qlik-script-examples-audit-v15.js'].includes(src)?'15.0':src==='assessment-v13.js'?'13.0':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
