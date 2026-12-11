@@ -15,6 +15,65 @@
       document.head.appendChild(tag);
     });
   }
+
+  function loadingMarkup(stage='session'){
+    const node=(name,caption,svg)=>'<div class="ce-preload-node"><div class="ce-preload-orb">'+svg+'</div><strong>'+name+'</strong><small>'+caption+'</small></div>';
+    const database='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></svg>';
+    const network='<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="5" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="19" r="2"/><path d="m7 6 10 0M6 7l5 10m7-9-5 9"/></svg>';
+    const chart='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M6 16v-4m6 4V6m6 10v-7"/></svg>';
+    return '<main class="ce-preload" data-stage="'+stage+'" aria-label="Preparación de Qlik Studio" aria-busy="true">'+
+      '<div class="ce-preload-glow ce-preload-glow-a" aria-hidden="true"></div>'+
+      '<div class="ce-preload-glow ce-preload-glow-b" aria-hidden="true"></div>'+
+      '<section class="ce-preload-center">'+
+        '<header class="ce-preload-brand"><img src="assets/colanta-logo.svg" alt="Colanta" width="54" height="54"><div><strong>QLIK STUDIO</strong><span>DATA INTELLIGENCE EXPERIENCE</span></div></header>'+
+        '<div class="ce-preload-flow" aria-hidden="true">'+
+          node('FUENTES','Datos',database)+
+          '<div class="ce-preload-link"><span class="ce-preload-link-beam"></span></div>'+
+          node('MODELO','Motor asociativo',network)+
+          '<div class="ce-preload-link ce-preload-link-late"><span class="ce-preload-link-beam"></span></div>'+
+          node('ANALÍTICA','Decisiones',chart)+
+        '</div>'+
+        '<div class="ce-preload-content" role="status" aria-live="polite" aria-atomic="true">'+
+          '<div class="ce-preload-live"><span class="ce-preload-live-dot" aria-hidden="true"></span><span id="ce-preload-step">INICIALIZANDO ENTORNO</span></div>'+
+          '<h1 id="ce-preload-title">Preparando tu espacio</h1>'+
+          '<p id="ce-preload-desc">Comprobando tu sesión de forma segura.</p>'+
+        '</div>'+
+        '<div class="ce-preload-progress" aria-hidden="true"><div class="ce-preload-progress-shimmer"></div><div class="ce-preload-progress-fill" id="ce-preload-progress-fill"></div></div>'+
+        '<div class="ce-preload-milestones" aria-label="Etapas de preparación">'+
+          '<span data-phase="session">Acceso</span>'+
+          '<span data-phase="records">Resultados</span>'+
+          '<span data-phase="assets">Módulos y laboratorios</span>'+
+        '</div>'+
+      '</section>'+
+      '<footer class="ce-preload-footer">QLIK STUDIO · COLANTA</footer>'+
+    '</main>';
+  }
+  function setLoadingStage(stage,done=0,total=1){
+    const root=document.querySelector('.ce-preload');
+    if(!root)return;
+    const info={
+      session:['VERIFICANDO ACCESO','Comprobando tu acceso','Validando tu sesión de forma segura.'],
+      records:['SINCRONIZANDO RESULTADOS','Recuperando tu progreso','Consultando tus evaluaciones y resultados guardados.'],
+      assets:['PREPARANDO RECURSOS','Preparando tu espacio','Organizando contenidos, laboratorios y evaluaciones.'],
+      ready:['ABRIENDO QLIK STUDIO','Todo está preparado','Activando tu experiencia de aprendizaje.']
+    }[stage]||['PREPARANDO ENTORNO','Preparando tu espacio','Cargando recursos.'];
+    root.dataset.stage=stage;
+    const step=root.querySelector('#ce-preload-step'),title=root.querySelector('#ce-preload-title'),desc=root.querySelector('#ce-preload-desc');
+    if(step)step.textContent=info[0];
+    if(title)title.textContent=info[1];
+    if(desc)desc.textContent=info[2];
+    const bar=root.querySelector('#ce-preload-progress-fill');
+    if(bar){
+      const fraction=Math.max(0,Math.min(1,done/Math.max(1,total)));
+      bar.style.width=stage==='assets'?(fraction*100)+'%':stage==='ready'?'100%':'0%';
+    }
+  }
+  function showLoading(stage='session'){
+    document.body.className='ce-login-body ce-is-preparing';
+    document.body.innerHTML=loadingMarkup(stage);
+    setLoadingStage(stage);
+  }
+
   function premiumLoginMarkup(info=''){
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const eye='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
@@ -175,18 +234,22 @@
     });
   }
   async function enter(){
-    document.body.className='ce-login-body';
-    document.body.innerHTML='<div class="ce-loading"><div class="ce-loading-icon">✓</div><h2>Preparando tu espacio</h2><p>Cargando módulos y evaluaciones.</p></div>';
+    showLoading('records');
     const result=await fetch('/api/assessments',{credentials:'same-origin',cache:'no-store'});
     if(!result.ok)throw new Error('No se pudieron consultar las evaluaciones');
     const saved=await result.json();
     window.ColantaCurrentUser=user;
+    setLoadingStage('assets',0,scripts.length);
     if(!initialized){
-      for(const script of scripts)await load(script);
+      for(let i=0;i<scripts.length;i++){
+        await load(scripts[i]);
+        setLoadingStage('assets',i+1,scripts.length);
+      }
       initialized=true;
-    }
+    }else setLoadingStage('assets',scripts.length,scripts.length);
     window.ColantaEvaluation?.setup(saved);
     window.COLANTA_SYNC_ASSESSMENTS?.(saved.summary);
+    setLoadingStage('ready');
     attachAccount();
   }
   function attachAccount(){
@@ -264,8 +327,7 @@
     }catch(e){node.querySelector('.ce-modal-content').innerHTML='<p class="ce-login-message">'+esc(e.message)+'</p>';}
   }
   async function start(){
-    document.body.className='ce-login-body';
-    document.body.innerHTML='<div class="ce-loading"><h2>Qlik Studio · Colanta</h2><p>Comprobando acceso...</p></div>';
+    showLoading('session');
     try{
       const response=await fetch('/api/auth/me',{credentials:'same-origin',cache:'no-store'});
       if(response.status===401)return loginPage();
