@@ -9,7 +9,7 @@
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v=9.2';
+      tag.src=src+'?v='+(src==='qlik-guided-v8.js'?'12.6':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
