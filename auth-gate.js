@@ -186,6 +186,7 @@
       initialized=true;
     }
     window.ColantaEvaluation?.setup(saved);
+    window.COLANTA_SYNC_ASSESSMENTS?.(saved.summary);
     attachAccount();
   }
   function attachAccount(){
