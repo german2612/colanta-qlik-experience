@@ -57,6 +57,7 @@
     const result=await fetch('/api/assessments',{credentials:'same-origin',cache:'no-store'});
     if(!result.ok)throw new Error('No se pudieron consultar las evaluaciones');
     const saved=await result.json();
+    window.ColantaCurrentUser=user;
     if(!initialized){
       for(const script of scripts)await load(script);
       initialized=true;
