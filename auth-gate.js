@@ -47,7 +47,7 @@
         form.querySelector('[name="password"]').value='';
         user=payload.user;
         await enter();
-      }catch(e){msg.hidden=false;msg.textContent=e.message||'Error al ingresar';}
+      }catch(e){loginPage(e.message||'Error al ingresar');}
       finally{button.disabled=false;button.textContent='Ingresar a la aplicación →';}
     });
   }
