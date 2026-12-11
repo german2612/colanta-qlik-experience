@@ -1,5 +1,21 @@
 # Qlik Studio · Colanta
 
+## Novedades del recorrido interactivo · versión 13
+
+La ruta guiada mantiene los seis módulos y el recorrido **Detectar → Comprender → Intervenir → Verificar**, con dos cambios en profundidad:
+
+- **Intervenir:** seis laboratorios técnicos nuevos. Cada módulo presenta un incidente Qlik, tres decisiones configurables, ejemplos de Qlik Script, consecuencias calculadas con datos sintéticos y **tres pruebas de aceptación**. La ruta no avanza hasta que se ejecutan y se superan las pruebas. Estas simulaciones son educativas y no ejecutan el motor Qlik Engine.
+- **Verificar:** examen integral de **10 preguntas por módulo (60 en total)**, incluidas 23 preguntas que incorporan fragmentos de código. Las preguntas evalúan los seis fundamentos reales de cada módulo. Cada respuesta correcta vale 10 puntos, la aprobación requiere 80/100, y la calificación se realiza exclusivamente en el servidor.
+- **Persistencia:** Neon conserva los intentos, puntuaciones, criterios y resultados por participante. Las evaluaciones del formato anterior se mantienen en el historial, pero no certifican las evaluaciones v13.
+- **Presentación:** Powered by GPStrategy by Mercanza se dispone centrado debajo del progreso, con el texto encima del logotipo. La documentación oficial Qlik permanece plegada hasta que el participante decide consultarla.
+
+Componentes: `qlik-lab-v13.js`, `assessment-v13.js`, `qlik-v13.css`, `lib/assessment-bank-v13.js`, `lib/grading.js` y `api/assessments.js`.
+
+El servidor expone el banco público de preguntas (sin claves de corrección) por medio del GET autenticado `/api/assessments?catalog=1` y valida el examen mediante POST `/api/assessments`.
+
+> El apartado siguiente describe la arquitectura de autenticación original de la versión 9.2, conservada para referencia histórica.
+
+
 Aplicación interactiva de **buenas prácticas de desarrollo en Qlik Sense** con un recorrido didáctico basado en un mismo caso comercial ficticio.
 
 ## Acceso y evaluación multiusuario (versión 9.2)
