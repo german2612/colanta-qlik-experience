@@ -1,5 +1,18 @@
 # Qlik Studio · Colanta
 
+## Ruta vigente · versión 17.0 (tres etapas)
+
+El recorrido de cada uno de los seis módulos es exclusivamente **Detectar → Comprender → Verificar**.
+
+- **Detectar:** presenta el problema empresarial y la pregunta que orienta el análisis.
+- **Comprender:** explica seis fundamentos por módulo, sus patrones Qlik, comparaciones de código y documentación oficial plegable.
+- **Verificar:** contiene el examen individual de **10 preguntas por módulo (60 en total)**, con calificación del servidor, aprobación desde 80/100 y registro de intentos en Neon.
+
+Se ha **eliminado Intervenir** de la interfaz, navegación, progresión y carga de recursos. Las aplicaciones abren Verificar directamente después de Comprender. Los avances de versiones anteriores se migran: paso antiguo 2 (Intervenir) → Comprender; paso antiguo 3 (Verificar) → Verificar. Se conservan los estados de aprobación y resultados del examen. La implementación del antiguo taller permanece en el historial de GitHub, pero **no se ejecuta ni se carga**.
+
+> Las secciones de versiones 16.1 y anteriores que siguen en este README documentan diseños históricos y no describen el flujo activo.
+
+
 ## Ruta pedagógica v16.1: Intervenir ≠ Verificar
 
 Las cuatro etapas conservan **Detectar → Comprender → Intervenir → Verificar**, pero los dos últimos pasos tienen objetivos y mecanismos diferentes:
