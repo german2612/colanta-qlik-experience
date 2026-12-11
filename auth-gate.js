@@ -26,7 +26,7 @@
       <div class="ce-hero-light" aria-hidden="true"><i></i><i></i></div>
       <div class="ce-hero-mesh" aria-hidden="true"></div>
       <header class="ce-hero-brand">
-        <img class="ce-brand-colanta" src="assets/colanta-logo.svg?v=12.0" alt="Colanta" width="184" height="142">
+        <img class="ce-brand-colanta" src="assets/colanta-logo.svg?v=12.2" alt="Colanta" width="184" height="142">
         <span class="ce-brand-separator" aria-hidden="true"></span>
         <div class="ce-brand-title"><strong>QLIK STUDIO</strong><span>Data Intelligence Experience</span></div>
       </header>
@@ -105,6 +105,9 @@
           </g>
         </svg>
       </div>
+      <footer class="ce-hero-footer" aria-label="Desarrollado por GPStrategy">
+        <div class="ce-hero-powered"><span>Powered by</span><img src="assets/gpstrategy-logo.svg?v=12.2" width="190" height="45" alt="GPStrategy"></div>
+      </footer>
     </section>
     <section class="ce-login-right ce-access-panel">
       <div class="ce-access-ambient" aria-hidden="true"></div>
@@ -126,7 +129,7 @@
           <span class="ce-button-arrow">${arrow}</span>
           <span class="ce-button-spinner" aria-hidden="true"></span>
         </button>
-        <div class="ce-powered-v12"><span>Powered by</span><img src="assets/gpstrategy-logo.svg?v=12.0" width="190" height="45" alt="GPStrategy"></div>
+        
       </form>
     </section>
   </div>`;
