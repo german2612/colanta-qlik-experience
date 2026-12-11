@@ -1,5 +1,17 @@
 # Qlik Studio · Colanta
 
+## Ruta pedagógica v16.1: Intervenir ≠ Verificar
+
+Las cuatro etapas conservan **Detectar → Comprender → Intervenir → Verificar**, pero los dos últimos pasos tienen objetivos y mecanismos diferentes:
+
+- **Intervenir — taller de construcción:** seis estaciones prácticas (una por módulo), con **18 fragmentos editables** en total. El participante corrige Qlik Script, expresiones de objeto o configuraciones UX; consulta pistas y ejecuta **53 criterios de revisión estructural**. No hay opciones de respuesta A/B ni calificación numérica. La revisión detecta patrones de texto, **no ejecuta el Qlik Engine**. Los borradores se almacenan localmente bajo la clave de taller v16, separada de las evaluaciones.
+- **Verificar — examen de transferencia:** conserva **10 preguntas por módulo** (60 en total), con respuesta individual, calificación del lado del servidor y registro de intentos en Neon. Se adaptaron **12 preguntas** a situaciones diferentes de las trabajadas en el taller. Se aprueba desde **80/100**. Los resultados existentes permanecen en la base de datos.
+
+El botón del final del taller lleva al examen únicamente después de que los tres fragmentos cumplan la revisión estructural. La implementación vive en `qlik-lab-v16.js` y `qlik-practice-v16.css`; el examen continúa en `assessment-v13.js` y `lib/assessment-bank-v13.js` por compatibilidad con los intentos guardados.
+
+**Límite:** los comprobadores por expresiones regulares no validan la totalidad de la sintaxis ni el comportamiento del Qlik Engine. Antes de tratar los ejemplos como patrones productivos deben ejecutarse y conciliarse en un entorno Qlik real.
+
+
 ## Auditoría de ejemplos Qlik Sense · versión 15 (11/12/2026)
 
 Se auditaron los **36 ejemplos de los seis módulos** con un criterio orientado a participantes de nivel intermedio-alto.
