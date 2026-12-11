@@ -96,7 +96,13 @@ const root=`<div class="qs-app">
   <div id="qs-frame" class="qs-frame"></div>
  </div>
  </div>`;
-document.body.innerHTML=root;
+// Preserve the animated preparation screen until authentication and curriculum initialization finish.
+const preparationScreen=document.querySelector('.ce-preload');
+if(preparationScreen){
+ document.body.insertAdjacentHTML('beforeend',root);
+ const stagedApp=document.body.querySelector('.qs-app');
+ if(stagedApp)stagedApp.style.display='none';
+}else document.body.innerHTML=root;
 function sidebar(){
  const nav=document.getElementById("qs-modules");
  nav.innerHTML=names.map((n,i)=>`<button type="button" class="qs-nav ${!state.home&&state.unit===i?"is-active":""}" data-a="jump" data-v="${i}" ${!state.home&&state.unit===i?'aria-current="step"':""}><span class="qs-nav-index">${state.completed[i]?icon("check",16):String(i+1).padStart(2,"0")}</span><span class="qs-nav-label"><b>${n}</b><small>${state.completed[i]?"Mejora aplicada":i===state.unit&&!state.home?"En desarrollo":"Por explorar"}</small></span></button>`).join("");
