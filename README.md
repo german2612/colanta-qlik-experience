@@ -1,5 +1,14 @@
 # Qlik Studio · Colanta
 
+## Banco de evaluación revisado · versión 17.4 (11/12/2026)
+
+Se reescribieron las alternativas y se verificaron las **60 preguntas** del examen (10 por cada uno de los seis módulos). Las respuestas incorrectas ahora son distractores técnicos plausibles, centrados en errores reales de diseño, granularidad, cargas incrementales, expresiones, rendimiento, seguridad y experiencia de usuario. Se ajustaron algunos enunciados y fragmentos para evitar respuestas ambiguas. El banco mantiene **27 preguntas con fragmentos de código** y la distribución de la opción correcta equilibrada (15 A, 15 B, 15 C y 15 D).
+
+Se conservan las claves e identificadores de pregunta, la evaluación en el servidor, la aprobación en **80/100** y el historial de notas/intentos de Neon. Los borradores incompletos del examen usan un nuevo espacio de almacenamiento local (`colanta-exam-v13-advanced-20261211-*`) para impedir que respuestas seleccionadas con las alternativas antiguas se envíen de forma accidental. Las evaluaciones previas no se eliminan ni se recalculan.
+
+Verificaciones: 60 IDs únicos, 4 opciones distintas por pregunta, catálogo público sin respuestas correctas, 10 preguntas por módulo, coherencia de puntajes con 100/80/70, sintaxis JavaScript y versión de archivos actualizada. La redacción fue contrastada con conceptos documentados por Qlik, pero **no se ejecutaron scripts de ejemplo en Qlik Engine**.
+
+
 ## Ruta vigente · versión 17.0 (tres etapas)
 
 El recorrido de cada uno de los seis módulos es exclusivamente **Detectar → Comprender → Verificar**.
