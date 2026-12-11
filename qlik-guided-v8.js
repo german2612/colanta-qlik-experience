@@ -207,7 +207,7 @@ function codeEditor(file,annotated,mode,activeLine,markers=[]){
   <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span>${btn("techCopy",`${icon("file",13)} Copiar`,mode,"qs-code-copy")}</div>
   <div class="qs-code-scroll" tabindex="0" aria-label="Código ${mode==="risk"?"para revisar":"propuesto"}">
    <div class="qs-code-lines">${lines.map((line,i)=>{const n=i+1;const marked=markers.includes(n);const focused=activeLine===n;return `<div class="qs-code-line ${marked?"qs-has-finding":""} ${focused?"qs-line-active":""}"><span class="qs-line-number">${String(n).padStart(2,"0")}</span><span class="qs-line-source">${codeTokens(line)||" "}</span><span class="qs-line-marker">${marked?"●":""}</span></div>`}).join("")}</div>
-  </div><div class="qs-code-editor-bottom"><span>REVISIÓN TÉCNICA DEL EJEMPLO</span><span>${mode==="risk"?"Puntos de revisión señalados":"Implementación por etapas"}</span></div>
+  </div>
  </div>`;
 }
 
@@ -238,11 +238,12 @@ function codeWorkshop(){
  if(mode==="risk")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${riskEditor}</div><aside class="qs-tech-inspector">${riskInfo}</aside></div>`;
  if(mode==="proposal")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${solutionEditor}</div><aside class="qs-tech-inspector">${stepInfo}</aside></div>`;
  if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}</div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}</div></div><div class="qs-tech-compare-notes"><span>El cambio importante no es escribir más líneas, sino proteger la granularidad, la integridad y la trazabilidad del caso.</span></div>`;
- return `<section class="qs-technical-workbench" aria-label="Laboratorio técnico Qlik">
- <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-kicker">${data.kind==="Diseño UX"?"DISEÑO DEL FUNDAMENTO":data.kind==="Expresión de objeto"?"EXPRESIÓN DEL FUNDAMENTO":"CÓDIGO DEL FUNDAMENTO"} · ${escapeHtml(data.badge)}</span><h3>${data.detailed?"Analicemos la implementación":data.kind==="Diseño UX"?"Audita el diseño en Qlik Sense":data.kind==="Expresión de objeto"?"Analiza la expresión en Qlik Sense":"Revisa el ejemplo en Qlik Script"}</h3><p>${escapeHtml(data.context)}</p></div><span class="qs-tech-kind">${escapeHtml(data.kind)}</span></div>
+ const exampleTitle=data.kind==="Diseño UX"?"Ejemplo de diseño en Qlik Sense":data.kind==="Expresión de objeto"?"Ejemplo de expresión Qlik":"Ejemplo de script Qlik";
+ return `<section class="qs-technical-workbench" aria-label="Ejemplo técnico Qlik">
+ <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-understand-section-index" aria-hidden="true">02</span><div class="qs-tech-title-content"><span class="qs-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3><p>${escapeHtml(data.context)}</p></div></div></div>
  ${data.assumption?`<div class="qs-tech-assumption"><strong>SUPUESTOS Y ALCANCE DEL EJEMPLO</strong><p>${escapeHtml(data.assumption)}</p></div>`:""}
  <div class="qs-tech-workspace">
- <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","01 · Identificar riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","02 · Analizar propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","03 · Comparar","compare",mode==="compare"?"selected":"")}</div><div class="qs-tech-toolbar-helper">${mode==="risk"?"Revisa el código antes de corregirlo":mode==="proposal"?"Explora los archivos y las decisiones de implementación":"Contrasta ambas estrategias"}</div></div>
+ <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","Riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","Propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","Comparar","compare",mode==="compare"?"selected":"")}</div><div class="qs-tech-toolbar-helper">${mode==="risk"?"Revisa el código antes de corregirlo":mode==="proposal"?"Explora los archivos y las decisiones de implementación":"Contrasta ambas estrategias"}</div></div>
  ${body}
  </div>
  </section>`;
@@ -264,7 +265,7 @@ function officialDocs(){
  return `<details class="qs-topic-sources qs-understand-card qs-understand-card--docs" data-module="${state.unit}" data-concept="${state.selectedConcept}">
  <summary class="qs-topic-sources-toggle qs-understand-section-head">
    <span class="qs-understand-section-index" aria-hidden="true">03</span>
-   <span class="qs-topic-toggle-title qs-understand-section-copy"><span class="qs-understand-section-kicker">CONSULTA OPCIONAL</span><strong>Documentación oficial Qlik</strong><small>Amplía el fundamento con enlaces de la documentación oficial.</small></span>
+   <span class="qs-topic-toggle-title qs-understand-section-copy"><strong>Documentación oficial Qlik</strong></span>
    <span class="qs-topic-toggle-actions"><span class="qs-topic-toggle-count">${docs.length} recursos</span><span class="qs-topic-toggle-caption">Consultar enlaces</span><span class="qs-topic-toggle-chevron" aria-hidden="true">${icon("arrow",17)}</span></span>
  </summary>
  <div class="qs-topic-sources-content">
@@ -280,16 +281,13 @@ function conceptLibrary(){return updatedConceptLibrary();}
 function updatedConceptLibrary(){
  const concepts=unit().concepts;
  const c=concepts[state.selectedConcept]||concepts[0];
- const technicalKind=technicalData().kind;
- const exampleTitle=technicalKind==="Diseño UX"?"Ejemplo de diseño en Qlik Sense":technicalKind==="Expresión de objeto"?"Ejemplo de expresión Qlik":"Ejemplo de script Qlik";
  return `<div class="qs-fundamentals">
- <div class="qs-fundamentals-top"><div><span class="qs-kicker">COMPRENDER · ${escapeHtml(names[state.unit].toUpperCase())}</span><h2>Del fundamento al ejemplo y su documentación.</h2><p>Explora cada uno de los seis temas a través de tres secciones claramente diferenciadas.</p></div><span class="qs-fundamentals-count">06 FUNDAMENTOS</span></div>
- <div class="qs-understand-section-guide" aria-label="Secciones del aprendizaje"><span><b>01</b> Fundamentos</span><span><b>02</b> Ejemplo técnico</span><span><b>03</b> Documentación Qlik</span></div>
  <article class="qs-concept-unified">
  <section class="qs-understand-card qs-understand-card--foundation" aria-labelledby="qs-understand-heading-foundations">
  <header class="qs-understand-section-head">
    <span class="qs-understand-section-index" aria-hidden="true">01</span>
-   <div class="qs-understand-section-copy"><span class="qs-understand-section-kicker">BASE CONCEPTUAL</span><h3 id="qs-understand-heading-foundations">Fundamentos</h3><p>Selecciona un tema y comprende el riesgo, la buena práctica y su aplicación.</p></div>
+   <div class="qs-understand-section-copy"><h3 id="qs-understand-heading-foundations">Fundamentos</h3></div>
+   <span class="qs-understand-section-count">06 temas</span>
  </header>
  <div class="qs-fundamentals-nav" role="tablist" aria-label="Fundamentos de ${escapeHtml(names[state.unit])}">
  ${concepts.map((x,i)=>btn("concept",`<span class="qs-fundamental-num">${String(i+1).padStart(2,"0")}</span><span class="qs-fundamental-name">${escapeHtml(x.title)}</span><span class="qs-fundamental-indicator">${i===state.selectedConcept?"●":"↗"}</span>`,i,`qs-fundamental-button ${i===state.selectedConcept?"selected":""}`)).join("")}
@@ -301,10 +299,6 @@ function updatedConceptLibrary(){
  </div>
  </section>
  <section class="qs-understand-card qs-understand-card--example" aria-labelledby="qs-understand-heading-example">
- <header class="qs-understand-section-head">
-   <span class="qs-understand-section-index" aria-hidden="true">02</span>
-   <div class="qs-understand-section-copy"><span class="qs-understand-section-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3><p>Identifica el riesgo, analiza la solución y compara los dos enfoques.</p></div>
- </header>
  ${codeWorkshop()}
  </section>
  ${officialDocs()}
