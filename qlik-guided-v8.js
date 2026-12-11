@@ -261,9 +261,10 @@ function officialDocs(){
  <span class="qs-topic-doc-title"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.description)}</small></span>
  <span class="qs-topic-doc-arrow">↗</span>
  </a>`;
- return `<details class="qs-topic-sources" data-module="${state.unit}" data-concept="${state.selectedConcept}">
- <summary class="qs-topic-sources-toggle">
-   <span class="qs-topic-toggle-title">${icon("book",18)}<strong>DOCUMENTACIÓN OFICIAL QLIK</strong></span>
+ return `<details class="qs-topic-sources qs-understand-card qs-understand-card--docs" data-module="${state.unit}" data-concept="${state.selectedConcept}">
+ <summary class="qs-topic-sources-toggle qs-understand-section-head">
+   <span class="qs-understand-section-index" aria-hidden="true">03</span>
+   <span class="qs-topic-toggle-title qs-understand-section-copy"><span class="qs-understand-section-kicker">CONSULTA OPCIONAL</span><strong>Documentación oficial Qlik</strong><small>Amplía el fundamento con enlaces de la documentación oficial.</small></span>
    <span class="qs-topic-toggle-actions"><span class="qs-topic-toggle-count">${docs.length} recursos</span><span class="qs-topic-toggle-caption">Consultar enlaces</span><span class="qs-topic-toggle-chevron" aria-hidden="true">${icon("arrow",17)}</span></span>
  </summary>
  <div class="qs-topic-sources-content">
@@ -279,18 +280,33 @@ function conceptLibrary(){return updatedConceptLibrary();}
 function updatedConceptLibrary(){
  const concepts=unit().concepts;
  const c=concepts[state.selectedConcept]||concepts[0];
+ const technicalKind=technicalData().kind;
+ const exampleTitle=technicalKind==="Diseño UX"?"Ejemplo de diseño en Qlik Sense":technicalKind==="Expresión de objeto"?"Ejemplo de expresión Qlik":"Ejemplo de script Qlik";
  return `<div class="qs-fundamentals">
- <div class="qs-fundamentals-top"><div><span class="qs-kicker">LOS FUNDAMENTOS DE ${escapeHtml(names[state.unit].toUpperCase())}</span><h2>Comprende cada decisión y aplícala en el código.</h2><p>Selecciona un fundamento para revisar su explicación, la situación de negocio y su implementación en Qlik Sense.</p></div><span class="qs-fundamentals-count">06 FUNDAMENTOS</span></div>
+ <div class="qs-fundamentals-top"><div><span class="qs-kicker">COMPRENDER · ${escapeHtml(names[state.unit].toUpperCase())}</span><h2>Del fundamento al ejemplo y su documentación.</h2><p>Explora cada uno de los seis temas a través de tres secciones claramente diferenciadas.</p></div><span class="qs-fundamentals-count">06 FUNDAMENTOS</span></div>
+ <div class="qs-understand-section-guide" aria-label="Secciones del aprendizaje"><span><b>01</b> Fundamentos</span><span><b>02</b> Ejemplo técnico</span><span><b>03</b> Documentación Qlik</span></div>
+ <article class="qs-concept-unified">
+ <section class="qs-understand-card qs-understand-card--foundation" aria-labelledby="qs-understand-heading-foundations">
+ <header class="qs-understand-section-head">
+   <span class="qs-understand-section-index" aria-hidden="true">01</span>
+   <div class="qs-understand-section-copy"><span class="qs-understand-section-kicker">BASE CONCEPTUAL</span><h3 id="qs-understand-heading-foundations">Fundamentos</h3><p>Selecciona un tema y comprende el riesgo, la buena práctica y su aplicación.</p></div>
+ </header>
  <div class="qs-fundamentals-nav" role="tablist" aria-label="Fundamentos de ${escapeHtml(names[state.unit])}">
  ${concepts.map((x,i)=>btn("concept",`<span class="qs-fundamental-num">${String(i+1).padStart(2,"0")}</span><span class="qs-fundamental-name">${escapeHtml(x.title)}</span><span class="qs-fundamental-indicator">${i===state.selectedConcept?"●":"↗"}</span>`,i,`qs-fundamental-button ${i===state.selectedConcept?"selected":""}`)).join("")}
  </div>
- <article class="qs-concept-unified">
  <div class="qs-concept-lesson"><div class="qs-concept-path"><span>FUNDAMENTO ${String(state.selectedConcept+1).padStart(2,"0")} / 06</span><span>${escapeHtml(c.eyebrow)}</span></div>
  <h2>${escapeHtml(c.title)}</h2><p class="qs-concept-explanation">${escapeHtml(c.what)}</p>
  <div class="qs-concept-principles"><section><div class="qs-principle-label risk">${icon("info",16)} QUÉ DEBEMOS EVITAR</div><p>${escapeHtml(c.risk)}</p></section><section><div class="qs-principle-label positive">${icon("check",16)} BUENA PRÁCTICA</div><p>${escapeHtml(c.decision)}</p></section></div>
  <div class="qs-concept-application"><div><span>ASÍ SE VE EN EL CASO COMERCIAL</span><p>${escapeHtml(c.example)}</p></div><div class="qs-concept-application-icon">${icon("arrow",23)}</div></div>
  </div>
+ </section>
+ <section class="qs-understand-card qs-understand-card--example" aria-labelledby="qs-understand-heading-example">
+ <header class="qs-understand-section-head">
+   <span class="qs-understand-section-index" aria-hidden="true">02</span>
+   <div class="qs-understand-section-copy"><span class="qs-understand-section-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3><p>Identifica el riesgo, analiza la solución y compara los dos enfoques.</p></div>
+ </header>
  ${codeWorkshop()}
+ </section>
  ${officialDocs()}
  </article>
  </div>`;
