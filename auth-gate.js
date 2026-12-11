@@ -15,25 +15,89 @@
       document.head.appendChild(tag);
     });
   }
+  function premiumLoginMarkup(info=''){
+ const arrow='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>';
+ const user='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>';
+ const lock='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><path d="M12 14v3"/></svg>';
+ const eye='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg>';
+ const shield='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 4.5 5.5v5.6c0 5 3.3 8.7 7.5 10.9 4.2-2.2 7.5-5.9 7.5-10.9V5.5L12 2Z"/><path d="m9 12 2 2 4-4"/></svg>';
+ const escaped=String(info??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ return `<div class="ce-login-layout ce-login-v10">
+  <section class="ce-login-left" id="ce-login-hero" aria-label="Qlik Studio Colanta">
+   <div class="ce-cinematic-bg" aria-hidden="true">
+    <div class="ce-aurora ce-aurora-one"></div><div class="ce-aurora ce-aurora-two"></div>
+    <div class="ce-perspective-grid"></div><div class="ce-light-sweep"></div>
+    <div class="ce-data-streak ce-streak-one"></div><div class="ce-data-streak ce-streak-two"></div><div class="ce-data-streak ce-streak-three"></div>
+    <div class="ce-spark-field"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div class="ce-data-universe">
+     <div class="ce-universe-halo"></div><div class="ce-universe-orbit ce-orbit-one"></div><div class="ce-universe-orbit ce-orbit-two"></div><div class="ce-universe-orbit ce-orbit-three"></div>
+     <div class="ce-universe-axis"></div><div class="ce-universe-core"><div class="ce-core-icon">Q</div><span>QLIK</span><small>DATA ENGINE</small></div>
+     <div class="ce-universe-node ce-node-erp"><span class="ce-node-led"></span>ERP <small>ORIGEN</small></div>
+     <div class="ce-universe-node ce-node-qvd"><span class="ce-node-led"></span>QVD <small>CAPA DE DATOS</small></div>
+     <div class="ce-universe-node ce-node-analytics"><span class="ce-node-led"></span>BI <small>ANALÍTICA</small></div>
+     <div class="ce-universe-readout"><span><i></i> ARQUITECTURA ASOCIATIVA</span><strong>DATOS → CONOCIMIENTO</strong><div class="ce-readout-bars"><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b><b></b></div></div>
+    </div>
+   </div>
+   <div class="ce-login-brand">
+    <div class="ce-logo-stage"><div class="ce-logo-aura"></div><img class="ce-colanta-logo" src="assets/colanta-logo.svg" alt="Colanta" width="220" height="162"></div>
+    <div class="ce-brand-line" aria-hidden="true"></div><div class="ce-brand-names"><strong>QLIK STUDIO</strong><span>ANALÍTICA · COLANTA</span></div>
+   </div>
+   <main class="ce-hero-content">
+    <div class="ce-login-kicker"><i></i><span>EXPERIENCIA INTERACTIVA DE DESARROLLO</span></div>
+    <h1><span class="ce-title-line">Buenas prácticas</span><span class="ce-title-line">en <em>Qlik Sense.</em></span></h1>
+    <div class="ce-title-accent" aria-hidden="true"><span></span><i></i></div>
+    <p>Comprende los fundamentos, experimenta con datos y demuestra tu criterio técnico en una experiencia creada para Colanta.</p>
+    <div class="ce-login-features"><span><b>01</b> Explora</span><span><b>02</b> Experimenta</span><span><b>03</b> Demuestra</span></div>
+   </main>
+   <footer class="ce-login-foot"><span><i class="ce-foot-indicator"></i> COLANTA <b>×</b> GPSTRATEGY</span><span class="ce-foot-system">QLIK STUDIO / LEARNING EXPERIENCE</span></footer>
+  </section>
+  <section class="ce-login-right">
+   <div class="ce-right-atmosphere" aria-hidden="true"><i></i><i></i><i></i></div>
+   <div class="ce-right-topline"><span class="ce-right-topline-signal"></span><span>ENTORNO DE APRENDIZAJE</span><span>·</span><span>ACCESO PERSONAL</span></div>
+   <form id="ce-login-form" class="ce-login-card">
+    <div class="ce-login-form-header"><div class="ce-login-form-overline"><span class="ce-login-overline-dot"></span> TU ESPACIO DE TRABAJO</div><div class="ce-access-symbol" aria-hidden="true">${shield}</div></div>
+    <h2>Bienvenido a<br><span>Qlik Studio.</span></h2>
+    <p>Ingresa tus credenciales para continuar con las prácticas y guardar tus resultados.</p>
+    <div class="ce-form-divider"><span>IDENTIFICACIÓN</span><i></i></div>
+    <label class="ce-credential-label" for="ce-username">Usuario<div class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Escribe tu usuario" required maxlength="64"/></div></label>
+    <label class="ce-credential-label" for="ce-password">Contraseña<div class="ce-input-shell">${lock}<input id="ce-password" name="password" autocomplete="current-password" type="password" placeholder="Ingresa tu contraseña" required maxlength="128"/><button type="button" id="ce-toggle-password" class="ce-show-password" aria-label="Mostrar contraseña" aria-pressed="false">${eye}</button></div></label>
+    <div id="ce-login-error" class="ce-login-message" role="alert" ${!info?'hidden':''}>${escaped}</div>
+    <button type="submit" id="ce-login-submit" class="ce-submit-login"><span>Ingresar a Qlik Studio</span>${arrow}</button>
+    <div class="ce-login-secure">${shield}<span>Acceso privado. Tus actividades y calificaciones se guardan en tu cuenta.</span></div>
+   </form>
+   <div class="ce-right-bottom"><span>COLANTA · GPSTRATEGY</span><span>FORMACIÓN EN QLIK SENSE</span></div>
+  </section>
+ </div>`;
+}
   function loginPage(info=''){
     document.title='Ingreso · Qlik Studio Colanta';
     document.body.className='ce-login-body';
-    document.body.innerHTML='<div class="ce-login-layout"><section class="ce-login-left">'+
-      '<div class="ce-login-brand"><img src="assets/colanta-logo.svg" alt="Colanta" /><span>QLIK STUDIO</span></div>'+
-      '<div><span class="ce-login-kicker">PLATAFORMA DE DESARROLLO Y EVALUACIÓN</span><h1>Buenas prácticas<br>en Qlik Sense<span>.</span></h1>'+
-      '<p>Analiza situaciones comerciales, construye soluciones y demuestra tus conocimientos mediante ejercicios prácticos.</p>'+
-      '<div class="ce-login-features"><span>6 temas técnicos</span><span>Ejercicios interactivos</span><span>Resultados individuales</span></div></div>'+
-      '<p class="ce-login-foot">COLANTA · GPSTRATEGY</p></section>'+
-      '<section class="ce-login-right"><form id="ce-login-form" class="ce-login-card">'+
-      '<span class="ce-login-overline">BIENVENIDO</span><h2>Accede a tu espacio</h2>'+
-      '<p>Ingresa las credenciales asignadas para acceder a la aplicación y registrar tu evaluación.</p>'+
-      '<label>Usuario<input name="username" autocomplete="username" autocapitalize="characters" spellcheck="false" placeholder="Tu usuario" required maxlength="64" /></label>'+
-      '<label>Contraseña<input name="password" autocomplete="current-password" type="password" placeholder="Tu contraseña" required maxlength="128" /></label>'+
-      '<div id="ce-login-error" class="ce-login-message" role="alert" '+(!info?'hidden':'')+'>'+esc(info)+'</div>'+
-      '<button type="submit" id="ce-login-submit">Ingresar a la aplicación →</button>'+
-      '<div class="ce-login-undertext">Tus respuestas y evaluaciones quedan vinculadas únicamente a tu usuario.</div>'+
-      '</form></section></div>';
+    document.body.innerHTML=premiumLoginMarkup(info);
     const form=document.getElementById('ce-login-form');
+    const pass=document.getElementById('ce-password');
+    const toggle=document.getElementById('ce-toggle-password');
+    toggle?.addEventListener('click',()=>{
+      const visible=pass.type==='password';
+      pass.type=visible?'text':'password';
+      toggle.setAttribute('aria-pressed',String(visible));
+      toggle.setAttribute('aria-label',visible?'Ocultar contraseña':'Mostrar contraseña');
+      toggle.classList.toggle('is-visible',visible);
+      pass.focus({preventScroll:true});
+    });
+    const hero=document.getElementById('ce-login-hero');
+    if(hero&&window.matchMedia?.('(pointer:fine) and (prefers-reduced-motion: no-preference)')?.matches){
+      let queued=false, dx=0,dy=0;
+      hero.addEventListener('pointermove',e=>{
+        const r=hero.getBoundingClientRect();
+        dx=((e.clientX-r.left)/r.width-.5)*24;
+        dy=((e.clientY-r.top)/r.height-.5)*20;
+        if(!queued){
+          queued=true;
+          requestAnimationFrame(()=>{hero.style.setProperty('--ce-parallax-x',dx.toFixed(1)+'px');hero.style.setProperty('--ce-parallax-y',dy.toFixed(1)+'px');queued=false;});
+        }
+      },{passive:true});
+      hero.addEventListener('pointerleave',()=>{hero.style.setProperty('--ce-parallax-x','0px');hero.style.setProperty('--ce-parallax-y','0px');});
+    }
     form.addEventListener('submit',async event=>{
       event.preventDefault();
       const button=document.getElementById('ce-login-submit');
