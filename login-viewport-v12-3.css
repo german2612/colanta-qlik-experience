@@ -309,3 +309,103 @@ body.ce-login-body{
   }
   .ce-login-v12 .ce-brand-title span{font-size:10.5px}
 }
+
+/* v12.5 — Ordered hero narrative: diagram first, GPStrategy signature after.
+   Explicit grid areas make the visual order independent of legacy row rules. */
+.ce-login-v12 .ce-login-left.ce-hero{
+  grid-template-areas:"brand" "intro" "diagram" "signature";
+  grid-template-rows:auto auto minmax(0,1fr) auto!important;
+  row-gap:clamp(8px,1.35vh,18px)!important;
+}
+.ce-login-v12 .ce-hero-brand{grid-area:brand;}
+.ce-login-v12 .ce-hero-copy{grid-area:intro;}
+.ce-login-v12 .ce-network-stage{
+  grid-area:diagram;
+  align-self:stretch;
+  min-width:0!important;
+  min-height:0!important;
+}
+.ce-login-v12 .ce-hero-footer{
+  grid-area:signature;
+  grid-row:auto!important;
+  min-width:0;
+  justify-self:stretch;
+  align-self:end;
+  margin:0!important;
+  border-top:1px solid rgba(190,237,200,.19);
+}
+.ce-login-v12 .ce-hero-powered{
+  justify-content:flex-start;
+  max-width:100%;
+}
+.ce-login-v12 .ce-hero-powered>img{
+  flex:0 1 auto;
+  min-width:0;
+  object-fit:contain;
+}
+
+/* Portrait and mobile: keep the actual diagram (previous CSS hid it).
+   Prefer natural vertical scrolling when the available height is too short,
+   never clip credentials or the powered-by signature. */
+@media(max-width:760px){
+  body.ce-login-body{
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow-x:hidden!important;
+    overflow-y:auto!important;
+  }
+  .ce-login-v12{
+    height:auto!important;
+    min-height:100dvh!important;
+    max-height:none!important;
+    overflow:visible!important;
+    grid-template-columns:minmax(0,1fr)!important;
+    grid-template-rows:auto auto!important;
+  }
+  .ce-login-v12 .ce-login-left.ce-hero{
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    overflow:hidden!important;
+    grid-template-areas:"brand" "intro" "diagram" "signature";
+    grid-template-rows:auto auto auto auto!important;
+    row-gap:clamp(7px,1.1vh,13px)!important;
+    padding:clamp(10px,1.55vh,17px) clamp(17px,4.5vw,30px) clamp(9px,1.2vh,14px)!important;
+  }
+  .ce-login-v12 .ce-network-stage{
+    display:flex!important;
+    height:auto!important;
+    min-height:0!important;
+    max-height:none!important;
+    aspect-ratio:970/360;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  .ce-login-v12 .ce-network{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    aspect-ratio:970/360;
+  }
+  .ce-login-v12 .ce-hero-footer{
+    grid-row:auto!important;
+    margin:0!important;
+    align-self:end;
+    min-height:clamp(30px,4.4vh,43px)!important;
+    padding-top:clamp(5px,.9vh,9px)!important;
+  }
+  .ce-login-v12 .ce-login-right.ce-access-panel{
+    height:auto!important;
+    max-height:none!important;
+    min-height:0!important;
+    overflow:visible!important;
+  }
+  .ce-login-v12 .ce-access-form{max-height:none!important;}
+}
+@media(max-width:430px){
+  .ce-login-v12 .ce-login-left.ce-hero{row-gap:7px!important;}
+  .ce-login-v12 .ce-hero-copy p{line-height:1.35;}
+  .ce-login-v12 .ce-network-stage{max-width:100%;}
+}
