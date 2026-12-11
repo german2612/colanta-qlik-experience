@@ -173,7 +173,15 @@
         form.querySelector('[name="password"]').value='';
         user=payload.user;
         await enter();
-      }catch(e){loginPage(e.message||'Error al ingresar');}
+      }catch(e){
+        if(!document.body.contains(form)){loginPage(e.message||'Error al ingresar');}
+        else{
+          msg.hidden=false;
+          msg.textContent=e.message||'No fue posible iniciar sesión';
+          const secret=form.querySelector('[name="password"]');
+          if(secret){secret.value='';secret.setAttribute('aria-invalid','true');secret.focus({preventScroll:true});}
+        }
+      }
       finally{button.disabled=false;button.classList.remove('is-loading');button.removeAttribute('aria-busy');}
     });
   }
