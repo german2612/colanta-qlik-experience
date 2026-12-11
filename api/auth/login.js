@@ -4,7 +4,7 @@ export default async function handler(req,res){
  const data=await input(req,res,3000);if(!data)return;
  const username=safeString(data.username,64).toUpperCase();
  const password=typeof data.password==='string'?data.password:'';
- if(!/^[A-Z0-9_.-]{3,64}$/.test(username)||!password||password.length>256)return json(res,400,{error:'Ingresa usuario y contraseña'});
+ if(!/^(?:[A-Z0-9_.-]{3,64}|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})$/i.test(username)||!password||password.length>256)return json(res,400,{error:'Ingresa usuario y contraseña'});
  try{
   const database=sql();
   const ip=String(req.headers['x-forwarded-for']||req.socket?.remoteAddress||'').split(',')[0].trim();
