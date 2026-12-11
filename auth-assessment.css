@@ -144,3 +144,13 @@
 @media(max-width:1250px){.ce-account>span{display:none}.ce-main{grid-template-columns:1fr}.ce-preview{border-left:0;border-top:1px solid #dce9df}}
 @media(max-width:900px){.ce-login-layout{grid-template-columns:1fr}.ce-login-left{min-height:45dvh;gap:35px}.ce-login-right{padding:20px}.ce-login-card{max-width:630px}.ce-account{gap:3px;padding-left:6px}.ce-account button{padding:7px;font-size:9px}}
 @media(max-width:650px){.ce-login-left{padding:24px;min-height:350px}.ce-login-left h1{font-size:37px}.ce-login-brand img{width:63px}.ce-header{grid-template-columns:1fr;padding:20px}.ce-header-score{flex-direction:row;justify-content:space-between;padding:12px}.ce-header-score strong{font-size:19px}.ce-task,.ce-preview{padding:16px}.ce-add-user>div{grid-template-columns:1fr}.ce-scores-list>div{grid-template-columns:24px 1fr 70px}.ce-scores-list small{grid-column:2/-1;text-align:right}.ce-account #ce-scores{display:none}.ce-modal-wrap{padding:10px}.ce-modal-content{padding:13px}.ce-preview-bars>div{grid-template-columns:65px 1fr 39px;gap:5px}.ce-preview-flow b{padding:7px}}
+
+.ce-preview-bars>div.ce-highlight-region{background:#e4f3e7;outline:2px solid #84ba93;outline-offset:4px;border-radius:3px}
+.ce-ux-pie{display:flex;align-items:center;gap:19px;padding:20px 16px;background:#fff;border:1px solid #dce9df;margin-top:17px}
+.ce-pie{height:112px;width:112px;min-width:112px;border-radius:50%;background:conic-gradient(#2f8057 0deg 89deg,#9acfa8 89deg 181deg,#547b68 181deg 270deg,#c5dfca 270deg 360deg);border:6px solid #f1f7f2}
+.ce-ux-pie p{font-size:11px;color:#698873;line-height:1.8}
+.ce-ux-gauges{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:18px}
+.ce-ux-gauges>div{border:1px solid #d9e9dc;background:#fff;padding:17px;text-align:center}
+.ce-ux-gauges small{display:block;color:#6c9578;font-size:10px;font-weight:900}
+.ce-ux-gauges strong{display:block;font:800 25px 'Manrope';color:#348458;margin-top:9px}
+@media(max-width:650px){.ce-ux-pie{flex-direction:column;align-items:flex-start}}
