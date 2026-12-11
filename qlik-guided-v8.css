@@ -1151,3 +1151,102 @@ svg{flex-shrink:0}
 @media(prefers-reduced-motion:reduce){
  .qs-topic-sources-toggle,.qs-topic-toggle-chevron{transition:none!important}
 }
+
+/* v17.1 — Distinct optional Qlik documentation card beneath the code review.
+   Scoped to the foundation so the rest of the app remains unchanged. */
+.qs-concept-unified > .qs-topic-sources{
+  display:block;
+  position:relative;
+  padding:0;
+  margin:clamp(20px,2.6vw,30px) clamp(16px,2.6vw,34px) clamp(20px,2.6vw,30px);
+  border:1px solid #dce9df;
+  border-radius:12px;
+  overflow:hidden;
+  background:#fff;
+  box-shadow:0 7px 22px rgba(20,77,47,.065);
+}
+.qs-concept-unified .qs-topic-sources-toggle{
+  min-height:73px;
+  padding:17px clamp(17px,2.4vw,30px);
+  background:#fff;
+  gap:18px;
+  transition:background-color .18s ease;
+}
+.qs-concept-unified .qs-topic-sources-toggle:hover{
+  background:#f4faf5;
+}
+.qs-concept-unified .qs-topic-toggle-title{
+  gap:12px;
+}
+.qs-concept-unified .qs-topic-toggle-title strong{
+  color:#20583d;
+  font-size:12px;
+  line-height:1.45;
+  letter-spacing:.65px;
+}
+.qs-concept-unified .qs-topic-toggle-count{
+  display:inline-flex;
+  align-items:center;
+  min-height:27px;
+  padding:5px 10px;
+  border-radius:999px;
+  background:#eef6f0;
+  color:#598369;
+  font-size:10px;
+  font-weight:800;
+}
+.qs-concept-unified .qs-topic-toggle-caption{
+  font-size:11px;
+}
+.qs-concept-unified .qs-topic-toggle-chevron{
+  width:31px;
+  height:31px;
+  flex:0 0 31px;
+  background:#eaf4ed;
+}
+.qs-concept-unified .qs-topic-sources[open] .qs-topic-sources-toggle{
+  background:#f4faf5;
+  border-bottom:1px solid #dce9df;
+}
+.qs-concept-unified .qs-topic-sources-content{
+  padding:21px clamp(17px,2.4vw,30px) 27px;
+  background:#fbfdfb;
+}
+@media(max-width:650px){
+  .qs-concept-unified > .qs-topic-sources{
+    margin:18px 12px 20px;
+    border-radius:10px;
+    box-shadow:0 5px 14px rgba(20,77,47,.05);
+  }
+  .qs-concept-unified .qs-topic-sources-toggle{
+    min-height:61px;
+    padding:13px 14px;
+    gap:9px;
+  }
+  .qs-concept-unified .qs-topic-toggle-title{
+    gap:8px;
+  }
+  .qs-concept-unified .qs-topic-toggle-title strong{
+    font-size:10px;
+    letter-spacing:.35px;
+  }
+  .qs-concept-unified .qs-topic-toggle-actions{
+    gap:7px;
+  }
+  .qs-concept-unified .qs-topic-toggle-count{
+    padding:4px 7px;
+    font-size:9px;
+    min-height:24px;
+  }
+  .qs-concept-unified .qs-topic-toggle-chevron{
+    width:27px;
+    height:27px;
+    flex-basis:27px;
+  }
+  .qs-concept-unified .qs-topic-sources-content{
+    padding:18px 14px 22px;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .qs-concept-unified .qs-topic-sources-toggle{transition:none!important;}
+}
