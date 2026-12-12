@@ -33,6 +33,7 @@ const sizes=[[1920,1080],[1366,768],[1440,900],[1024,768],[768,1024],[390,844],[
     await page.screenshot({path:path.join(out,'login-'+width+'x'+height+'.png'),fullPage:true});
     if(data.scrollWidth>width+4)errors.push(width+'x'+height+': desbordamiento horizontal '+data.scrollWidth);
     for(const key of ['email','password','submit'])if(!data[key]||data[key].w<100)errors.push(width+'x'+height+': campo inalcanzable '+key);
+    if(width>=700&&width<=900&&data.password&&data.password.w<220)errors.push(width+'x'+height+': campo contraseña demasiado estrecho '+data.password.w);
     if(width>=1024&&height>=768&&data.form&&data.form.bottom>height+5)errors.push(width+'x'+height+': formulario bajo el pliegue '+data.form.bottom);
     if(width>=1024&&height>=768&&data.partner&&data.partner.bottom>height+5)errors.push(width+'x'+height+': Powered by recortado '+data.partner.bottom);
     if(!url.includes('-k1eq.vercel.app'))errors.push(width+'x'+height+': dominio operativo no esperado '+url);

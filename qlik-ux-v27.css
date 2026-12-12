@@ -190,3 +190,20 @@
  .ce-login-v12 .ce-brand-title strong{font-size:clamp(16px,4.4vw,21px)}
  .ce-login-v12 .ce-brand-title span{font-size:11px}
 }
+
+/* Resultado Chromium: a 768px el formulario en dos columnas era innecesariamente estrecho. */
+@media(min-width:761px) and (max-width:900px){
+ body.ce-login-body{height:auto!important;max-height:none!important;min-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important}
+ .ce-login-v12{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto auto!important;height:auto!important;max-height:none!important;min-height:100dvh!important}
+ .ce-login-v12 .ce-login-left.ce-hero{min-height:0!important;height:auto!important;overflow:visible;padding:20px 29px 16px!important;display:flex!important;justify-content:flex-start!important;gap:9px!important}
+ .ce-login-v12 .ce-hero-brand{min-height:0!important;gap:15px!important}
+ .ce-login-v12 .ce-brand-colanta{width:92px!important;max-height:76px!important}
+ .ce-login-v12 .ce-hero-copy{margin:8px 0!important}
+ .ce-login-v12 .ce-hero-copy h1{font-size:clamp(27px,4vw,37px)!important;margin-bottom:6px!important}
+ .ce-login-v12 .ce-hero-copy p{font-size:13px!important;line-height:1.55!important}
+ .ce-login-v12 .ce-network-stage{display:none!important}
+ .ce-login-v12 .ce-hero-footer{margin:8px 0 0!important;padding:7px 0!important;min-height:0!important}
+ .ce-login-v12 .ce-login-right.ce-access-panel{min-height:0!important;height:auto!important;padding:24px 30px 28px!important}
+ .ce-login-v12 .ce-access-form{width:min(470px,100%)!important;max-width:470px!important}
+ .ce-login-v12 .ce-access-form h2{font-size:32px!important}
+}
