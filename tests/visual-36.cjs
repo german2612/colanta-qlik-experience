@@ -64,6 +64,7 @@ const errors=[],rows=[];
     rows.push(report);
     if(!report.title||!report.lab)errors.push(id+' No se encuentra título o laboratorio');
     if(report.duplicateExplainers)errors.push(id+' Explicaciones redundantes del laboratorio');
+    if(report.buttonFont!==null&&report.buttonFont<12.5)errors.push(id+' Botón demasiado pequeño: '+report.buttonFont+' px');
     if(report.clippedHorizontally)errors.push(id+' El laboratorio sale del contenedor');
     if(report.chartPointY&&report.chartPointY.some(y=>!Number.isFinite(y)||y<0||y>248))errors.push(id+' Gráfico fuera del área SVG: '+report.chartPointY);
     if(id==='3.1'&&!report.hasQvsCompact)errors.push(id+' Falta cabecera QVS compacta');

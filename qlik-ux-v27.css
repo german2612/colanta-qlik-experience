@@ -280,3 +280,9 @@
  .q22-wrap .q21-content{padding:13px}
  .q22-wrap .q21-modes{padding:9px 12px}
 }
+
+/* v28.3 — dos columnas cuando realmente caben; controles legibles en el editor histórico */
+.qs-technical-workbench:not(.q24-lab):not(.q26-lab) button{font-size:13px;min-height:36px}
+.qs-technical-workbench:not(.q24-lab):not(.q26-lab) .qs-code-copy{font-size:13px}
+@container qlik-old-lab (min-width:840px){.q24-panels.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container qlik-lab (min-width:900px){.q26-pair.is-compare{grid-template-columns:repeat(2,minmax(0,1fr))}}

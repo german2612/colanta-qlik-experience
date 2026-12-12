@@ -4,6 +4,12 @@ on:
     branches: [main]
     paths:
       - "tests/visual-36.cjs"
+      - "qlik-ux-v27.css"
+      - "qlik-guided-v8.js"
+      - "qlik-visual-labs-v22.js"
+      - "qlik-visual-labs-v24.js"
+      - "qlik-remediation-v26.js"
+      - "qlik-remediation-v26-1.js"
       - ".github/workflows/ux-36-browser.yml"
   workflow_dispatch:
 permissions:
