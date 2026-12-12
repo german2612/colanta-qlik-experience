@@ -1,10 +1,6 @@
 /* Qlik Studio Colanta v32 — cinemática de datos y comparación interactiva.
    Intervención confinada a la portada. Sin cambios en Qlik, credenciales ni evaluaciones. */
 .qs-frame>.q31-home{isolation:isolate}
-  animation:q32-enter .72s both;
-  border-color:#cee4d3;
-  background:linear-gradient(118deg,#fff 0%,#fafdfb 54%,#e8f5ed 100%);
-}
 .q31-home .q31-intro{
   animation:q32-enter .72s both;
   border-color:#cee4d3;

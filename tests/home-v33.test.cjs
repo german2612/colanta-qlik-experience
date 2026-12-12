@@ -16,10 +16,10 @@ test('La portada es una experiencia independiente de los módulos',()=>{
  assert.ok(!css.includes('.q32-duplicate'),'No hay estilos para el importe flotante');
 });
 test('La comparación sigue siendo interactiva y sin jerga al corregir',()=>{
- assert.match(home,/4\\.000\\.000 por encima/);
- assert.match(home,/6\\.500\\.000/);
+ assert.ok(home.includes("+$4.000.000 por encima"));
+ assert.ok(home.includes("$6.500.000"));
  assert.match(home,/data-a="homeDemo"/);
- assert.match(controller,/classList\\.toggle\\("is-fixed"\\)/);
+ assert.ok(controller.includes('classList.toggle("is-fixed")'));
  for(const phrase of ['P01','SIN GRANO','JOIN','granularidad','módulo 02'])assert.ok(!controller.includes(phrase));
- assert.match(controller,/setAttribute\\("aria-pressed"/);
+ assert.ok(controller.includes('setAttribute("aria-pressed"'));
 });
