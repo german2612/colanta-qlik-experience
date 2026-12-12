@@ -372,3 +372,27 @@
  .q28-plot-figure{padding:8px 6px;margin:10px auto}
  .q28-plot-figure figcaption{font-size:11px;padding:0 8px}
 }
+
+
+/* v29: lectura gradual para ejemplos de código y hoja DAR en móvil. */
+.qs-app .qs-technical-workbench button{font-size:13px;min-height:38px;line-height:1.35}
+.qs-app .qs-technical-workbench .q26-copy{font-size:13px;min-height:37px}
+.qs-app .qs-code-copy,.qs-app .qs-code-editor button{font-size:13px;min-height:35px}
+.q29-optional-code{margin-top:12px}
+.q29-optional-code .q26-code{margin:4px 0}
+.q29-native-guide{margin-top:15px}
+.q29-step-list{padding-left:22px;margin:0;display:grid;gap:10px;font-size:14px;line-height:1.55;color:#315d43}
+.q29-official-help{font-size:13px;line-height:1.5}
+.q29-official-help a{color:#146c4b;font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.q29-result-banner{background:#edf7ee;border:1px solid #d0e5d3;padding:13px 15px;border-radius:10px;display:grid;gap:5px}
+.q29-result-banner strong{color:#205d40;font-size:12px}
+.q29-result-banner p{margin:0;color:#365d48;font-size:13px;line-height:1.55}
+.q29-dar-collapsible{border:1px solid #d5e6da;border-radius:10px;overflow:hidden;background:#fff}
+.q29-dar-collapsible>summary{cursor:pointer;background:#e9f4ed;padding:14px;font-weight:750;color:#24583d;font-size:14px}
+.q29-dar-collapsible>.q25-sheet{border:0;border-radius:0}
+.q29-learning-note{max-width:900px;font-size:13px;line-height:1.55;color:#446b53;margin:17px auto;padding:12px 16px;background:#f6fbf8;border:1px solid #dcebe0;border-radius:10px}
+@media(max-width:650px){
+ .q29-native-guide .q27-detail-body{padding:12px}
+ .q29-step-list{font-size:13px}
+ .q29-learning-note{margin:12px}
+}

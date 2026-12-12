@@ -191,26 +191,39 @@ function operationsLab(choice,mode){
 }
 
 function resident(choice,mode){
- const input=table(["ID","FechaTexto","ImporteTexto"],[["F01","2026-10-01","120.00"],["F02","2026-10-02","80.00"]]);
+ const input=table(["Factura","Fecha texto","Importe texto"],[["F01","2026-10-01","120.00"],["F02","2026-10-02","80.00"]]);
  const preceding="Movimientos:\nLOAD\n    FacturaID,\n    Date(FechaInterpretada) AS Fecha,\n    ValorInterpretado AS Importe\nLOAD\n    FacturaID,\n    Date#(FechaTexto,'YYYY-MM-DD') AS FechaInterpretada,\n    Num#(ImporteTexto,'0.00','.',',') AS ValorInterpretado\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');";
  const resident="MovRaw:\nLOAD\n    FacturaID,\n    FechaTexto,\n    ImporteTexto\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');\n\nMovimientos:\nNoConcatenate LOAD\n    FacturaID,\n    Date(Date#(FechaTexto,'YYYY-MM-DD')) AS Fecha,\n    Num#(ImporteTexto,'0.00','.',',') AS Importe\nRESIDENT MovRaw;\n\nDROP TABLE MovRaw;";
- return input+pair(mode,pre("Preceding LOAD",preceding)+note(choice===1?"No permite insertar ORDER BY directamente en el LOAD que depende de un archivo sin materializar los registros.":"Evita una tabla temporal explícita y encadena las interpretaciones."),pre("RESIDENT LOAD",resident)+(choice===1?pre("Operación posible con RESIDENT","MovOrdenados:\nNoConcatenate LOAD\n    FacturaID,\n    Fecha,\n    Importe\nRESIDENT Movimientos\nORDER BY Fecha DESC;\n\nDROP TABLE Movimientos;"):note("Ambos patrones producen dos movimientos por un total de 200 unidades. RESIDENT utiliza una tabla temporal.")));
+ const sorted="MovOrdenados:\nNoConcatenate LOAD\n    FacturaID,\n    Fecha,\n    Importe\nRESIDENT Movimientos\nORDER BY Fecha DESC;\n\nDROP TABLE Movimientos;";
+ const details=(title,body)=>'<details class="q27-detail q29-optional-code"><summary>'+esc(title)+'</summary><div class="q27-detail-body">'+body+'</div></details>';
+ const before=note("Preceding LOAD encadena transformaciones sin crear una tabla residente intermedia.")+
+  details("Ver script con Preceding LOAD",pre("Preceding LOAD",preceding));
+ const after=stats([["Filas",2],["Importe total",200]])+
+  note("RESIDENT parte de una tabla ya cargada. Si necesitas ORDER BY, crea la tabla ordenada y elimina la temporal que ya no vas a utilizar.")+
+  details("Ver script con RESIDENT",pre("RESIDENT LOAD",resident))+
+  (choice===1?details("Ver ordenamiento con ORDER BY",pre("RESIDENT ordenado",sorted)):"");
+ return input+pair(mode,before,after);
 }
 function tradeoff(choice,mode){
- const data=[
- ["Regla estable, volumen alto","Una clasificación aprobada por ciclo y por cliente","Precálculo candidato","Reduce condiciones repetidas de objeto; verificar costo de recarga y memoria."],
- ["Regla estable, volumen bajo","Pocos clientes y un único objeto","Evaluar ambas","La diferencia puede no justificar una transformación adicional."],
- ["Depende de la selección","Segmento definido por participación en las ventas seleccionadas","Mantener dinámica","Precalcular una categoría global cambiaría el significado ante filtros."],
- ["Cardinalidad elevada","Se materializa una clasificación distinta para muchísimas combinaciones","Revisar granularidad","El precálculo puede aumentar RAM y tiempo de recarga."]
- ][choice];
- const old=pre("Expresión calculada en objeto (conceptual)","=Aggr(\n    Sum(VentaNeta),\n    ClienteID,\n    Periodo\n)")+
- note("Aggr permite hacer cálculos por grupos, pero no clasifica clientes por sí solo. La regla depende de la pregunta comercial.");
- const revised=stats([["Condición",data[0]],["Criterio",data[2]]])+
- note(data[1]+" — "+data[3])+
- pre("Preclasificación de ejemplo en script","ClientesClasificados:\nLOAD\n    ClienteID,\n    If(VentaPeriodo >= 1000000, 'Alto', 'Regular') AS Segmento\nRESIDENT VentaClientePeriodo;")+
- table(["Dimensión","En objeto","En script"],[["Recarga","Menos preparación","Más transformación"],["Memoria","Depende de Aggr y modelo","Puede aumentar"],["Selecciones","Adapta el resultado","Solo si la clasificación es estable"],["Latencia","Medir por objeto","Medir por objeto"]])+
- note("No asignamos tiempos de mejora inventados. Para decidir, mide las dos opciones con el mismo volumen de datos y selecciones.");
- return pair(mode,old,revised);
+ const cases=[
+  ["Regla estable, volumen alto","Clasificación mensual aprobada por cliente","Precálculo candidato","Mide recarga, memoria y latencia antes de adoptarlo."],
+  ["Regla estable, volumen bajo","Pocos clientes y un único gráfico","Comparar ambas","Una tabla adicional podría no compensar la mejora."],
+  ["Depende de selecciones","Segmento basado en ventas filtradas","Cálculo dinámico","No congeles como fijo un resultado que debe responder a filtros."],
+  ["Cardinalidad elevada","Muchas combinaciones de clasificación","Revisar granularidad","El precálculo podría aumentar memoria y recarga."]
+ ];
+ const x=cases[choice];
+ const details=(label,content)=>'<details class="q27-detail q29-optional-code"><summary>'+esc(label)+'</summary><div class="q27-detail-body">'+content+'</div></details>';
+ const risk=note("Aggr agrupa cálculos, pero por sí solo no clasifica clientes.")+
+  details("Ver ejemplo de cálculo en el objeto",pre("Medida Qlik","=Aggr(Sum(VentaNeta),ClienteID,Periodo)"));
+ const proposal=stats([["Condición",x[0]],["Decisión",x[2]]])+note(x[1]+" — "+x[3])+
+  table(["Aspecto","Cálculo en objeto","Precálculo en script"],[
+    ["Selecciones","Responde a filtros","No cambia si es categoría fija"],
+    ["Recarga","Sin tabla de segmento","Requiere transformación"],
+    ["Memoria","Depende del modelo","Puede aumentar"],
+    ["Rendimiento","Medir latencia","Medir latencia"]])+
+  details("Ver script de clasificación",pre("Clasificación solo si la regla es estable","ClientesClasificados:\nLOAD ClienteID,\n    If(VentaPeriodo >= 1000000,'Alto','Regular') AS Segmento\nRESIDENT VentaClientePeriodo;"))+
+  note("No utilizamos tiempos de mejora inventados. Compara ambas opciones con la misma muestra y las mismas selecciones.");
+ return pair(mode,risk,proposal);
 }
 const standards=[
  ["Tablas","Tab1, tabla_final, x","FactVentas, DimProducto, ControlRecaudo","Nombres con propósito y grano reconocible."],

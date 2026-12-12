@@ -78,7 +78,10 @@
  function render(scene,mode,choice,helpers){
    const html=previous.render(scene,mode,choice,helpers);
    if(scene?.variant!=="dar")return html;
-   let revised=replaceDiv(html,'<div class="q22-overload">',overloaded(scene.dar,choice));
+   const crowded=overloaded(scene.dar,choice);
+   const narrow=window.matchMedia?.('(max-width:650px)')?.matches||false;
+   const risk=narrow?'<details class="q29-dar-collapsible"><summary>Explorar hoja sobrecargada · mostrar todos los objetos</summary>'+crowded+'</details>':crowded;
+   let revised=replaceDiv(html,'<div class="q22-overload">',risk);
    revised=replaceDiv(revised,'<div class="q22-dar-kpis">',focusedSummary());
    return revised;
  }
