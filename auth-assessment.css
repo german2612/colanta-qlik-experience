@@ -170,3 +170,27 @@
 .ce-criteria p{display:flex;align-items:center;gap:10px;border-bottom:1px solid #e7efe9;font-size:11px;color:#4d7458;padding:9px 0}
 .ce-criteria p span{color:#348a5d;font-weight:900}
 .ce-criteria p b{margin-left:auto;color:#207f54;white-space:nowrap}
+
+
+/* Administrador: importación masiva segura de participantes */
+.ce-bulk-users{
+  margin-top:15px;
+  background:#f4f9f5;
+  border:1px solid #cfe4d6;
+  border-radius:8px;
+}
+.ce-bulk-users>p:not(#ce-bulk-feedback){
+  color:#668674;
+  font-size:11px;
+  line-height:1.7;
+  margin:0 0 15px;
+}
+.ce-bulk-users>div{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);}
+.ce-bulk-users input[type="file"]{
+  font:500 11px 'DM Sans',Arial,sans-serif;
+  padding:9px;
+  min-height:39px;
+}
+.ce-bulk-users button[type="submit"]:disabled{opacity:.55;cursor:progress;}
+#ce-bulk-feedback{color:#2a7751;line-height:1.6;overflow-wrap:anywhere}
+@media(max-width:650px){.ce-bulk-users>div{grid-template-columns:1fr}}
