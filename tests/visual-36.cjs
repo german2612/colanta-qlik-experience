@@ -1,0 +1,89 @@
+'use strict';
+const { chromium }=require('playwright'),fs=require('node:fs'),path=require('node:path');
+const site='https://colanta-qlik-experience-k1eq.vercel.app/';
+const out=path.join(__dirname,'..','test-results','editorial-v28');
+fs.mkdirSync(out,{recursive:true});
+const names=["Arquitectura","Modelo asociativo","Scripts de carga","Rendimiento","Estándares","Visualización"];
+const summary=names.map((name,moduleId)=>({moduleId,attempts:0,bestScore:null,passed:false,name}));
+const catalog={version:"v14",modules:names.map((title,i)=>({title,questions:Array.from({length:10},(_,j)=>({id:'qa_'+i+'_'+j,topic:'Verificación visual',stem:'Elige la alternativa que responde mejor a la pregunta técnica.',options:['Alternativa A','Alternativa B','Alternativa C','Alternativa D']}))}))};
+const errors=[],rows=[];
+(async()=>{
+ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+ const page=await browser.newPage({viewport:{width:1440,height:900},reducedMotion:'reduce'});
+ page.on('pageerror',err=>errors.push('Error JavaScript: '+err.message));
+ page.on('console',msg=>{if(msg.type()==='error'&&msg.text().includes('Uncaught'))errors.push('Consola: '+msg.text());});
+ await page.route('**/api/**',route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(req.method()!=='GET')return route.fulfill({status:403,contentType:'application/json',body:'{"error":"Prueba solo lectura"}'});
+  let result;
+  if(url.pathname==='/api/auth/me')result={authenticated:true,user:{username:'qa_ui_readonly',display_name:'Revisión visual',role:'participant'}};
+  else if(url.pathname==='/api/assessments')result=url.searchParams.get('catalog')==='1'?catalog:{summary};
+  else result={error:'Ruta no utilizada en la prueba'};
+  return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(result)});
+ });
+ try{
+  await page.goto(site,{waitUntil:'domcontentloaded',timeout:60000});
+  await page.locator('#qs-modules .qs-nav').first().waitFor({state:'visible',timeout:90000});
+  const captures=new Set(['2.4','3.1','6.1','6.4','6.6']);
+  for(let module=0;module<6;module++){
+   await page.locator('#qs-modules .qs-nav').nth(module).click();
+   await page.locator('[data-a="forward"]').first().click();
+   await page.locator('.qs-fundamentals-nav').waitFor({state:'visible'});
+   for(let concept=0;concept<6;concept++){
+    const id=(module+1)+'.'+(concept+1);
+    await page.locator('.qs-fundamental-button').nth(concept).click();
+    const target=page.locator('.qs-understand-card--example');
+    await target.waitFor({state:'attached'});
+    const modeCompare=target.locator('[data-a="techMode"][data-v="compare"]');
+    if(await modeCompare.count())await modeCompare.first().click();
+    const picks=target.locator('button[data-a="visualPick"]');
+    if(await picks.count()){
+     const choice=(id==='6.1'?1:(id==='3.1'?0:Math.min(1,(await picks.count())-1)));
+     await picks.nth(choice).click();
+    }
+    const report=await page.evaluate(({module,concept,id})=>{
+     const lesson=document.querySelector('.qs-concept-lesson h2');
+     const example=document.querySelector('.qs-understand-card--example');
+     const lab=example?.querySelector('.qs-technical-workbench');
+     const svg=example?.querySelector('.q24-plot');
+     const polyline=svg?.querySelector('polyline.q24-svg-sales');
+     const bbox=lab?.getBoundingClientRect(),ew=example?.getBoundingClientRect();
+     const plotPoints=polyline?.getAttribute('points')?.trim().split(/\s+/).map(x=>Number(x.split(',')[1]));
+     const firstBtn=lab?.querySelector('button');
+     const getSize=el=>el?Number.parseFloat(getComputedStyle(el).fontSize):null;
+     return {id,title:lesson?.textContent?.trim(),lab:lab?.className||null,
+       headingFont:getSize(example?.querySelector('h3')),buttonFont:getSize(firstBtn),
+       width:bbox?.width,height:bbox?.height,containerWidth:ew?.width,
+       duplicateExplainers:example?.querySelectorAll('.q24-explainer,.q26-explainer').length||0,
+       clippedHorizontally:bbox&&ew?bbox.width>ew.width+4:false,
+       chartPointY:plotPoints,hasQvsCompact:!!example?.querySelector('.q28-qvs-overview'),
+       visibleCopy:example?.querySelectorAll('[data-q26-copy]').length||0,
+       sourceExampleText:(example?.textContent||'').length
+     };
+    },{module,concept,id});
+    rows.push(report);
+    if(!report.title||!report.lab)errors.push(id+' No se encuentra título o laboratorio');
+    if(report.duplicateExplainers)errors.push(id+' Explicaciones redundantes del laboratorio');
+    if(report.clippedHorizontally)errors.push(id+' El laboratorio sale del contenedor');
+    if(report.chartPointY&&report.chartPointY.some(y=>!Number.isFinite(y)||y<0||y>248))errors.push(id+' Gráfico fuera del área SVG: '+report.chartPointY);
+    if(id==='3.1'&&!report.hasQvsCompact)errors.push(id+' Falta cabecera QVS compacta');
+    if(id==='6.1'&&!report.chartPointY?.length)errors.push(id+' Falta serie de ventas en tendencia');
+    if(captures.has(id)){
+     await target.screenshot({path:path.join(out,'fundamento-'+id.replace('.','-')+'.png'),timeout:30000});
+    }
+    console.log('FOUNDATION_OK '+JSON.stringify(report));
+   }
+  }
+  await page.setViewportSize({width:390,height:844});
+  await page.locator('#qs-modules .qs-nav').nth(5).click();
+  await page.locator('[data-a="forward"]').first().click();
+  await page.locator('.qs-fundamental-button').nth(0).click();
+  await page.locator('.qs-understand-card--example').screenshot({path:path.join(out,'visualizacion-mobile-390.png'),timeout:30000});
+  const mobile=await page.evaluate(()=>({w:innerWidth,outerScrollWidth:document.documentElement.scrollWidth,frameWidth:document.querySelector('.qs-frame')?.clientWidth}));
+  console.log('MOBILE_CHECK '+JSON.stringify(mobile));
+  if(mobile.outerScrollWidth>mobile.w+5)errors.push('Mobile: horizontal page overflow');
+ }finally{await browser.close();}
+ console.log('TOTAL_FOUNDATIONS '+rows.length+'/36');
+ if(errors.length){console.error('FOUNDATION_ISSUES '+JSON.stringify(errors));process.exitCode=1;}
+ else console.log('FOUNDATIONS_VISUAL_MOCK_SUCCESS');
+})().catch(e=>{console.error('FATAL '+e.stack);process.exitCode=1;});

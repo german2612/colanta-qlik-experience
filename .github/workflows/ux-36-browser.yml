@@ -1,0 +1,32 @@
+name: Auditoría visual de 36 fundamentos Colanta
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tests/visual-36.cjs"
+      - ".github/workflows/ux-36-browser.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-36:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Instalar navegador de pruebas
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Renderizar 36 fundamentos con sesión simulada de solo lectura
+        run: node tests/visual-36.cjs
+      - name: Guardar capturas de ejercicios
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: qlik-colanta-fundamentos-v28
+          path: test-results/editorial-v28/
+          if-no-files-found: warn
+          retention-days: 7
