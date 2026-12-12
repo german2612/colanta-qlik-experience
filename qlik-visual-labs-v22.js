@@ -21,7 +21,6 @@
     '<div class="q22-issue"><span>02 · QUÉ ESTÁ FALLANDO</span><p>'+escape(t.problem)+'</p></div>'+
     '<div class="q22-fix"><span>03 · CÓMO SE RESUELVE</span><p>'+escape(t.solution)+'</p></div></div>';
  };
- const check=scene=>scene.teaching?.check?'<div class="q22-lesson-check"><strong>Comprueba esto</strong><p>'+escape(scene.teaching.check)+'</p></div>':"";
  const panel=(title,inner,good=false,sub="")=>'<article class="q22-panel '+(good?'good':'bad')+'">'+
    '<div class="q22-panel-top">'+label(good?'DESPUÉS':'ANTES',good)+'<strong>'+escape(title)+'</strong></div>'+
    (sub?'<p class="q22-panel-sub">'+escape(sub)+'</p>':"")+inner+'</article>';
@@ -207,7 +206,7 @@
      content=content.replace(/<\/div>\s*$/,"");
    }
    return '<div class="q22-wrap '+(scene.variant?'q22-'+scene.variant:'q22-'+scene.kind)+'">'+
-     result.slice(0,start)+'<div class="q21-content">'+content+check(scene)+'</div>'+result.slice(end)+'</div>';
+     result.slice(0,start)+'<div class="q21-content">'+content+'</div>'+result.slice(end)+'</div>';
  }
- window.QLIK_VISUAL_LABS_V21={...original,render,version:"22.0"};
+ window.QLIK_VISUAL_LABS_V21={...original,render,version:"22.1"};
 })();
