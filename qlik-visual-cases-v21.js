@@ -1,4 +1,4 @@
-/* Casos visuales Qlik Studio Colanta v22 · Todos los datos son de práctica. */
+/* Qlik Studio Colanta visual training cases v23: Architecture 03 uses Qlik Script. */
 window.QLIK_VISUAL_CASES_V21 = {
   "0-0": {
     "kind": "flow",
@@ -78,53 +78,6 @@ window.QLIK_VISUAL_CASES_V21 = {
       "problem": "Cada app consulta el ERP y calcula las ventas netas a su manera. Por eso sus resultados no coinciden.",
       "solution": "Extraemos las facturas una sola vez, aplicamos una regla comercial común y publicamos el QVD para las tres apps.",
       "check": "Comprueba que las tres apps consultan el mismo QVD y muestran el mismo importe."
-    }
-  },
-  "0-2": {
-    "kind": "performance",
-    "title": "Leer un QVD sin perder rendimiento",
-    "description": "El mismo archivo, dos formas de cargar Fecha.",
-    "metrics": [
-      {
-        "label": "Leer y convertir FechaHora en el mismo LOAD",
-        "before": 88,
-        "after": 57,
-        "unit": "s",
-        "context": "La primera opción hace el cálculo al leer el QVD. La segunda separa la lectura y el cálculo."
-      },
-      {
-        "label": "Leer los campos del QVD",
-        "before": 88,
-        "after": 24,
-        "unit": "s",
-        "context": "Sin cálculos en esta instrucción, la lectura puede aprovechar el modo optimizado."
-      },
-      {
-        "label": "Calcular Fecha después",
-        "before": 0,
-        "after": 33,
-        "unit": "s",
-        "context": "La carga RESIDENT añade 33 segundos. Hay que sumarlos a los 24 de lectura."
-      }
-    ],
-    "teaching": {
-      "situation": "Un QVD de ventas trae FechaHora, pero el informe necesita agrupar las ventas por día.",
-      "problem": "Convertir FechaHora mientras se lee el QVD puede quitar la carga optimizada y aumentar la lectura.",
-      "solution": "Leemos primero los campos tal como vienen y calculamos Fecha en una carga residente; luego comparamos el tiempo completo.",
-      "check": "La opción con carga residente solo conviene si lectura más transformación termina antes."
-    },
-    "variant": "qvd",
-    "timeBreakdown": {
-      "direct": {
-        "load": 88,
-        "resident": 0,
-        "total": 88
-      },
-      "separated": {
-        "load": 24,
-        "resident": 33,
-        "total": 57
-      }
     }
   },
   "0-3": {
