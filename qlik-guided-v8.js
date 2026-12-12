@@ -31,7 +31,7 @@ const defaultState=()=>({
  home:true,unit:0,step:0,flowVersion:3,completed:[false,false,false,false,false,false],
  edits:{arch:"direct",model:"join",script:{replace:false,delete:false,validate:false},perf:{reload:false,memory:false,object:false},gov:{owner:false,metric:false,test:false,access:false},ux:"clutter",region:"Todos",family:"Todas"},
  quality:Array.from({length:6},()=>({choice:"",ran:false})),
- library:false,selectedConcept:0,code:"before",error:"",journey:false
+ library:false,selectedConcept:0,code:"before",error:"",journey:false,visualChoices:{}
 });
 const storageUser=String(window.ColantaCurrentUser?.username||"invitado").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
 const storageKey="colanta-guided-v9-"+storageUser;
@@ -213,6 +213,12 @@ function codeEditor(file,annotated,mode,activeLine,markers=[]){
 }
 
 function codeWorkshop(){
+ const visual=window.QLIK_VISUAL_LABS_V21;
+ const scene=visual?.get(state.unit,state.selectedConcept);
+ if(scene){
+  const k=String(state.unit)+"-"+String(state.selectedConcept);
+  return visual.render(scene,state.techMode,state.visualChoices?.[k]||0,{escapeHtml,btn});
+ }
  const data=technicalData();
  const mode=["risk","proposal","compare"].includes(state.techMode)?state.techMode:"risk";
  const rf=Math.max(0,Math.min(data.risk.files.length-1,Number(state.techRiskFile)||0));
@@ -439,6 +445,15 @@ document.addEventListener("click",event=>{
  case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode="risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
  case "code":state.code=v;break;
  case "techMode":state.techMode=v;state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;break;
+ case "visualPick":{
+  const scene=window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept);
+  if(!scene)return;
+  const index=Number(v);
+  if(!Number.isInteger(index)||index<0||index>20)return;
+  const k=String(state.unit)+"-"+String(state.selectedConcept);
+  state.visualChoices={...(state.visualChoices||{}),[k]:index};
+  break;
+ }
  case "techRiskFile":{const t=technicalData();state.techRiskFile=Number(v)||0;const i=t.risk.findings.findIndex(x=>x.file===state.techRiskFile);state.techFinding=i>=0?i:0;break;}
  case "techFile":{const t=technicalData();state.techFile=Number(v)||0;const i=t.solution.phases.findIndex(x=>x.file===state.techFile);state.techPhase=i>=0?i:0;break;}
  case "techFinding":{const t=technicalData();state.techFinding=Number(v)||0;state.techRiskFile=t.risk.findings[state.techFinding]?.file||0;state.techJump=true;break;}
