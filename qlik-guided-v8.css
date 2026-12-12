@@ -1639,3 +1639,58 @@ svg{flex-shrink:0}
     font-size:9px;
   }
 }
+
+/* v19: compact code examples and tighter, readable teaching cards. */
+.qs-concept-unified .qs-code-scroll{
+  min-height:0;
+  max-height:510px;
+}
+.qs-concept-unified .qs-concept-explanation{
+  max-width:none;
+  line-height:1.75!important;
+}
+.qs-concept-unified .qs-concept-application>div:first-child{
+  max-width:none;
+  flex:1 1 auto;
+}
+.qs-concept-unified .qs-concept-principles p,
+.qs-concept-unified .qs-concept-application p{
+  line-height:1.7;
+  overflow-wrap:normal;
+}
+.qs-concept-unified .qs-concept-principles>section{
+  padding:17px 19px;
+}
+.qs-concept-unified .qs-concept-application{
+  padding:17px 21px;
+}
+.qs-concept-unified .qs-tech-inspect-head{
+  margin-bottom:13px;
+}
+.qs-concept-unified .qs-tech-inspect-head>p{
+  max-width:none;
+  margin-top:8px;
+  line-height:1.7;
+  font-size:12px;
+  color:#5e806b;
+}
+.qs-concept-unified .qs-tech-inspect-head h4{
+  margin:6px 0;
+  line-height:1.4;
+}
+.qs-concept-unified .qs-tech-inspector{
+  padding:clamp(17px,2vw,23px);
+}
+.qs-concept-unified .qs-tech-top{
+  padding-top:19px;
+  padding-bottom:19px;
+}
+.qs-concept-unified .qs-tech-toolbar{
+  padding:12px 19px;
+}
+@media(max-width:650px){
+ .qs-concept-unified .qs-code-scroll{max-height:390px;}
+ .qs-concept-unified .qs-concept-principles>section{padding:15px;}
+ .qs-concept-unified .qs-concept-application{padding:15px;}
+ .qs-concept-unified .qs-tech-toolbar{padding:11px 13px;}
+}
