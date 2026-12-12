@@ -254,3 +254,29 @@
  .q24-pie{width:min(150px,40%)}
  .q28-qvs-overview{grid-template-columns:1fr}
 }
+
+/* v28.2 — jerarquía y legibilidad consistente en prácticas heredadas */
+.q22-wrap .q21-head{padding:18px 22px}
+.q22-wrap .q21-head h3{font-size:clamp(20px,2.1vw,25px);line-height:1.32}
+.q22-wrap .q21-eyebrow{font-size:11px;letter-spacing:.45px}
+.q22-wrap .q21-modes{padding:10px 19px}
+.q22-wrap .q21-modes button,.q22-wrap .q21-options button,.q22-wrap .q22-pick{font-size:13px;min-height:40px;border-radius:8px}
+.q22-wrap .q21-control-title,.q22-wrap .q22-control-question{font-size:13px;line-height:1.5}
+.q22-wrap .q21-content{padding:18px 19px}
+.q22-wrap .q21-stage>p,.q22-wrap .q21-observation p,.q22-wrap .q21-note,
+.q22-wrap .q22-panel-sub,.q22-wrap .q22-lesson-check p,.q22-wrap .q22-sm,
+.q22-wrap .q22-qvd-result>p,.q22-wrap .q22-task small{font-size:13px;line-height:1.55}
+.q22-wrap .q22-mini-stat small,.q22-wrap .q22-big-kpi small,
+.q22-wrap .q22-dar-context,.q22-wrap .q22-filter{font-size:12px}
+.q22-wrap .q22-qvd-flow>span,.q22-wrap .q22-qvd-flow>b{font-size:13px}
+.q22-wrap .q22-dar-table,.q22-wrap .q22-dar-table th,
+.q22-wrap .q22-bar,.q22-wrap .q22-scale-row{font-size:12px}
+.q22-wrap .q22-scale-axis{font-size:11px}
+.q28-rank-bars .q24-bar i.category0,.q28-rank-bars .q24-bar i.category1,
+.q28-rank-bars .q24-bar i.category2,.q28-rank-bars .q24-bar i.category3{background:#55a17c}
+.q28-rank-bars .q24-bar:first-child i{background:#177e56}
+@media(max-width:700px){
+ .q22-wrap .q21-head{padding:15px 13px}
+ .q22-wrap .q21-content{padding:13px}
+ .q22-wrap .q21-modes{padding:9px 12px}
+}

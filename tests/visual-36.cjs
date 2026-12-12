@@ -54,7 +54,7 @@ const errors=[],rows=[];
      return {id,title:lesson?.textContent?.trim(),lab:lab?.className||null,
        headingFont:getSize(example?.querySelector('h3')),buttonFont:getSize(firstBtn),
        width:bbox?.width,height:bbox?.height,containerWidth:ew?.width,
-       duplicateExplainers:example?.querySelectorAll('.q24-explainer,.q26-explainer').length||0,
+       duplicateExplainers:example?.querySelectorAll('.q24-explainer,.q26-explainer,.q22-teaching').length||0,
        clippedHorizontally:bbox&&ew?bbox.width>ew.width+4:false,
        chartPointY:plotPoints,hasQvsCompact:!!example?.querySelector('.q28-qvs-overview'),
        visibleCopy:example?.querySelectorAll('[data-q26-copy]').length||0,
