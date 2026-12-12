@@ -31,3 +31,17 @@ test('La aplicación conserva las simulaciones y muestra los laboratorios reales
  assert.match(auth,/qlik-native-labs-v30.js/);
  assert.match(callback,/@qlik\/api@2\/oauth-callback.iife.js/);
 });
+
+test('Suite Qlik Cloud nativa archivada y error controlado separado',()=>{
+ const fs=require('node:fs'),path=require('node:path');
+ const p=name=>fs.readFileSync(path.join(__dirname,'..','qlik-cloud-native',name),'utf8');
+ const manifest=JSON.parse(p('native-manifest.json'));
+ assert.equal(manifest.apps.visualizations.observed.ventas,2234717000);
+ assert.equal(manifest.apps.visualizations.reload.status,'SUCCEEDED');
+ assert.equal(manifest.apps.quality.observed.QA04,410);
+ assert.equal(manifest.apps.negative.reload.status,'FAILED_EXPECTED');
+ assert.match(p('scripts/LAB01_Comercial.qvs'),/MetaFactor/);
+ assert.match(p('scripts/LAB02_QA_Real.qvs'),/QA04_VentaFinal/);
+ assert.match(p('scripts/LAB03_Error_Controlado_QA05.qvs'),/QA05_ERROR_ESPERADO/);
+ assert.match(p('logs/QA05_error_esperado.txt'),/QA05_ERROR_ESPERADO/);
+});

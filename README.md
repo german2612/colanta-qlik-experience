@@ -1,5 +1,10 @@
 # Qlik Studio · Colanta
 
+## Qlik Cloud nativo — versión 30.0 (12/12/2026)
+
+Se crearon 3 aplicaciones Qlik de laboratorio aisladas y 9 hojas reales (7 de visualización y 2 de scripts). Se integraron enlaces desde 12 fundamentos y se preparó `qlik-embed` con OAuth SPA pendiente de activar. Qlik Engine ejecutó la suite positiva y demostró una recarga negativa fallida de forma controlada. No se modificaron aplicaciones comerciales ni datos Neon. [Informe técnico y scripts reproducibles](qlik-cloud-native/README.md).
+
+
 ## Remediación integral de contenido y usabilidad — v29.0 (12/12/2026)
 
 Se incorporaron correcciones Qlik y de presentación derivadas de la auditoría transversal de 16 hallazgos, con respaldos y pruebas de regresión. Se mantienen seis módulos, 36 fundamentos, 60 preguntas, usuarios y datos de Neon.

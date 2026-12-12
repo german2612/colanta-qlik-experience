@@ -9,11 +9,11 @@ SET DateFormat='YYYY-MM-DD';
 
 TmpCruce:
 LOAD * INLINE [
-Centro,CentroFactor
-Bogotá,1.18
-Antioquia,1.04
-Occidente,0.84
-Costa,0.96
+Centro,CentroFactor,MetaFactor
+Bogotá,1.18,1.02
+Antioquia,1.04,1.10
+Occidente,0.84,1.22
+Costa,0.96,0.98
 ];
 JOIN (TmpCruce)
 LOAD * INLINE [
@@ -36,7 +36,7 @@ Fermentados,0.12,0.25
 
 // Centro y mes: presupuesto al grano correcto, sin repetirse por familia.
 TmpCentroMes:
-NoConcatenate LOAD DISTINCT Centro,MesNum,Mes,CentroFactor,MesFactor
+NoConcatenate LOAD DISTINCT Centro,MesNum,Mes,CentroFactor,MesFactor,MetaFactor
 RESIDENT TmpCruce;
 
 FactVentas:
@@ -52,7 +52,7 @@ RESIDENT TmpCruce;
 FactPresupuesto:
 NoConcatenate LOAD
     Hash128(Centro,MesNum) AS %CentroMes,
-    Round(85000000*CentroFactor*MesFactor*1.055,1000) AS Presupuesto
+    Round(85000000*CentroFactor*MesFactor*MetaFactor,1000) AS Presupuesto
 RESIDENT TmpCentroMes;
 
 DimPeriodoCentro:

@@ -1,0 +1,18 @@
+// QA05 · CASO NEGATIVO INTENCIONAL. SOLO EN APP TEMPORAL SEPARADA.
+SET ErrorMode=1;
+QA05_Duplicadas:
+LOAD * INLINE [
+FacturaID,VentaNeta
+F01,100
+F01,120
+];
+QA05_Claves:
+LOAD FacturaID,Count(FacturaID) AS Repeticiones
+RESIDENT QA05_Duplicadas GROUP BY FacturaID;
+QA05_Incidencias:
+LOAD FacturaID RESIDENT QA05_Claves WHERE Repeticiones>1;
+LET vQA05_Duplicados=NoOfRows('QA05_Incidencias');
+IF $(vQA05_Duplicados)>0 THEN
+  Exit Error 'QA05_ERROR_ESPERADO: factura duplicada';
+END IF;
+TRACE QA05_FALLO: no se deberia llegar a esta linea;
