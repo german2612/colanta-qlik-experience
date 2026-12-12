@@ -51,14 +51,35 @@ test('Responsive 6.4 utiliza los mismos datos para los tres dispositivos',()=>{
  });
  assert.ok(labs.render(s,'compare',2,helper).includes('Ver presupuesto y detalle'));
 });
-test('Temporal 6.6 conserva las 12 opciones y solo tres KPI principales',()=>{
- const s=labs.get(5,5);assert.equal(s.choices.length,12);
+test('Temporal 6.6 conserva 12 estados usando siete opciones de filtro separadas',()=>{
+ const scene=labs.get(5,5);
+ assert.equal(scene.choices.length,12);
+ const centers=['Bogotá','Antioquia','Occidente','Costa'];
  for(let i=0;i<12;i++){
-  const html=labs.render(s,'compare',i,helper);
+  const html=labs.render(scene,'compare',i,helper);
   assert.ok(html.includes('q27-temporal-chart'));
-  assert.ok(html.includes('Ver expresiones Set Analysis'));
-  assert.equal((html.match(/class="q26-stat"/g)||[]).length,3);
+  assert.ok(html.includes('Ver expresiones para Qlik Sense'));
+  assert.ok(html.includes('q28-temporal-filters'));
+  assert.equal((html.match(/class="q26-option/g)||[]).length,7,'cuatro centros y tres meses');
+  assert.equal((html.match(/aria-pressed="true"/g)||[]).length,2,'un centro y un mes activos');
+  assert.equal((html.match(/class="q26-stat"/g)||[]).length,3,'tres KPI prioritarios');
+  assert.ok(html.includes('Centro={&#39;'+centers[Math.floor(i/3)]+'&#39;}'),'centro de la medida');
+  assert.ok(html.includes('MesNum={'+(10+(i%3))+'}'),'mes elegido');
+  assert.ok(html.includes('MesNum={'+(9+(i%3))+'}'),'mes anterior');
+  assert.ok(html.includes(' Presupuesto)'),'medida de presupuesto');
+  assert.ok(!html.includes('DATOS SINTÉTICOS'),'sin etiqueta redundante');
  }
+});
+test('Visualización 6.1 mantiene líneas y combinado proporcionados, con escalas comprensibles',()=>{
+ const scene=labs.get(5,0);
+ const trend=labs.render(scene,'proposal',1,helper);
+ assert.ok(trend.includes('class="q28-plot-figure"'));
+ assert.ok(trend.includes('Escala ampliada de 380 a 460 millones'));
+ assert.ok(trend.includes('class="q24-svg-sales"'));
+ const combo=labs.render(scene,'proposal',2,helper);
+ assert.ok(combo.includes('class="q28-plot-figure"'));
+ assert.ok(combo.includes('Ventas en barras con escala desde cero'));
+ assert.ok(combo.includes('class="q24-svg-margin"'));
 });
 test('Editor uniforme: copiar, numerar y preservar código',()=>{
  const html=labs.render(labs.get(2,1),'compare',0,helper);

@@ -68,6 +68,32 @@ const errors=[],rows=[];
     if(report.clippedHorizontally)errors.push(id+' El laboratorio sale del contenedor');
     if(report.chartPointY&&report.chartPointY.some(y=>!Number.isFinite(y)||y<0||y>248))errors.push(id+' Gráfico fuera del área SVG: '+report.chartPointY);
     if(id==='3.1'&&!report.hasQvsCompact)errors.push(id+' Falta cabecera QVS compacta');
+
+    if(id==='6.6'){
+      const centerButtons=target.locator('.q28-filter-block').nth(0).locator('button[data-a="visualPick"]');
+      const monthButtons=target.locator('.q28-filter-block').nth(1).locator('button[data-a="visualPick"]');
+      if(await centerButtons.count()!==4||await monthButtons.count()!==3){
+        errors.push('6.6 filtros incorrectos: cuatro centros y tres meses esperados');
+      }else{
+        await centerButtons.nth(3).click(); // Costa, conservar mes seleccionado
+        await monthButtons.nth(2).click();  // Diciembre, conservar Costa
+        const selected=await target.evaluate(root=>({
+          active:Array.from(root.querySelectorAll('.q28-filter-options .is-current')).map(x=>x.textContent.trim()),
+          raw:root.textContent,
+          code:Array.from(root.querySelectorAll('.q27-code-view [data-q26-copy]')).map(x=>decodeURIComponent(x.dataset.q26Copy||''))
+        }));
+        if(selected.active.join(' / ')!=='Costa / Diciembre')errors.push('6.6 perdió selección de Centro/Mes: '+selected.active.join('/'));
+        if(!selected.code.some(x=>x.includes("Centro={'Costa'}")&&x.includes('MesNum={12}')&&x.includes('VentaNeta')))
+          errors.push('6.6 expresión actual no reproduce Costa/diciembre');
+        if(!selected.code.some(x=>x.includes("Centro={'Costa'}")&&x.includes('MesNum={11}')&&x.includes('VentaNeta')))
+          errors.push('6.6 expresión del mes anterior incorrecta');
+        if(!selected.code.some(x=>x.includes("Centro={'Costa'}")&&x.includes('MesNum={12}')&&x.includes('Presupuesto')))
+          errors.push('6.6 expresión del presupuesto incorrecta');
+        console.log('TEMPORAL_FILTERS_OK '+JSON.stringify({active:selected.active,codes:selected.code.length}));
+        await target.screenshot({path:path.join(out,'fundamento-6-6-filtros.png'),timeout:30000});
+      }
+    }
+
     if(id==='6.1'&&!report.chartPointY?.length)errors.push(id+' Falta serie de ventas en tendencia');
     if(id==='6.1'){
       // Two user-reported states: risk mode, center shares and monthly shares.
