@@ -1,5 +1,16 @@
 # Qlik Studio · Colanta
 
+## Ajustes editoriales y técnicos · versión 19.0 (12/12/2026)
+
+Se revisaron los textos de **los 36 fundamentos** y las explicaciones de los **6 casos técnicos** para usar español natural de capacitación. Los textos ahora distinguen qué ocurre en el negocio, qué falla exactamente en el script y qué cambia en la solución, evitando repetir la misma justificación en varias cajas.
+
+**Arquitectura:** el fundamento 02 ahora muestra la diferencia entre `FechaFactura` y `FechaModificacion` mediante una consulta SQL al ERP. El fundamento 05 es una carga incremental básica de altas/cambios y anulaciones lógicas: consulta por `FechaModificacion`, lectura de QVD histórico, exclusión con `WHERE NOT Exists(FacturaID)`, filtro de activas y `STORE`. No utiliza `INLINE`; supone un QVD previo y que el ERP conserva el estado actual y marca las anulaciones. Las bajas físicas requieren una estrategia adicional. El ejercicio de productos sin maestro utiliza un código realista en vez de P99/P08.
+
+**Presentación:** el encabezado técnico ya no repite el ejemplo de Fundamentos. Para los 30 ejemplos secundarios, el panel derecho muestra una explicación específica del fragmento, sin tarjetas repetidas ni botón de única opción. Los casos extendidos conservan sus hallazgos y etapas interactivas. Las condiciones del ejercicio se consultan bajo demanda y los editores de pocos renglones ya no ocupan una altura innecesaria.
+
+El ajuste se carga desde `qlik-editorial-v19.js` después de `qlik-script-examples-audit-v15.js` y antes de `qlik-guided-v8.js`. El código técnico se ha comparado con la guía oficial de Qlik sobre cargas incrementales y QVD; **no se ha ejecutado en un motor Qlik real**, por lo que conexiones y nombres de tablas son ilustrativos y deben adaptarse al ERP de la organización.
+
+
 ## Banco de evaluación revisado · versión 17.4 (11/12/2026)
 
 Se reescribieron las alternativas y se verificaron las **60 preguntas** del examen (10 por cada uno de los seis módulos). Las respuestas incorrectas ahora son distractores técnicos plausibles, centrados en errores reales de diseño, granularidad, cargas incrementales, expresiones, rendimiento, seguridad y experiencia de usuario. Se ajustaron algunos enunciados y fragmentos para evitar respuestas ambiguas. El banco mantiene **27 preguntas con fragmentos de código** y la distribución de la opción correcta equilibrada (15 A, 15 B, 15 C y 15 D).
