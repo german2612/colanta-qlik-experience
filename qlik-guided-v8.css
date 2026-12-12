@@ -1694,3 +1694,29 @@ svg{flex-shrink:0}
  .qs-concept-unified .qs-concept-application{padding:15px;}
  .qs-concept-unified .qs-tech-toolbar{padding:11px 13px;}
 }
+
+/* QVD load-mode badge v23 · Architecture foundation 03 only. */
+.qs-concept-unified .qs-qvd-readmode{
+ display:inline-flex;
+ align-items:center;
+ flex:0 0 auto;
+ padding:5px 8px;
+ margin-left:2px;
+ font-size:9px;
+ font-weight:850;
+ line-height:1.3;
+ letter-spacing:.3px;
+ border:1px solid transparent;
+ border-radius:5px;
+ white-space:normal;
+}
+.qs-concept-unified .qs-qvd-readmode.is-standard{
+ background:#f9eee5;
+ color:#9a6340;
+ border-color:#e9d0ba;
+}
+.qs-concept-unified .qs-qvd-readmode.is-optimized{
+ background:#e3f5e9;
+ color:#227449;
+ border-color:#a8dbb9;
+}
