@@ -3,7 +3,7 @@
     'curriculum-v5.js','studio-v6-content.js','qlik-tech-cases-v1.js',
     'qlik-script-examples-audit-v15.js','qlik-editorial-v19.js',
     'qlik-code-style-v20.js','qlik-official-resources-v1.js',
-    'qlik-visual-cases-v21.js','qlik-visual-labs-v21.js',
+    'qlik-visual-cases-v21.js','qlik-visual-labs-v21.js','qlik-visual-labs-v22.js',
     'assessment-v13.js','qlik-guided-v8.js'
   ];
   let user=null, initialized=false;
@@ -11,7 +11,7 @@
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-visual-cases-v21.js','qlik-visual-labs-v21.js'].includes(src)?'21.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-editorial-v19.js'?'19.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'20.0':'9.2');
+      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-visual-cases-v21.js','qlik-visual-labs-v21.js','qlik-visual-labs-v22.js'].includes(src)?'22.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-editorial-v19.js'?'19.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'20.0':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
