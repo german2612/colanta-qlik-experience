@@ -81,7 +81,7 @@ const errors=[],rows=[];
           const legend=area?.querySelector('.q24-pie-key');
           if(!panel||!area||!circle||!legend)return null;
           const p=panel.getBoundingClientRect(),a=area.getBoundingClientRect(),c=circle.getBoundingClientRect(),k=legend.getBoundingClientRect();
-          const swatches=Array.from(legend.querySelectorAll('.q24-pie-key-row i')).map(el=>el.style.background);
+          const swatches=Array.from(legend.querySelectorAll('.q24-pie-key-row i')).map(el=>(el.getAttribute('style')||'').replace(/^background:/,'').trim());
           const gradient=circle.getAttribute('style')||'';
           const values=Array.from(legend.querySelectorAll('.q24-pie-key-row strong')).map(el=>el.textContent.trim());
           return {areaWidth:Math.round(a.width),pieWidth:Math.round(c.width),legendRows:swatches.length,
