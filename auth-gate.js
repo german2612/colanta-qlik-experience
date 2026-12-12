@@ -12,7 +12,7 @@
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(src==='qlik-visual-labs-v22.js'?'22.1':['qlik-guided-v8.js','qlik-sense-cases-v24.js','qlik-visual-labs-v24.js'].includes(src)?'24.0':['qlik-visual-cases-v21.js','qlik-editorial-v19.js'].includes(src)?'23.0':src==='qlik-visual-labs-v21.js'?'22.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'20.0':'9.2');
+      tag.src=src+'?v='+(src==='qlik-visual-labs-v22.js'?'22.1':['qlik-guided-v8.js','qlik-sense-cases-v24.js','qlik-visual-labs-v24.js'].includes(src)?'24.0':['qlik-visual-cases-v21.js','qlik-editorial-v19.js'].includes(src)?'23.0':src==='qlik-visual-labs-v21.js'?'22.0':src==='qlik-official-resources-v1.js'?'24.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'20.0':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
