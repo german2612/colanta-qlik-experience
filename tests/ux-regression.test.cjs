@@ -14,7 +14,7 @@ const w={},context={window:w,document:{addEventListener(){}},navigator:{clipboar
 names.forEach(file=>vm.runInNewContext(read(file),context,{filename:file,timeout:3000}));
 const labs=w.QLIK_VISUAL_LABS_V21,helper={escapeHtml:x=>String(x),btn:(a,t,v,c)=>'<button data-a="'+a+'" data-v="'+v+'" class="'+c+'">'+t+'</button>'};
 const all=[];for(let m=0;m<6;m++)for(let c=0;c<6;c++){const s=labs.get(m,c);if(s)all.push({m,c,s});}
-const newer=all.filter(x=>x.s.variant.startsWith('audit26'));
+const newer=all.filter(x=>String(x.s.variant||'').startsWith('audit26'));
 test('Se conservan 6 módulos, 36 fundamentos y 18 laboratorios renovados',()=>{
  assert.equal(w.QLIK_LEARNING.modules.length,6);
  assert.equal(w.QLIK_LEARNING.modules.reduce((n,m)=>n+m.concepts.length,0),36);
