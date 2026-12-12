@@ -45,6 +45,7 @@ function chart(group,index,height=352){
 const row=(...views)=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;min-width:0">'+views.join('')+'</div>';
 const metrics=()=>row(chart('summary',0,152),chart('summary',1,152));
 function dashboard(guided){
+ if(!window.COLANTA_QLIK_EMBED_CONFIG?.clientId)return '<p class="qs-question" role="status">Para ver los indicadores y comparar los centros, ingresa con una cuenta de participante vinculada a Qlik.</p>';
  return '<div class="qs-dashboard '+(guided?'qs-dashboard-good':'qs-dashboard-bad')+'">'+metrics()+chart(guided?'budget':'analysis',guided?0:2)+'</div>';
 }
 window.COLANTA_QLIK_NATIVE_LABS={init,catalog,chart,row,metrics,dashboard};
