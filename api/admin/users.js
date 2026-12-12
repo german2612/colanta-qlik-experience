@@ -11,11 +11,11 @@ export default async function handler(req,res){
     for(const row of rows){
       stage='session';const [code,body]=await qlikSession({headers:{origin:'https://colanta-qlik-experience-k1eq.vercel.app','x-qlik-session':'1'},query:{qlik:'token'}},null,{id:row.app_user_id,role:'participant'},db,(_,code,data)=>[code,data]);
       if(!body?.access_token){results.push({code,ok:false});continue}
-      const read=async path=>fetch('https://preventagpstrategy.us.qlikcloud.com/api/v1/'+path,{headers:{Authorization:'Bearer '+body.access_token},redirect:'error',signal:AbortSignal.timeout(5000)});
-      stage="me";const who=await read('users/me');
+      const read=async path=>fetch('https://preventagpstrategy.us.qlikcloud.com/api/v1/'+path,{headers:{Authorization:'Bearer '+body.access_token},redirect:'manual',signal:AbortSignal.timeout(5000)});
+      stage="me";const who=await read('users/'+encodeURIComponent(row.qlik_user_id));
       stage="identity "+who.status;const match=who.ok&&(await who.json()).id===row.qlik_user_id;
       stage="apps";const apps=match?await Promise.all(['8fe6a5cd-7fe0-41fb-83b3-4cde35911413','1c1c8f46-dd6b-46a8-b2fa-4ca6a554c881'].map(async id=>(await read('apps/'+id)).status)):[];
-      results.push({code,match,apps});
+      results.push({code,match,apps,who:who.status});
     }
     return json(res,200,{results});}catch(e){return json(res,200,{results:[{stage,type:e.name}]})}
   }
