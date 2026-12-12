@@ -76,21 +76,18 @@ const linkData=[
 function link(choice,mode){
  const keys=[["P01","C01","2026-12-10"],["P02","C01","2026-12-10"]];
  const old=table(["Hecho","ProductoID","CentroID","Fecha","Importe"],linkData.map((r,i)=>[i<2?"Ventas":"Devoluciones",...r.slice(1)]))+
- note("Si ventas y devoluciones comparten varios campos, revisa cómo los asocia Qlik. Un JOIN puede duplicar importes si no respetas las claves y el nivel de detalle.");
- const script=[
- "%LinkKey = Hash128(ProductoID, CentroID, Fecha)",
- "FactVentas: %LinkKey, FacturaID, VentaNeta",
- "FactDevoluciones: %LinkKey, NotaCreditoID, Devolucion",
- "LinkDimensiones: %LinkKey, ProductoID, CentroID, Fecha"
- ].join("\n");
- const newData=choice===2?
- note("También puedes concatenar los movimientos e identificar cada tipo con TipoMovimiento. Evalúa esta opción si ventas y devoluciones tienen el mismo nivel de detalle.")+
- table(["TipoMovimiento","Documento","Importe"],[["VENTA","FV-01","120.000"],["VENTA","FV-02","180.000"],["DEVOLUCIÓN","NC-01","-20.000"]]):
- stats([["FactVentas","2 registros"],["FactDevoluciones","1 registro"],["LinkDimensiones","2 claves distintas"],["Neto conciliado","$280.000"]])+
- table(["%LinkKey","ProductoID","CentroID","Fecha"],keys.map((x,i)=>["K"+(i+1),...x]))+
- pre("Esquema conceptual Qlik (no script ejecutable)",script)+
- note("Las dos tablas de hechos se conectan a la tabla de enlace mediante %LinkKey. Evita dejar otros campos compartidos que creen rutas de asociación adicionales.");
- return pair(mode,old,newData);
+  note("Si las dos tablas de hechos comparten varios campos, Qlik puede crear asociaciones no deseadas. Un JOIN puede multiplicar importes.");
+ const source="// Requiere VentasRaw y DevolucionesRaw ya cargadas.\nFactVentas:\nNoConcatenate LOAD\n  Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,\n  FacturaID,VentaNeta\nRESIDENT VentasRaw;\n\nFactDevoluciones:\nNoConcatenate LOAD\n  Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,\n  NotaCreditoID,Devolucion\nRESIDENT DevolucionesRaw;\n\n// Una única fila por combinación de dimensiones.\nClavesEnBruto:\nLOAD ProductoID,CentroID,Fecha RESIDENT VentasRaw;\nCONCATENATE (ClavesEnBruto)\nLOAD ProductoID,CentroID,Fecha RESIDENT DevolucionesRaw;\nDimLink:\nNoConcatenate LOAD DISTINCT\n  Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,\n  ProductoID,CentroID,Fecha\nRESIDENT ClavesEnBruto;\n\nDROP TABLE ClavesEnBruto,VentasRaw,DevolucionesRaw;";
+ const choices=choice===2?
+  note("Concatenar los hechos es otra opción cuando ambos tienen granularidad y atributos compatibles.")+
+  table(["TipoMovimiento","Documento","Importe"],[["VENTA","FV-01","120.000"],["VENTA","FV-02","180.000"],["DEVOLUCIÓN","NC-01","-20.000"]]):
+  stats([["Ventas","2 registros"],["Devoluciones","1 registro"],["Claves distintas","2"],["Neto","$280.000"]])+
+  table(["%LinkKey","ProductoID","CentroID","Fecha"],keys.map((x,i)=>["K"+(i+1),...x]))+
+  note("Cada hecho conserva su identificador y se conecta a la dimensión mediante %LinkKey.")+
+  '<details class="q27-detail q29-optional-code"><summary>Ver el script completo de tabla de enlace</summary><div class="q27-detail-body">'+
+   pre("Qlik Script · tabla de enlace",source)+
+   note("Las tablas VentasRaw y DevolucionesRaw deben estar cargadas antes de ejecutar este bloque.")+'</div></details>';
+ return pair(mode,old,choices);
 }
 function associative(choice,mode){
  const tx=[
