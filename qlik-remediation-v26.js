@@ -10,11 +10,16 @@ const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const fmt=v=>new Intl.NumberFormat("es-CO",{maximumFractionDigits:2}).format(v);
 const box=(label,value)=>'<div class="q26-stat"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
 const stats=items=>'<div class="q26-stats">'+items.map(x=>box(x[0],x[1])).join("")+'</div>';
-const pre=(title,code)=>'<section class="q26-code"><div class="q26-code-head"><strong>'+esc(title)+'</strong><button type="button" class="q26-copy" data-q26-copy="'+encodeURIComponent(code)+'">Copiar código</button></div><pre><code>'+esc(code)+'</code></pre></section>';
+const pre=(title,code)=>{
+ const source=String(code??""),lines=source.replace(/\r\n/g,"\n").split("\n");
+ return '<section class="q26-code q27-code-view" aria-label="'+esc(title)+'"><div class="q26-code-head"><strong>'+esc(title)+'</strong><span class="q27-code-count">'+lines.length+' líneas</span><button type="button" class="q26-copy" aria-live="polite" aria-label="Copiar código de '+esc(title)+'" data-q26-copy="'+encodeURIComponent(source)+'">Copiar código</button></div><pre tabindex="0" aria-label="Código Qlik: '+esc(title)+'"><code>'+lines.map((line,i)=>'<span class="q27-code-line"><span class="q27-code-number" aria-hidden="true">'+String(i+1).padStart(2,'0')+'</span><span class="q27-code-source">'+(esc(line)||' ')+'</span></span>').join("\n")+'</code></pre></section>';
+};
+window.QLIK_CODE_VIEW_V27=pre;
 const table=(heads,rows)=>'<div class="q26-table-scroll"><table class="q26-table"><thead><tr>'+heads.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
 const note=txt=>'<p class="q26-note">'+esc(txt)+'</p>';
 const pair=(mode,a,b)=>{
  const panel=(head,body,good)=>'<section class="q26-panel '+(good?"is-good":"is-risk")+'"><div class="q26-panel-head">'+esc(head)+'</div>'+body+'</section>';
+ if(mode==="explore")return '<div class="q26-pair">'+panel("RESULTADO DEL ESCENARIO",b,true)+'</div>';
  return '<div class="q26-pair '+(mode==="compare"?"is-compare":"")+'">'+(mode!=="proposal"?panel("RIESGO / ENFOQUE INICIAL",a,false):"")+(mode!=="risk"?panel("PROPUESTA / CRITERIO",b,true):"")+'</div>';
 };
 const opt=(text,n,sel)=>'<button type="button" class="q26-option'+(sel===n?' is-current':'')+'" data-a="visualPick" data-v="'+n+'" aria-pressed="'+(sel===n)+'">'+esc(text)+'</button>';
@@ -166,18 +171,30 @@ const salesByCenter=[
 ];
 const months=[9,10,11,12];
 function temporal(choice,mode){
- const ci=Math.floor(choice/3),mi=choice%3+1,r=salesByCenter[ci],current=r.sales[mi],old=r.sales[mi-1],budget=r.budget[mi],
- variation=current-old,pct=old?variation/old*100:null;
- const expr="Sum({$<Anio={2026},MesNum={"+months[mi]+"}>} VentaNeta)";
- const before=stats([["Ventas sin contexto",fmt(current)+" M"],["Período del KPI","No documentado"]])+
- note("Dos indicadores con filtros implícitos no permiten saber si el crecimiento corresponde al mismo centro ni a períodos comparables.");
- const after=stats([["Centro",r.name],["Mes actual",String(months[mi])+" / 2026"],["Ventas actuales",fmt(current)+" M"],["Mes anterior",String(months[mi-1])+" / 2026"],["Ventas anteriores",fmt(old)+" M"],["Presupuesto",fmt(budget)+" M"],["Variación absoluta",(variation>=0?"+":"")+fmt(variation)+" M"],["Variación %",(pct>=0?"+":"")+fmt(pct)+" %"],["Cumplimiento",fmt(current/budget*100)+" %"]])+
- pre("Set Analysis · ventas período actual",expr)+pre("Set Analysis · período anterior","Sum({$<Anio={2026},MesNum={"+months[mi-1]+"}>} VentaNeta)")+
- note("El campo Centro permanece gobernado por la selección de $. MesNum y Anio se fijan en cada medida. Los valores son datos de práctica consistentes por centro y mes.")+
- table(["Centro","Anterior (M)","Actual (M)","Cambio (M)"],salesByCenter.map(x=>[x.name,x.sales[mi-1],x.sales[mi],x.sales[mi]-x.sales[mi-1]]))+
- note("La acción operativa exige revisar las causas y asignar responsable fuera de este ejemplo; no se presenta como automatismo nativo de Qlik.");
- return pair(mode,before,after);
+ const ci=Math.floor(choice/3),mi=choice%3+1,r=salesByCenter[ci];
+ const current=r.sales[mi],old=r.sales[mi-1],budget=r.budget[mi];
+ const variation=current-old,pct=old?variation/old*100:0;
+ const exprNow="Sum({$<Anio={2026},MesNum={"+months[mi]+"}>} VentaNeta)";
+ const exprPrior="Sum({$<Anio={2026},MesNum={"+months[mi-1]+"}>} VentaNeta)";
+ const headline=stats([["Ventas actuales",fmt(current)+" M"],["Período anterior",fmt(old)+" M"],["Variación",(variation>=0?"+":"")+fmt(variation)+" M · "+(pct>=0?"+":"")+fmt(pct)+" %"]]);
+ const max=Math.max(current,old,budget),size=value=>Math.round(value/max*100);
+ const compare='<figure class="q27-temporal-chart" aria-label="Comparación de ventas en millones de pesos">'+
+  '<figcaption>'+esc(r.name)+' · '+months[mi-1]+' frente a '+months[mi]+' de 2026</figcaption>'+
+  '<div class="q27-temporal-row"><span>Anterior</span><div><i class="is-prior" style="width:'+size(old)+'%"></i></div><strong>'+fmt(old)+' M</strong></div>'+
+  '<div class="q27-temporal-row"><span>Actual</span><div><i class="is-current" style="width:'+size(current)+'%"></i></div><strong>'+fmt(current)+' M</strong></div>'+
+  '<div class="q27-temporal-row"><span>Presupuesto</span><div><i class="is-budget" style="width:'+size(budget)+'%"></i></div><strong>'+fmt(budget)+' M</strong></div>'+
+  '</figure>';
+ const support='<div class="q27-temporal-support"><span>Presupuesto '+fmt(budget)+' M</span><strong>Cumplimiento '+fmt(current/budget*100)+' %</strong></div>';
+ const script='<details class="q27-detail"><summary>Ver expresiones Set Analysis</summary><div class="q27-detail-body">'+
+  pre("Ventas · período actual",exprNow)+pre("Ventas · período anterior",exprPrior)+
+  note("Centro se conserva desde la selección actual ($); año y mes se fijan en cada medida. Datos de práctica.")+'</div></details>';
+ const centerTable='<details class="q27-detail"><summary>Comparar todos los centros</summary><div class="q27-detail-body">'+
+  table(["Centro","Anterior (M)","Actual (M)","Variación (M)"],salesByCenter.map(x=>[x.name,x.sales[mi-1],x.sales[mi],(x.sales[mi]-x.sales[mi-1])]))+'</div></details>';
+ const interpretation=note("En "+r.name+", las ventas "+(variation>=0?"aumentaron":"disminuyeron")+" "+fmt(Math.abs(variation))+" M frente al mes anterior. Revisa presupuesto y factores operativos antes de decidir.");
+ const risk=stats([["Ventas sin contexto",fmt(current)+" M"],["Período","No declarado"]])+note("Sin período explícito no se puede validar una comparación.");
+ return pair(mode,risk,headline+compare+support+interpretation+script+centerTable);
 }
+
 const methods={link,associative,modular,operations:operationsLab,resident,tradeoff,standards:standardsLab,temporal};
 function render(scene,mode,choice,h){
  if(!String(scene?.variant||"").startsWith("audit26-")){
@@ -185,16 +202,18 @@ function render(scene,mode,choice,h){
   if(scene?.variant==="integrity")html=html.replaceAll("No existe","Sin correspondencia");
   return html;
  }
- const v=Math.max(0,Math.min(scene.choices.length-1,Number(choice)||0));
- const selected=["risk","proposal","compare"].includes(mode)?mode:"compare";
- const panel=methods[scene.variant.slice(8)](v,selected);
+ const v=Math.max(0,Math.min(scene.choices.length-1,Number(choice)||0)),type=scene.variant.slice(8);
+ const tasks={link:"Compara dos modelos de relación entre ventas y devoluciones.",associative:"Selecciona una combinación y revisa valores posibles y excluidos.",modular:"Selecciona un archivo QVS para inspeccionar su función y contenido.",operations:"Selecciona una operación y observa su efecto en el código.",resident:"Compara Preceding LOAD con RESIDENT.",tradeoff:"Elige un contexto para evaluar el precálculo.",standards:"Selecciona el elemento que deseas normalizar.",temporal:"Selecciona centro y mes para comparar ventas y presupuesto."};
+ const compare=["link","operations","resident","tradeoff","standards"].includes(type);
+ const selected=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
+ const body=methods[type](v,selected);
  return '<section class="q26-lab qs-technical-workbench" aria-label="'+esc(scene.title)+'">'+
-  '<header class="q26-head"><small>LABORATORIO QLIK · DATOS DE PRÁCTICA</small><h3 id="qs-understand-heading-example">'+esc(scene.title)+'</h3><p>'+esc(scene.description)+'</p></header>'+
-  '<div class="q26-explainer"><div><small>LA SITUACIÓN</small><p>'+esc(scene.teaching.situation)+'</p></div><div><small>QUÉ PUEDE FALLAR</small><p>'+esc(scene.teaching.problem)+'</p></div><div><small>CRITERIO TÉCNICO</small><p>'+esc(scene.teaching.solution)+'</p></div></div>'+
-  '<div class="q26-controls"><strong>Explora una decisión</strong><div>'+scene.choices.map((x,i)=>opt(x,i,v)).join("")+'</div></div>'+
-  '<div class="q26-modes">'+["risk","proposal","compare"].map((x,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],x,x===selected?"selected":"")).join("")+'</div>'+
-  '<div class="q26-workspace">'+panel+'</div><p class="q26-foot">Simulación didáctica en JavaScript. El código Qlik debe probarse en un entorno de desarrollo antes de utilizarlo en producción.</p></section>';
+  '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA · DATOS SINTÉTICOS</small><h3 id="qs-understand-heading-example">'+esc(tasks[type]||"Explora el escenario")+'</h3></header>'+
+  '<div class="q26-controls"><strong>'+(type==="temporal"?"Centro y período":"Escenario")+'</strong><div>'+scene.choices.map((x,i)=>opt(x,i,v)).join("")+'</div></div>'+
+  (compare?'<div class="q26-modes" role="group" aria-label="Vista del laboratorio">'+["risk","proposal","compare"].map((x,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],x,x===selected?"selected":"")).join("")+'</div>':'')+
+  '<div class="q26-workspace">'+body+'</div><p class="q26-foot">Simulación con datos sintéticos; valida los scripts en Qlik.</p></section>';
 }
+
 window.QLIK_VISUAL_LABS_V21={...previous,render,version:"26.0",remediatedCases:8};
 document.addEventListener("click",event=>{
  const button=event.target.closest("[data-q26-copy]");
