@@ -32,16 +32,16 @@
  function special(scene,mode,choice){
    const code=scene.variant;
    if(code==="qvd"){
-     const risk=panel("Convertir la fecha dentro del LOAD",
-       '<div class="q22-qvd-flow"><span>QVD de ventas</span><i>→</i><span>LOAD + Date(Floor(FechaHora))</span><i>→</i><b>88 segundos</b></div>'+
-       '<div class="q22-qvd-timer"><strong>88 s</strong><small>Lectura y conversión en un solo paso</small></div>',false,
-       "La transformación se ejecuta mientras se leen los datos y puede impedir la carga optimizada.");
-     const done=panel("Primero leer, después convertir",
-       '<div class="q22-qvd-flow"><span>QVD de ventas</span><i>→</i><span>LOAD directo <b>24 s</b></span><i>→</i><span>RESIDENT <b>33 s</b></span></div>'+
-       '<div class="q22-qvd-timer good"><strong>57 s</strong><small>24 de lectura + 33 de transformación</small></div>',true,
-       "La lectura queda separada de la conversión. La carga residente también consume tiempo.");
-     return show(mode,risk,done)+
-       '<div class="q22-qvd-result"><span>Para decidir</span><strong>88 s frente a 57 s</strong><p>En este caso de práctica, separar las etapas ahorra 31 segundos. En Qlik habría que medir ambas opciones con el mismo QVD.</p></div>';
+     const risk=panel("Transformar durante la lectura del QVD",
+       '<div class="q22-qvd-flow"><span>QVD de ventas</span><i>→</i><span>LOAD con Date(Floor(...))</span><i>→</i><b>Revisar optimización</b></div>'+
+       '<div class="q22-qvd-timer"><strong>LOAD</strong><small>La transformación puede impedir la carga optimizada.</small></div>',false,
+       "Antes de comparar rendimiento, comprueba en el registro si la carga fue optimizada.");
+     const good=panel("Separar lectura y transformación",
+       '<div class="q22-qvd-flow"><span>QVD de ventas</span><i>→</i><span>LOAD directo</span><i>→</i><span>RESIDENT</span></div>'+
+       '<div class="q22-qvd-timer good"><strong>2 etapas</strong><small>Lectura y transformación se miden por separado.</small></div>',true,
+       "La carga RESIDENT también tiene un costo; separar pasos no demuestra por sí mismo que el proceso sea más rápido.");
+     return show(mode,risk,good)+
+       '<div class="q22-qvd-result"><span>Cómo decidir</span><strong>Medir ambas alternativas</strong><p>Usa el mismo QVD, hardware, volumen y condiciones de caché. Registra tiempos reales y estado de optimización en el log de Qlik.</p></div>';
    }
    if(code==="dependency"){
      const fail=choice===1;
