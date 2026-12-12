@@ -177,3 +177,16 @@
  .q27-preview-sheet.is-desktop .q27-preview-body{grid-template-columns:1fr}
  .q27-temporal-row{grid-template-columns:70px minmax(0,1fr) 55px;gap:6px}
 }
+
+/* Últimos ajustes de jerarquía de marca y enfoque de proyección */
+.ce-login-v12 .ce-brand-title strong{font-size:clamp(18px,1.8vw,25px);line-height:1.15}
+.ce-login-v12 .ce-brand-title span{font-size:clamp(11px,1.05vw,13px);line-height:1.3}
+.ce-login-v12 .ce-hero-powered>img{object-fit:contain;image-rendering:auto}
+.qs-nav-label small{font-size:11px}
+.qs-code-lines,.qs-code-editor-head{font-size:13px}
+.qs-code-line{line-height:1.55}
+.qs-code-line .qs-line-source{font-size:13px}
+@media(max-width:760px){
+ .ce-login-v12 .ce-brand-title strong{font-size:clamp(16px,4.4vw,21px)}
+ .ce-login-v12 .ce-brand-title span{font-size:11px}
+}

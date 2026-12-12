@@ -90,7 +90,7 @@ function dependency(n,mode){
  const d=stages[n];return pair(mode,
  stats([["Ventas disponibles",d.sales],["Productos disponibles",d.products],["Diagnóstico",d.sales===d.products?"Corte consistente":"Cortes mezclados"]])+
  tab(["Tarea","Corte","Resultado"],[["Extracción ventas",d.sales,"Correcta"],["Transformación productos",d.products,n===1?"Falló":"Correcta"],["Consumidor",d.can?d.sales:"A completo",n===1?"Conservar A; B bloqueado":"Corte validado"]]),
- '<div class="q27-decision '+(d.can?'is-good':'is-blocked')+'" role="status">'+(d.can?'✓ Publicación permitida · Corte '+d.sales:'✕ Publicación bloqueada · Se conserva el corte A')+'</div>'+stats([["Ventas",d.sales],["Productos",d.products],["Conjunto consumible",d.can?d.sales:"A completo"]])+
+ '<div class="q27-decision '+(d.can?'is-good':'is-blocked')+'" role="status">'+(d.can?'✓ Publicación permitida · Corte '+d.sales:'✕ Publicación bloqueada · Se conserva el corte A')+'</div>'+stats([["Diagnóstico",n===0?"Corte A consistente":n===1?"Cortes mezclados":"Corte B validado"],["Ventas",d.sales],["Productos",d.products],["Conjunto consumible",d.can?d.sales:"A completo"]])+
  tab(["Etapa","Condición","Decisión"],[["Ventas","Corte "+d.sales,"Validar"],["Productos","Corte "+d.products,n===1?"No validado":"Validar"],["Promoción",d.can?"Ambos controles aprobados":"Productos sin validar",d.can?"Promover":"Retener"]])+
  note("La política de promoción y las dependencias se configuran en las tareas y orquestación; un script aislado no publica transaccionalmente múltiples QVD."));
 }
@@ -169,7 +169,7 @@ function freshness(n,mode){
 function responsive(n,mode){
  const device=["desktop","laptop","mobile"][n];
  const readings=[["Sep",86],["Oct",93],["Nov",100],["Dic",106]];
- const bars=readings.map(([label,value])=>'<div class="q27-trend-col"><i style="height:'+Math.round(value/110*100)+'%"></i><span>'+label+'</span></div>').join("");
+ const bars=readings.map(([label,value])=>'<div class="q27-trend-col"><i style="height:'+Math.round(value/110*75)+'%"></i><span>'+label+'</span></div>').join("");
  const summary='<div class="q27-preview-kpi"><small>Ventas · diciembre</small><strong>$106 M</strong></div>'+
   '<div class="q27-preview-kpi"><small>Presupuesto</small><strong>$110 M</strong></div>'+
   '<div class="q27-preview-kpi"><small>Cumplimiento</small><strong>96,4 %</strong></div>';

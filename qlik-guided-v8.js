@@ -36,6 +36,7 @@ const defaultState=()=>({
 const storageUser=String(window.ColantaCurrentUser?.username||"invitado").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
 const storageKey="colanta-guided-v9-"+storageUser;
 let state=defaultState();
+let conceptChanged=false;
 try{
  const x=JSON.parse(localStorage.getItem(storageKey)||"null");
  if(x&&Array.isArray(x.completed)&&x.completed.length===6&&x.edits){
@@ -366,7 +367,7 @@ function render(newView=false){
    if(!state.home&&!state.journey&&state.step===1){
      const zone=frame.querySelector(".qs-concept-zone");
      if(zone){
-       const reading=frame.querySelector(".qs-scroll")?.scrollTop||0;
+       const reading=conceptChanged?0:(frame.querySelector(".qs-scroll")?.scrollTop||0);
        const activeScroll=frame.querySelector(".qs-code-scroll")?.scrollTop||0;
        const expandedDocs=zone.querySelector(".qs-topic-sources[open]");
        const keepDocsOpen=!!expandedDocs&&expandedDocs.dataset.module===String(state.unit)&&expandedDocs.dataset.concept===String(state.selectedConcept);
@@ -382,7 +383,7 @@ function render(newView=false){
            newCode.scrollTop=Math.max(0,(pos-4)*26);
          }else{newCode.scrollTop=activeScroll;}
        }
-       state.techJump=false;restoreFocus();store();return;
+       state.techJump=false;conceptChanged=false;restoreFocus();store();return;
      }
    }
    if(!state.home&&!state.journey&&state.step===2){
@@ -446,7 +447,7 @@ document.addEventListener("click",event=>{
  case "region":state.edits.region=v;state.error="";break;
  case "family":state.edits.family=v;state.error="";break;
  case "library":state.library=!state.library;break;
- case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode=String(window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept)?.variant||"").startsWith("audit26")?"compare":"risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
+ case "concept":conceptChanged=true;state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode=String(window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept)?.variant||"").startsWith("audit26")?"compare":"risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
  case "code":state.code=v;break;
  case "techMode":state.techMode=v;state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;break;
  case "visualPick":{
