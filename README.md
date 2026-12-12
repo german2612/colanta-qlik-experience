@@ -1,5 +1,19 @@
 # Qlik Studio · Colanta
 
+## Fundamentos centrados en capacidades nativas de Qlik Sense · versión 24.0 (12/12/2026)
+
+Se reemplazaron cuatro ejercicios de **Comprender** y se revisaron siete descripciones conceptuales para eliminar ejemplos que duplicaban funcionalidades nativas o no representaban correctamente a Qlik Sense.
+
+- **Arquitectura 06 — Calidad de datos / integridad:** nuevo caso de cinco facturas del ERP, una con producto sin maestro. El ejercicio permite seleccionar una factura real del conjunto y observar lo que cambia. La asociación de Qlik no descarta el registro por sí sola; una condición `WHERE Exists(ProductoID,ProductoFacturaID)` en el script sí puede hacerlo. En el ejemplo, sin esa condición se conservan cinco facturas por $4.855.000; con ella entran cuatro, por $4.575.000. La diferencia de $280.000 corresponde a FV-105. La solución conserva los importes y separa las ventas con producto pendiente de clasificar. Se retiraron el botón ambiguo “cuando se filtra / incidencia”, la suma fija de “150 = 149 + 1” y las llamadas “Comprueba esto”.
+- **Visualización 01 — Elegir un gráfico para la pregunta:** nueva comparación interactiva entre objetos Qlik de barras, líneas y gráficos combinados. Incluye la dimensión, medida y finalidad de cada uno. Se evita presentar un ranking de centros como si fuera una funcionalidad que Qlik no tuviera.
+- **Visualización 02 — Estados alternos:** se sustituye la enseñanza de mostrar/limpiar filtros (que Qlik incluye de forma nativa) por una comparación con dos estados `Grupo_A` y `Grupo_B`. Cada estado tiene su propio filtro de centro; se muestran medidas con `Sum({[Grupo_A]} VentaNeta)` y `Sum({[Grupo_B]} VentaNeta)`. Los 16 pares de centros posibles se seleccionan independientemente.
+- **Visualización 03 — Color por expresión:** se elimina el gráfico anterior de escalas recortadas y se compara el color por dimensión con el color por expresión, que Qlik permite configurar en “Colores y leyenda”. Los umbrales de ejemplo, 80 % y 90 %, distinguen centros por debajo y por encima; no son opciones predeterminadas de Qlik Sense. La medida de porcentaje se representa en escala 0–100 %.
+
+Se ajustaron también los textos de **Visualización 04–06** para nombrar la navegación y el comportamiento responsive propios de Qlik Sense. Los nuevos componentes están en `qlik-sense-cases-v24.js`, `qlik-visual-labs-v24.js` y `qlik-visual-labs-v24.css`. Se añadieron las referencias oficiales de Qlik sobre `Exists()`, estados alternos y colores por expresión.
+
+El material presenta datos sintéticos y simulaciones didácticas; no ejecuta un motor Qlik conectado. **No se modificaron los exámenes, los resultados ni las cuentas de Neon**. Se conserva la rama de recuperación `respaldo/qlik-studio-colanta-v20-2026-12-12` y la instantánea de la base `snap-round-block-b6hotpeb`. La publicación de Vercel debe verificarse por separado.
+
+
 ## Arquitectura 03: recarga de QVD optimizada · versión 23.0 (12/12/2026)
 
 La tercera sección del módulo Arquitectura vuelve a utilizar **Qlik Script** para enseñar la diferencia entre una lectura estándar y una lectura optimizada del QVD. La vista **Riesgos** contiene un `Date(Floor(FechaHora))` calculado en el `LOAD` del QVD, que desactiva la lectura optimizada. En **Propuesta**, `FactVentasRaw` lee los campos `FacturaID`, `FechaHora` y `VentaNeta` directamente del QVD sin filtros ni transformaciones; a continuación, una carga `NoConcatenate LOAD ... RESIDENT FactVentasRaw` calcula la fecha, y `DROP TABLE` elimina la tabla intermedia.
