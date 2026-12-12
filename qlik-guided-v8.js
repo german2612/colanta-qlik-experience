@@ -116,7 +116,7 @@ const caseInfo=[
 {head:"La recarga terminó, pero los datos siguen mal",short:"Una carga incremental incompleta",intro:"Una factura fue anulada, otra corrigió su importe y llegó una nueva. El proceso agregó filas sin reconciliar los cambios: el total dejó de representar los registros vigentes.",decision:"Controlar inserciones, actualizaciones, anulaciones y conciliación; instrumentar el proceso con evidencias.",risk:"Un INSERT sin control conserva registros anulados y versiones anteriores.",success:"Dos facturas vigentes: F002 $125.000 y F003 $90.000. Total $215.000.",core:0},
 {head:"La aplicación es lenta. Pero, ¿en dónde?",short:"Tres síntomas, tres mediciones",intro:"La recarga tarda, la memoria sube y un gráfico responde lentamente. Reducir campos sin medir la causa puede mejorar un síntoma y no otro.",decision:"Establecer medidas separadas y una línea base comparable para recarga, memoria y objetos.",risk:"Confundir tamaño de archivo, memoria y latencia genera conclusiones sin evidencia.",success:"Diagnóstico medible y comparable; sin atribuir mejoras que no se han medido.",core:0},
 {head:"Dos desarrolladores, dos ventas netas",short:"Falta una definición certificada",intro:"Una hoja usa venta bruta y otra descuenta ajustes. Ambas se llaman «Ventas netas». Nadie sabe cuál cifra representa la regla comercial vigente.",decision:"Certificar las métricas, asignar propietarios, controlar cambios y probar resultados y permisos.",risk:"KPIs inconsistentes y publicaciones imposibles de auditar o mantener.",success:"Métrica maestra, responsable, controles de calidad y evidencias de publicación.",core:1},
-{head:"El dashboard muestra todo menos la respuesta",short:"Datos abundantes, decisiones difíciles",intro:"Doce objetos compiten por atención. El usuario no conoce el período, pierde el contexto de los filtros y no identifica qué región incumple su meta.",decision:"Priorizar contexto, comparación y detalle; permitir encontrar una desviación sin instrucciones.",risk:"Gráficos redundantes, escalas confusas y selecciones cuyo contexto no es visible.",success:"Un tablero claro: contexto visible, desviaciones comparables y detalle para actuar.",core:0}
+{head:"¿Qué centro está más lejos de su meta?",short:"Ventas y presupuesto · Jul – Dic 2026",intro:"El cumplimiento global resume los cuatro centros. Compara las barras de ventas y presupuesto. ¿El centro con menos ventas tiene también la mayor brecha en pesos?",decision:"Priorizar contexto, comparación y detalle; permitir encontrar una desviación sin instrucciones.",risk:"Gráficos redundantes, escalas confusas y selecciones cuyo contexto no es visible.",success:"Un tablero claro: contexto visible, desviaciones comparables y detalle para actuar.",core:0}
 ];
 const stopLabels=["Detectar","Comprender","Verificar"];
 const money=n=>"$"+new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).format(n);
@@ -269,7 +269,7 @@ function actionRow(content,back=true){
  return `<div class="qs-lesson-actions">${back?btn("back",`${icon("back",16)} Volver`,"","qs-secondary"):'<span class="qs-action-caption">Un paso a la vez. Lo importante es entender la decisión.</span>'}<div class="qs-action-next">${content}</div></div>`;
 }
 function detect(){
- return `${stepHeader()}<div class="qs-presentation"><div class="qs-present-copy"><span class="qs-section-n">01 · OBSERVA</span><h2>Primero, identifica<br>qué no está funcionando.</h2><p>${escapeHtml(current().intro)}</p><div class="qs-question"><span>LA PREGUNTA CLAVE</span><strong>${escapeHtml(unit().question)}</strong></div></div><div class="qs-present-visual">${visualFor(state.unit,false)}</div></div>
+ return `${stepHeader()}<div class="qs-presentation"><div class="qs-present-copy"><span class="qs-section-n">01 · OBSERVA</span><h2>${state.unit===5?"Observa la distancia<br>entre las barras.":"Primero, identifica<br>qué no está funcionando."}</h2><p>${escapeHtml(current().intro)}</p><div class="qs-question"><span>LA PREGUNTA CLAVE</span><strong>${escapeHtml(unit().question)}</strong></div></div><div class="qs-present-visual">${visualFor(state.unit,false)}</div></div>
  ${actionRow(btn("forward",`Entender la causa ${icon("arrow",18)}`,"","qs-primary"),false)}`;
 }
 function codeTokens(raw){
@@ -450,7 +450,7 @@ function verify(){
 }
 function lesson(){
  const screens=[detect,understand,verify];
- return `<div class="qs-scroll qs-lesson">${screens[state.step]() }
+ return `<div class="qs-scroll qs-lesson${state.unit===5&&state.step===0?" qs-observa-ventas":""}">${screens[state.step]() }
  <footer class="qs-lesson-footer"><button type="button" data-a="reset">Reiniciar recorrido</button></footer></div>`;
 }
 function resultScreen(){

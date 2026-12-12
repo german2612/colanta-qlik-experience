@@ -417,3 +417,43 @@
 .q24-panel:has(.qs-native-plot) .q24-properties p{flex-wrap:wrap;gap:6px}
 .q24-panel:has(.qs-native-plot) .q24-properties code{overflow-wrap:anywhere;white-space:normal;color:#18523d}
 @media(max-width:650px){.qs-native-plot{padding:10px 7px 6px}.qs-native-plot figcaption strong{font-size:14px}.qs-native-plot:not(.is-kpi) .qs-native-canvas{height:max(302px,var(--plot-h))}.q24-panel:has(.qs-native-plot)>.q24-info{min-height:0}}
+
+/* Módulo 6 · Observa */
+.qs-observa-ventas .qs-dashboard{border:0;background:transparent;overflow:visible}
+.qs-observa-ventas .qs-dashboard>div{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.qs-observa-ventas .qs-dashboard .qs-native-plot{margin:0;padding:9px 12px;border-radius:12px}
+.qs-observa-ventas .qs-dashboard .is-kpi{padding:3px 7px;border-top:3px solid #22815d}
+.qs-observa-ventas .qs-dashboard .is-kpi .qs-native-canvas{height:clamp(66px,9vh,92px)}
+.qs-observa-ventas .qs-dashboard figcaption{padding:1px 0 7px;margin:0}
+.qs-observa-ventas .qs-present-visual{min-width:0}
+.qs-observa-ventas .qs-dashboard>.qs-native-plot{margin-top:10px}
+.qs-observa-ventas .qs-dashboard>.qs-native-plot .qs-native-canvas{height:clamp(210px,31vh,335px)}
+@media(min-width:960px){
+ .qs-frame>.qs-observa-ventas{display:grid;grid-template-rows:auto auto minmax(305px,1fr) auto;padding-block:clamp(10px,2vh,24px) 8px}
+ .qs-observa-ventas .qs-lesson-title{padding-bottom:5px}
+ .qs-observa-ventas .qs-lesson-title h1{font-size:clamp(23px,3.65vh,38px);margin:5px 0;line-height:1.15}
+ .qs-observa-ventas .qs-journey-steps{margin:6px 0 10px}
+ .qs-observa-ventas .qs-journey-steps>div{padding:6px 6px 2px}
+ .qs-observa-ventas .qs-presentation{align-items:center;gap:clamp(16px,2vw,36px);padding:0;min-height:0}
+ .qs-observa-ventas .qs-present-copy{padding:0}
+ .qs-observa-ventas .qs-present-copy h2{margin:9px 0 13px;font-size:clamp(22px,2.1vw,34px);line-height:1.18}
+ .qs-observa-ventas .qs-present-copy>p{font-size:14px;line-height:1.55}
+ .qs-observa-ventas .qs-question{margin-top:16px;padding:12px 16px;border-radius:0 10px 10px 0}
+ .qs-observa-ventas .qs-question strong{margin-top:4px;line-height:1.45}
+ .qs-observa-ventas .qs-lesson-footer{margin:8px 0 0;padding:5px 0 0}
+ .qs-observa-ventas .qs-present-visual{height:100%;max-height:510px;min-height:305px;display:grid;grid-template-rows:minmax(0,1fr)}
+ .qs-observa-ventas .qs-dashboard{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+ .qs-observa-ventas .qs-dashboard>.qs-native-plot{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}
+ .qs-observa-ventas .qs-dashboard>.qs-native-plot .qs-native-canvas{height:100%;min-height:0}
+}
+@media(min-width:960px) and (max-height:760px){
+ .qs-frame>.qs-observa-ventas{padding-block:8px 4px}
+ .qs-observa-ventas .qs-lesson-title p{font-size:12px}
+ .qs-observa-ventas .qs-present-copy h2{font-size:23px;margin:6px 0 10px}
+ .qs-observa-ventas .qs-present-copy>p{font-size:13px;line-height:1.45}
+ .qs-observa-ventas .qs-question{padding:9px 12px;margin-top:10px}
+ .qs-observa-ventas .qs-question strong{font-size:12px}
+ .qs-observa-ventas .qs-journey-steps{margin:3px 0 6px}
+ .qs-observa-ventas .qs-lesson-footer{margin-top:5px;padding-top:3px}
+ .qs-observa-ventas .qs-present-visual{min-height:290px}
+}
