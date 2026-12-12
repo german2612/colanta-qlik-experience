@@ -200,7 +200,12 @@
    let content=result.slice(start+'<div class="q21-content">'.length,end);
    const isSpecial=['qvd','dependency','quality','ranking','selection','scale','responsive','dar','drill'].includes(scene.variant);
    if(isSpecial)content=special(scene,mode,integer(choice))||dashboard(scene,mode,integer(choice));
-   else content=content.replace(/<p class="q21-note">[\s\S]*?<\/p>/g,"");
+   else {
+     content=content.replace(/<p class="q21-note">[\s\S]*?<\/p>/g,"");
+     // The original content includes its container's closing DIV.
+     // This wrapper creates that container again after the explanation.
+     content=content.replace(/<\/div>\s*$/,"");
+   }
    return '<div class="q22-wrap '+(scene.variant?'q22-'+scene.variant:'q22-'+scene.kind)+'">'+
      result.slice(0,start)+'<div class="q21-content">'+content+check(scene)+'</div>'+result.slice(end)+'</div>';
  }
