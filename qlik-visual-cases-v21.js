@@ -1,5 +1,4 @@
-/* Casos visuales de aprendizaje · Qlik Studio Colanta v21
-   Escenarios y cifras sintéticas para la capacitación, no lecturas del ERP. */
+/* Casos visuales Qlik Studio Colanta v22 · Todos los datos son de práctica. */
 window.QLIK_VISUAL_CASES_V21 = {
   "0-0": {
     "kind": "flow",
@@ -74,36 +73,59 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "En un entorno real, las conexiones y tareas se programan con permisos y validaciones propios."
+    "teaching": {
+      "situation": "Comercial, Gerencia y Distribución necesitan las mismas facturas del ERP.",
+      "problem": "Cada app consulta el ERP y calcula las ventas netas a su manera. Por eso sus resultados no coinciden.",
+      "solution": "Extraemos las facturas una sola vez, aplicamos una regla comercial común y publicamos el QVD para las tres apps.",
+      "check": "Comprueba que las tres apps consultan el mismo QVD y muestran el mismo importe."
+    }
   },
   "0-2": {
     "kind": "performance",
-    "title": "¿Optimizada o estándar?",
-    "description": "Analiza qué se gana y qué cuesta al transformar un campo durante la lectura del QVD.",
+    "title": "Leer un QVD sin perder rendimiento",
+    "description": "El mismo archivo, dos formas de cargar Fecha.",
     "metrics": [
       {
-        "label": "Lectura del QVD",
-        "before": 88,
-        "after": 24,
-        "unit": "s",
-        "context": "Ejemplo ilustrativo de lectura con cálculo frente a lectura sin cálculo."
-      },
-      {
-        "label": "Transformación posterior",
-        "before": 0,
-        "after": 33,
-        "unit": "s",
-        "context": "La carga residente agrega tiempo; por eso hay que medir el proceso completo."
-      },
-      {
-        "label": "Tiempo total",
+        "label": "Leer y convertir FechaHora en el mismo LOAD",
         "before": 88,
         "after": 57,
         "unit": "s",
-        "context": "El total resulta de ambas etapas; los valores dependen del volumen y del servidor."
+        "context": "La primera opción hace el cálculo al leer el QVD. La segunda separa la lectura y el cálculo."
+      },
+      {
+        "label": "Leer los campos del QVD",
+        "before": 88,
+        "after": 24,
+        "unit": "s",
+        "context": "Sin cálculos en esta instrucción, la lectura puede aprovechar el modo optimizado."
+      },
+      {
+        "label": "Calcular Fecha después",
+        "before": 0,
+        "after": 33,
+        "unit": "s",
+        "context": "La carga RESIDENT añade 33 segundos. Hay que sumarlos a los 24 de lectura."
       }
     ],
-    "note": "Valores hipotéticos para explicar la comparación, no un benchmark ejecutado en Qlik."
+    "teaching": {
+      "situation": "Un QVD de ventas trae FechaHora, pero el informe necesita agrupar las ventas por día.",
+      "problem": "Convertir FechaHora mientras se lee el QVD puede quitar la carga optimizada y aumentar la lectura.",
+      "solution": "Leemos primero los campos tal como vienen y calculamos Fecha en una carga residente; luego comparamos el tiempo completo.",
+      "check": "La opción con carga residente solo conviene si lectura más transformación termina antes."
+    },
+    "variant": "qvd",
+    "timeBreakdown": {
+      "direct": {
+        "load": 88,
+        "resident": 0,
+        "total": 88
+      },
+      "separated": {
+        "load": 24,
+        "resident": 33,
+        "total": 57
+      }
+    }
   },
   "0-3": {
     "kind": "flow",
@@ -177,7 +199,31 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "Si falla la actualización de productos, se mantiene el último conjunto completo y se notifica al responsable."
+    "teaching": {
+      "situation": "La tarea de ventas terminó con el corte del 12 de diciembre, pero productos sigue en el corte del día 11.",
+      "problem": "Si la app se recarga en ese momento, combina ventas nuevas con un catálogo desactualizado.",
+      "solution": "La app espera a que ambas tareas terminen y pasen sus controles. Si una falla, conserva el último corte completo.",
+      "check": "Prueba qué cambia cuando productos termina bien y cuando falla."
+    },
+    "variant": "dependency",
+    "outcomes": [
+      {
+        "label": "Productos termina bien",
+        "result": "Se publican las ventas y el catálogo del 12 de diciembre.",
+        "status": "publicar",
+        "sales": "12 dic",
+        "product": "12 dic",
+        "app": "12 dic"
+      },
+      {
+        "label": "Falla la recarga de productos",
+        "result": "La app mantiene el último corte completo (11 de diciembre). Se informa del fallo.",
+        "status": "detener",
+        "sales": "12 dic",
+        "product": "11 dic",
+        "app": "11 dic"
+      }
+    ]
   },
   "0-5": {
     "kind": "flow",
@@ -187,9 +233,9 @@ window.QLIK_VISUAL_CASES_V21 = {
       "headline": "Filtro que elimina registros",
       "summary": "El reporte pierde importe sin mostrar una excepción.",
       "nodes": [
-        "Facturas · 150",
-        "INNER JOIN maestro",
-        "Facturas · 149"
+        "Ventas: 150 facturas",
+        "WHERE Exists(ProductoID)",
+        "Reporte: 149 facturas"
       ],
       "metrics": [
         [
@@ -203,15 +249,19 @@ window.QLIK_VISUAL_CASES_V21 = {
       ],
       "rows": [
         [
-          "Factura FV-901",
-          "Producto 10540"
+          "Ventas origen",
+          "150 facturas"
         ],
         [
-          "Maestro productos",
+          "FV-901 / Producto 10540",
+          "$280.000"
+        ],
+        [
+          "Maestro de productos",
           "No contiene 10540"
         ],
         [
-          "Resultado",
+          "Después del filtro",
           "FV-901 desaparece"
         ]
       ]
@@ -220,10 +270,9 @@ window.QLIK_VISUAL_CASES_V21 = {
       "headline": "Conciliación de incidencias",
       "summary": "La factura se conserva y se identifica para revisión.",
       "nodes": [
-        "Facturas · 150",
+        "Ventas: 150 facturas",
         "Cruce con maestro",
-        "Conformes · 149",
-        "Incidencias · 1"
+        "149 conformes + 1 incidencia"
       ],
       "metrics": [
         [
@@ -237,20 +286,26 @@ window.QLIK_VISUAL_CASES_V21 = {
       ],
       "rows": [
         [
-          "Conformes",
-          "149 facturas"
+          "Ventas identificadas",
+          "149"
         ],
         [
-          "Incidencias",
-          "FV-901 · producto 10540"
+          "Pendiente de revisar",
+          "FV-901: $280.000"
         ],
         [
-          "Total de control",
+          "Registros conciliados",
           "149 + 1 = 150"
         ]
       ]
     },
-    "note": "La venta no debe clasificarse como otro producto sin una regla aprobada."
+    "teaching": {
+      "situation": "Tenemos 150 facturas y una de ellas utiliza un código de producto que aún no aparece en el maestro.",
+      "problem": "Si filtramos solo las ventas con producto conocido, desaparecen la factura FV-901 y sus $280.000.",
+      "solution": "Dejamos 149 ventas clasificadas y enviamos FV-901 a incidencias para revisarla, sin perder el total original.",
+      "check": "149 ventas clasificadas + 1 incidencia = 150 facturas revisadas."
+    },
+    "variant": "quality"
   },
   "1-0": {
     "kind": "model",
@@ -313,7 +368,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "No todas las columnas con el mismo nombre significan lo mismo."
+    "teaching": {
+      "situation": "FactVentas y Despachos tienen una columna llamada Centro.",
+      "problem": "Una columna significa centro de venta y la otra, bodega de salida. Qlik las puede relacionar por compartir nombre.",
+      "solution": "Usamos CentroVentaID y BodegaID para distinguirlas; solo conservamos nombres iguales cuando se quiere asociar.",
+      "check": "Mira qué tablas quedan vinculadas después de renombrar los campos."
+    }
   },
   "1-1": {
     "kind": "model",
@@ -383,7 +443,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "La regla de vigencia debe acordarse antes de crear una única dimensión de producto."
+    "teaching": {
+      "situation": "Un producto aparece dos veces en el maestro porque cambió de familia en julio.",
+      "problem": "Si unimos únicamente por ProductoID, una factura puede encontrar dos categorías y duplicar registros.",
+      "solution": "Definimos la fecha de vigencia de cada categoría para asignar una sola a cada venta.",
+      "check": "Una factura del 15 de julio debe quedar en la familia vigente ese día."
+    }
   },
   "1-2": {
     "kind": "model",
@@ -455,7 +520,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "Una clave sintética no siempre es un error, pero hay que revisar si las asociaciones tienen sentido."
+    "teaching": {
+      "situation": "Las ventas tienen Centro, Mes y Categoría; el presupuesto se aprobó únicamente por Centro y Mes.",
+      "problem": "Compartir también Categoría crea una relación que parece válida en el modelo, pero no corresponde al presupuesto.",
+      "solution": "Unimos los hechos por CentroMes y dejamos la categoría únicamente en el detalle de ventas.",
+      "check": "No debe aparecer una meta de Quesos si nunca se aprobó una meta por familia."
+    }
   },
   "1-3": {
     "kind": "model",
@@ -522,7 +592,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "Las métricas se calculan en el grano aprobado, no sobre filas duplicadas."
+    "teaching": {
+      "situation": "Tenemos dos facturas y una única meta mensual del centro.",
+      "problem": "Si anexamos la meta a las facturas, la misma meta queda repetida por cada movimiento.",
+      "solution": "Conservamos FactVentas y FactMeta separadas, relacionadas por la dimensión CentroMes.",
+      "check": "La suma de metas debe mantenerse en $6,5 millones, aunque haya muchas facturas."
+    }
   },
   "1-4": {
     "kind": "model",
@@ -532,9 +607,9 @@ window.QLIK_VISUAL_CASES_V21 = {
       "headline": "JOIN directo",
       "summary": "El presupuesto se copia y el KPI deja de representar la meta aprobada.",
       "nodes": [
-        "FactVentas\nFV01 · FV02",
-        "JOIN por producto",
-        "Meta repetida"
+        "FactVentas\nP01 · 2 facturas\nP02 · 1 factura",
+        "JOIN de metas\nP01 $4 M\nP02 $2,5 M",
+        "Meta repetida\nP01 $8 M\nP02 $2,5 M"
       ],
       "metrics": [
         [
@@ -548,15 +623,23 @@ window.QLIK_VISUAL_CASES_V21 = {
       ],
       "rows": [
         [
-          "Meta aprobada",
-          "$6,5 M"
+          "Meta P01 aprobada",
+          "$4 M"
         ],
         [
-          "Meta después del JOIN",
+          "Meta P02 aprobada",
+          "$2,5 M"
+        ],
+        [
+          "Meta P01 tras JOIN",
+          "$8 M"
+        ],
+        [
+          "Meta total mostrada",
           "$10,5 M"
         ],
         [
-          "Cumplimiento mostrado",
+          "Cumplimiento equivocado",
           "47,62 %"
         ]
       ]
@@ -581,20 +664,29 @@ window.QLIK_VISUAL_CASES_V21 = {
       ],
       "rows": [
         [
-          "Ventas",
+          "Venta de P01 y P02",
           "$5 M"
         ],
         [
-          "Meta aprobada",
-          "$6,5 M"
+          "Meta P01",
+          "$4 M"
         ],
         [
-          "Cumplimiento",
+          "Meta P02",
+          "$2,5 M"
+        ],
+        [
+          "Cumplimiento real",
           "76,92 %"
         ]
       ]
     },
-    "note": "El 76,92 % corresponde a 5 / 6,5. Es un ejemplo de la estructura, no una simulación del motor asociativo."
+    "teaching": {
+      "situation": "La compañía vendió $5 millones frente a una meta aprobada de $6,5 millones.",
+      "problem": "La unión de hechos con distinto nivel de detalle puede duplicar parte de la meta y mostrar $10,5 millones.",
+      "solution": "Dejamos ventas por factura y metas por producto-mes, vinculadas mediante una dimensión compartida.",
+      "check": "El cumplimiento correcto es 76,92 %. Comprueba de dónde salen los $4 millones repetidos."
+    }
   },
   "1-5": {
     "kind": "model",
@@ -666,7 +758,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         ]
       ]
     },
-    "note": "El gris indica exclusión bajo la selección, no ausencia en el modelo."
+    "teaching": {
+      "situation": "Un usuario selecciona Bogotá y Quesos en el tablero.",
+      "problem": "Los demás productos pasan a estar excluidos por la selección; sin filtros visibles, puede parecer que no existen.",
+      "solution": "Mostramos los filtros activos y una acción clara para limpiarlos.",
+      "check": "Al limpiar la selección deben volver a aparecer los valores que antes estaban excluidos."
+    }
   },
   "3-0": {
     "kind": "performance",
@@ -695,7 +792,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "context": "La visualización sigue lenta y requiere otro análisis."
       }
     ],
-    "note": "Resultados ilustrativos con igual volumen de datos. El entorno Qlik real debe medirse aparte."
+    "teaching": {
+      "situation": "El equipo afirma que la app mejoró porque ahora tarda menos en recargar.",
+      "problem": "La recarga baja de 80 a 65 segundos, pero el gráfico de margen sigue tardando unos siete segundos.",
+      "solution": "Medimos recarga, memoria y objetos por separado para atacar el problema que sigue afectando al usuario.",
+      "check": "Selecciona cada métrica: verás que no todas mejoraron."
+    }
   },
   "3-1": {
     "kind": "performance",
@@ -724,7 +826,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "context": "Una expresión más simple ayuda, pero debe validarse en el objeto real."
       }
     ],
-    "note": "Un tiempo de respuesta debe medirse con filtros y caché definidos."
+    "teaching": {
+      "situation": "Al abrir una hoja, la tabla de facturas tarda mucho más que los otros objetos.",
+      "problem": "El detalle se calcula incluso cuando el usuario todavía no ha elegido un centro.",
+      "solution": "Limitamos el detalle con una condición de cálculo y revisamos la expresión del objeto más lento.",
+      "check": "Compara la tabla de facturas con el KPI que ya respondía bien."
+    }
   },
   "3-2": {
     "kind": "performance",
@@ -753,7 +860,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "context": "Una reducción de memoria no garantiza una mejora proporcional de la recarga."
       }
     ],
-    "note": "Quitar campos implica validar antes si existen casos de uso que necesitan el detalle."
+    "teaching": {
+      "situation": "El modelo carga horas exactas y textos extensos, aunque el tablero solo analiza ventas por día.",
+      "problem": "Guardar valores distintos innecesarios aumenta la memoria que utiliza la aplicación.",
+      "solution": "Revisamos qué campos se usan, conservamos Fecha si basta con el día y retiramos columnas sin uso.",
+      "check": "Antes de quitar la hora hay que confirmar que ninguna hoja necesita análisis por hora."
+    }
   },
   "3-3": {
     "kind": "performance",
@@ -782,7 +894,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "context": "El tiempo estimado cae al disminuir el volumen, pero hay que validar fechas y totales."
       }
     ],
-    "note": "El alcance temporal se negocia; no debe recortarse solo porque el gráfico tarda."
+    "teaching": {
+      "situation": "La app carga cuatro años de historia para un tablero que utiliza los últimos 18 meses.",
+      "problem": "Ese volumen puede retrasar la recarga sin aportar información a las consultas habituales.",
+      "solution": "Acordamos 18 meses para el tablero y dejamos el histórico completo disponible en otro proceso.",
+      "check": "Compara las filas y el período disponible antes de aprobar el recorte."
+    }
   },
   "3-4": {
     "kind": "performance",
@@ -811,7 +928,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "context": "Un precálculo puede mover parte del trabajo a la recarga."
       }
     ],
-    "note": "Reutilizar medidas evita inconsistencias; el beneficio de rendimiento debe medirse."
+    "teaching": {
+      "situation": "Doce objetos calculan el margen con expresiones que se copiaron entre hojas.",
+      "problem": "Además del tiempo, cada copia puede terminar usando una versión diferente de la fórmula.",
+      "solution": "Unificamos la definición en una medida maestra y medimos si simplificarla o precalcular algo mejora el objeto.",
+      "check": "Una medida maestra ayuda al mantenimiento, pero no acelera automáticamente los cálculos."
+    }
   },
   "3-5": {
     "kind": "performance",
@@ -840,7 +962,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "context": "Igual volumen en ambas versiones; cambiar volumen invalidaría la comparación."
       }
     ],
-    "note": "Los valores son demostrativos: el diagnóstico real requiere registrar ambiente, caché y fecha de cada prueba."
+    "teaching": {
+      "situation": "Dos versiones del script muestran tiempos diferentes.",
+      "problem": "Si las pruebas usan archivos o condiciones distintas, no sabemos si el cambio causó la diferencia.",
+      "solution": "Ejecutamos varias pruebas con el mismo QVD, recursos y filtros, y comparamos la mediana.",
+      "check": "Las dos versiones deben procesar la misma cantidad de filas."
+    }
   },
   "4-0": {
     "kind": "governance",
@@ -866,7 +993,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "Las hojas no deberían mantener versiones distintas."
       ]
     ],
-    "note": "Una medida maestra centraliza una definición; no la valida por sí misma."
+    "teaching": {
+      "situation": "Dos desarrolladores publicaron objetos llamados Ventas Netas.",
+      "problem": "Una expresión descuenta devoluciones y la otra no; el usuario recibe dos valores para el mismo indicador.",
+      "solution": "Comercial aprueba una fórmula y los desarrolladores la reutilizan mediante una medida maestra.",
+      "check": "Revisa definición, responsable y uso de la medida antes de publicarla."
+    }
   },
   "4-1": {
     "kind": "governance",
@@ -892,7 +1024,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "Permite identificar quién y cuándo autorizó la definición."
       ]
     ],
-    "note": "La ficha debe acompañar el desarrollo y revisarse al cambiar reglas de negocio."
+    "teaching": {
+      "situation": "Hay un KPI de cumplimiento que utiliza Finanzas y Comercial.",
+      "problem": "El cálculo no indica grano, tratamiento del presupuesto cero ni responsable de aprobar cambios.",
+      "solution": "Creamos una ficha breve con fórmula, granularidad, dueño, validación y versión.",
+      "check": "Selecciona cada campo para ver qué le faltaba a la ficha original."
+    }
   },
   "4-2": {
     "kind": "governance",
@@ -918,7 +1055,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "Una falla debe impedir actualizar el QVD de consumo."
       ]
     ],
-    "note": "Los números representan un caso didáctico de validación de calidad."
+    "teaching": {
+      "situation": "La tabla de clientes tiene 12.000 filas, pero solo 11.998 IDs distintos.",
+      "problem": "Guardar el QVD como si todo estuviera bien podría duplicar clientes en los análisis.",
+      "solution": "Comprobamos claves, totales e importes y solo publicamos cuando se cumplen los controles.",
+      "check": "Una recarga sin errores no demuestra que los datos pasaron los controles."
+    }
   },
   "4-3": {
     "kind": "governance",
@@ -944,7 +1086,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "Se define quién autoriza el cambio."
       ]
     ],
-    "note": "Un control de versiones permite volver al código anterior; el respaldo de datos se gestiona por separado."
+    "teaching": {
+      "situation": "Comercial pidió cambiar cómo se calculan las devoluciones.",
+      "problem": "Se iba a cambiar la expresión directamente en producción, sin comparar cifras ni guardar la versión anterior.",
+      "solution": "Registramos el cambio, probamos los totales y pedimos aprobación antes de publicarlo.",
+      "check": "Antes de subir la versión 1.3 debe existir una forma de volver a la 1.2."
+    }
   },
   "4-4": {
     "kind": "governance",
@@ -970,7 +1117,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "Se comprueba lo visible y lo que debe permanecer excluido."
       ]
     ],
-    "note": "Qlik Cloud y Qlik Sense on-premise utilizan identificadores que deben adaptarse a su entorno."
+    "teaching": {
+      "situation": "Los gerentes regionales comparten una app con ventas de toda la compañía.",
+      "problem": "Tener permiso para abrirla no significa que cada gerente vea únicamente su región.",
+      "solution": "Configuramos la reducción de datos y probamos con identidades representativas, no solo con ADMIN.",
+      "check": "Un gerente de Antioquia no debe poder consultar ventas de otra zona."
+    }
   },
   "4-5": {
     "kind": "governance",
@@ -996,7 +1148,12 @@ window.QLIK_VISUAL_CASES_V21 = {
         "La alerta requiere un destinatario y un procedimiento."
       ]
     ],
-    "note": "Los límites deben corresponder al calendario y las ventanas de operación del negocio."
+    "teaching": {
+      "situation": "La app abre normalmente, pero lleva tres días sin recibir nuevas facturas.",
+      "problem": "El usuario cree que ve información actual porque la pantalla funciona.",
+      "solution": "Monitoreamos la última fecha de datos, las recargas y las alertas, y asignamos un responsable.",
+      "check": "La app está disponible, pero el dato no está al día: son controles diferentes."
+    }
   },
   "5-0": {
     "kind": "dashboard",
@@ -1024,7 +1181,13 @@ window.QLIK_VISUAL_CASES_V21 = {
         655
       ]
     ],
-    "note": "Datos sintéticos de cuatro centros. El gráfico permite identificar el menor cumplimiento."
+    "teaching": {
+      "situation": "La gerencia necesita identificar cuál centro está más lejos de cumplir su presupuesto.",
+      "problem": "Una hoja con muchos KPI dificulta comparar los centros y encontrar el peor resultado.",
+      "solution": "Mostramos los centros ordenados de menor a mayor cumplimiento en barras horizontales.",
+      "check": "Occidente, con 74 %, debe quedar de primero."
+    },
+    "variant": "ranking"
   },
   "5-1": {
     "kind": "dashboard",
@@ -1057,7 +1220,13 @@ window.QLIK_VISUAL_CASES_V21 = {
         655
       ]
     ],
-    "note": "El título y el filtro deben mostrar a qué conjunto corresponde cada cifra."
+    "teaching": {
+      "situation": "Comercial selecciona un centro para revisar sus ventas.",
+      "problem": "Si el KPI no muestra los filtros activos, se puede interpretar una cifra regional como el total del país.",
+      "solution": "Hacemos visible el centro elegido y actualizamos el título, los KPI y la comparación.",
+      "check": "Cambia el centro y comprueba que el contexto de la cifra también cambia."
+    },
+    "variant": "selection"
   },
   "5-2": {
     "kind": "dashboard",
@@ -1075,7 +1244,13 @@ window.QLIK_VISUAL_CASES_V21 = {
         108
       ]
     ],
-    "note": "Las barras utilizan las mismas cifras. Solo cambia la escala, no los datos."
+    "teaching": {
+      "situation": "Dos centros vendieron 102 y 108 millones.",
+      "problem": "Si el eje comienza en 100, las barras hacen que seis millones parezcan una diferencia enorme.",
+      "solution": "Usamos una escala desde cero y dejamos visibles los importes para que se puedan comparar.",
+      "check": "La diferencia real es de 6 millones, no un cambio de varias veces."
+    },
+    "variant": "scale"
   },
   "5-3": {
     "kind": "dashboard",
@@ -1098,7 +1273,13 @@ window.QLIK_VISUAL_CASES_V21 = {
         1960
       ]
     ],
-    "note": "En móvil se priorizan tres KPI y una visualización antes del detalle."
+    "teaching": {
+      "situation": "Una hoja funciona en un monitor grande, pero pierde etiquetas y filtros en el celular.",
+      "problem": "Reducir todo a la misma proporción vuelve los objetos difíciles de leer.",
+      "solution": "Cambiamos la organización: KPI y filtro primero en móvil; comparaciones y detalle después.",
+      "check": "Selecciona escritorio, portátil o móvil para comprobar la prioridad de los elementos."
+    },
+    "variant": "responsive"
   },
   "5-4": {
     "kind": "dashboard",
@@ -1121,7 +1302,49 @@ window.QLIK_VISUAL_CASES_V21 = {
         1890
       ]
     ],
-    "note": "El centro y el período deberían mantenerse entre las tres etapas."
+    "teaching": {
+      "situation": "Un centro está por debajo de la meta y el responsable quiere saber qué ocurrió.",
+      "problem": "Un tablero ejecutivo muestra la alarma, pero no necesariamente las familias o facturas que la explican.",
+      "solution": "Creamos tres vistas conectadas: resumen, análisis por familia y detalle de facturas.",
+      "check": "Al avanzar debe conservarse el centro y el período elegidos."
+    },
+    "variant": "dar",
+    "dar": {
+      "center": "Occidente",
+      "month": "Diciembre 2026",
+      "ratio": 77,
+      "groups": [
+        {
+          "name": "Leches",
+          "ratio": 69
+        },
+        {
+          "name": "Quesos",
+          "ratio": 81
+        },
+        {
+          "name": "Yogures",
+          "ratio": 93
+        }
+      ],
+      "invoices": [
+        {
+          "id": "FV-501",
+          "family": "Leches",
+          "amount": 42
+        },
+        {
+          "id": "FV-502",
+          "family": "Quesos",
+          "amount": 28
+        },
+        {
+          "id": "FV-503",
+          "family": "Yogures",
+          "amount": 16
+        }
+      ]
+    }
   },
   "5-5": {
     "kind": "dashboard",
@@ -1149,6 +1372,61 @@ window.QLIK_VISUAL_CASES_V21 = {
         110
       ]
     ],
-    "note": "Los valores son de demostración y representan un recorrido de selección, no un Qlik Engine conectado."
+    "teaching": {
+      "situation": "Occidente vendió $530 millones frente a una meta de $700 millones.",
+      "problem": "El indicador muestra una brecha de $170 millones, pero no dice qué familia o producto la provocó.",
+      "solution": "Descomponemos la brecha por familia y producto hasta llegar a los movimientos que requieren revisión.",
+      "check": "Identifica qué parte de los $170 millones corresponde a Leches, Quesos y Yogures."
+    },
+    "variant": "drill",
+    "drill": {
+      "budget": 700,
+      "sales": 530,
+      "variance": -170,
+      "families": [
+        {
+          "name": "Leches",
+          "gap": -95,
+          "products": [
+            {
+              "name": "Leche entera 1 L",
+              "gap": -60
+            },
+            {
+              "name": "Leche deslactosada",
+              "gap": -35
+            }
+          ]
+        },
+        {
+          "name": "Quesos",
+          "gap": -50,
+          "products": [
+            {
+              "name": "Queso campesino",
+              "gap": -30
+            },
+            {
+              "name": "Queso doble crema",
+              "gap": -20
+            }
+          ]
+        },
+        {
+          "name": "Yogures",
+          "gap": -25,
+          "products": [
+            {
+              "name": "Yogur natural",
+              "gap": -15
+            },
+            {
+              "name": "Yogur griego",
+              "gap": -10
+            }
+          ]
+        }
+      ]
+    }
   }
 };
