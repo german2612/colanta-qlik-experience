@@ -10,9 +10,9 @@ const note=x=>'<p class="q26-note">'+e(x)+'</p>';
 const stat=(a,b)=>'<div class="q26-stat"><small>'+e(a)+'</small><strong>'+e(b)+'</strong></div>';
 const stats=a=>'<div class="q26-stats">'+a.map(x=>stat(...x)).join("")+'</div>';
 const tab=(heads,rows)=>'<div class="q26-table-scroll"><table class="q26-table"><thead><tr>'+heads.map(x=>'<th>'+e(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+e(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
-const code=(head,body)=>'<section class="q26-code"><div class="q26-code-head"><strong>'+e(head)+'</strong></div><pre><code>'+e(body)+'</code></pre></section>';
+const code=(head,body)=>window.QLIK_CODE_VIEW_V27(head,body);
 const panel=(type,body)=>'<section class="q26-panel '+(type?"is-good":"is-risk")+'"><div class="q26-panel-head">'+(type?"CRITERIO PROPUESTO":"SITUACIÓN CON RIESGO")+'</div>'+body+'</section>';
-const pair=(mode,risk,proposal)=>'<div class="q26-pair'+(mode==="compare"?" is-compare":"")+'">'+(mode==="risk"||mode==="compare"?panel(false,risk):"")+(mode==="proposal"||mode==="compare"?panel(true,proposal):"")+'</div>';
+const pair=(mode,risk,proposal)=>'<div class="q26-pair'+(mode==="compare"?" is-compare":"")+'">'+(mode==="explore"?'<section class="q26-panel is-good"><div class="q26-panel-head">RESULTADO DEL ESCENARIO</div>'+proposal+'</section>':(mode==="risk"||mode==="compare"?panel(false,risk):"")+(mode==="proposal"||mode==="compare"?panel(true,proposal):""))+'</div>';
 const select=(items,v)=>'<div class="q26-controls"><strong>Cambia el escenario</strong><div>'+items.map((x,i)=>'<button class="q26-option'+(i===v?' is-current':'')+'" type="button" data-a="visualPick" data-v="'+i+'" aria-pressed="'+(i===v)+'">'+e(x)+'</button>').join("")+'</div></div>';
 const add=(m,c,title,what,risk,decision,example,id,choices)=>{
  Object.assign(modules[m].concepts[c],{title,what,risk,decision,example});
@@ -88,10 +88,10 @@ const stages=[
 ];
 function dependency(n,mode){
  const d=stages[n];return pair(mode,
- stats([["Ventas disponibles",d.sales],["Productos disponibles",d.products],["Riesgo","Cortes distintos"]])+
- tab(["Tarea","Corte","Resultado"],[["Extracción ventas",d.sales,"Correcta"],["Transformación productos",d.products,n===1?"Falló":"Correcta"],["Consumidor","B",n===1?"Inconsistente si recarga":"Según publicación"]]),
- stats([["Publicación",d.can?"Permitida":"Bloqueada"],["Conjunto consumible",d.can?d.sales:"A completo"]])+
- tab(["Etapa","Condición","Decisión"],[["Ventas","Corte "+d.sales,"Validar"],["Productos","Corte "+d.products,n===1?"No validado":"Validar"],["Promoción","Ambos controles aprobados",d.can?"Promover":"Retener"]])+
+ stats([["Ventas disponibles",d.sales],["Productos disponibles",d.products],["Diagnóstico",d.sales===d.products?"Corte consistente":"Cortes mezclados"]])+
+ tab(["Tarea","Corte","Resultado"],[["Extracción ventas",d.sales,"Correcta"],["Transformación productos",d.products,n===1?"Falló":"Correcta"],["Consumidor",d.can?d.sales:"A completo",n===1?"Conservar A; B bloqueado":"Corte validado"]]),
+ '<div class="q27-decision '+(d.can?'is-good':'is-blocked')+'" role="status">'+(d.can?'✓ Publicación permitida · Corte '+d.sales:'✕ Publicación bloqueada · Se conserva el corte A')+'</div>'+stats([["Ventas",d.sales],["Productos",d.products],["Conjunto consumible",d.can?d.sales:"A completo"]])+
+ tab(["Etapa","Condición","Decisión"],[["Ventas","Corte "+d.sales,"Validar"],["Productos","Corte "+d.products,n===1?"No validado":"Validar"],["Promoción",d.can?"Ambos controles aprobados":"Productos sin validar",d.can?"Promover":"Retener"]])+
  note("La política de promoción y las dependencias se configuran en las tareas y orquestación; un script aislado no publica transaccionalmente múltiples QVD."));
 }
 function history(n,mode){
@@ -167,27 +167,42 @@ function freshness(n,mode){
  note("Comparar con SLA y calendario operativo; un día sin ventas puede ser normal y no implica necesariamente fallo."));
 }
 function responsive(n,mode){
- const labels=["Escritorio","Portátil","Móvil"],l=labels[n];
- const before=tab(["Objetos en una hoja","Prioridad"],[["12 KPI","Sin jerarquía"],["5 gráficos","Compiten"],["Tabla de facturas","Siempre desplegada"]]);
- const after=[
- [["KPI principales","Resumen claro"],["Tendencia y familias","Lado a lado"],["Detalle","Bloque inferior"]],
- [["3 KPI esenciales","Primera fila"],["Comparaciones","Segunda fila"],["Detalle","Bajo demanda"]],
- [["2 KPI esenciales","Prioridad máxima"],["Gráfico central","Una columna"],["Detalle","Otra vista"]]
- ][n];
- return pair(mode,before+note("La cantidad de objetos dificulta lectura y navegación en "+l.toLowerCase()+"."),
- stats([["Dispositivo",l],["Criterio","Jerarquía de lectura"]])+tab(["Objeto","Ubicación"],after)+note("La maqueta muestra decisiones de diseño. Debe verificarse en hojas reales de Qlik y en resoluciones representativas."));
+ const device=["desktop","laptop","mobile"][n];
+ const readings=[["Sep",86],["Oct",93],["Nov",100],["Dic",106]];
+ const bars=readings.map(([label,value])=>'<div class="q27-trend-col"><i style="height:'+Math.round(value/110*100)+'%"></i><span>'+label+'</span></div>').join("");
+ const summary='<div class="q27-preview-kpi"><small>Ventas · diciembre</small><strong>$106 M</strong></div>'+
+  '<div class="q27-preview-kpi"><small>Presupuesto</small><strong>$110 M</strong></div>'+
+  '<div class="q27-preview-kpi"><small>Cumplimiento</small><strong>96,4 %</strong></div>';
+ const categories=[["Leches",42],["Quesos",32],["Yogures",19],["Fermentados",13]];
+ const catBars=categories.map(([name,value])=>'<div class="q27-category-row"><span>'+name+'</span><div><i style="width:'+Math.round(value/42*100)+'%"></i></div><b>$'+value+' M</b></div>').join("");
+ const detail='<div class="q27-preview-detail"><div class="q27-preview-subtitle">Detalle por familia</div>'+catBars+'</div>';
+ const mobileDetail='<details class="q27-mobile-detail"><summary>Ver presupuesto y detalle</summary><div class="q27-mobile-extra"><strong>Presupuesto $110 M · Cumplimiento 96,4 %</strong>'+detail+'</div></details>';
+ const sheet='<div class="q27-preview-sheet is-'+device+'" aria-label="Maqueta de tablero para '+["escritorio","portátil","móvil"][n]+'">'+
+  '<div class="q27-preview-top"><span class="q27-qlik-emblem" aria-hidden="true">Q</span><strong>Ventas · Colanta</strong><span class="q27-preview-caption">MAQUETA</span></div>'+
+  '<div class="q27-preview-filters"><span>2026</span><span>Centro: Bogotá</span><span>Mes: diciembre</span></div>'+
+  '<div class="q27-preview-metrics">'+summary+'</div>'+
+  '<div class="q27-preview-body"><section class="q27-preview-trend"><div class="q27-preview-subtitle">Ventas mensuales · millones COP</div><div class="q27-trend-bars">'+bars+'</div></section>'+detail+'</div>'+
+  (n===2?mobileDetail:'')+'<div class="q27-preview-foot">Mismos datos · distinto orden de lectura</div></div>';
+ const recommendation=note(["Escritorio: indicadores, tendencia y familias permanecen visibles en áreas diferenciadas.","Portátil: el detalle pasa debajo de la tendencia, sin perder ninguna medida.","Móvil: ventas y tendencia primero; presupuesto y detalle accesibles bajo demanda."][n]);
+ const risk=note("Una hoja saturada compite por atención: demasiados KPI y objetos sin prioridad.")+tab(["Elemento","Riesgo"],[["12 KPI","Sin jerarquía"],["5 gráficos","Compiten"],["Tabla de facturas","Detalle siempre visible"]]);
+ return pair(mode,risk,'<div class="q27-responsive-stage">'+sheet+'</div>'+recommendation+
+  note("Maqueta didáctica HTML/CSS. Comprueba el comportamiento real en una hoja Qlik Sense."));
 }
+
 const handlers={watermark,dependency,history,types,checks,performance,acceptance,version,freshness,responsive};
 function render(scene,mode,choice,helpers){
  if(!String(scene?.variant||"").startsWith("audit261-"))return base.render(scene,mode,choice,helpers);
- const n=Math.min(scene.choices.length-1,Math.max(0,Number(choice)||0));
- const view=["risk","proposal","compare"].includes(mode)?mode:"compare";
- const body=handlers[scene.variant.slice(9)](n,view);
- return '<section class="q26-lab qs-technical-workbench"><header class="q26-head"><small>LABORATORIO QLIK · DATOS DE PRÁCTICA</small><h3 id="qs-understand-heading-example">'+e(scene.title)+'</h3><p>'+e(scene.description)+'</p></header>'+
- '<div class="q26-explainer"><div><small>LA SITUACIÓN</small><p>'+e(scene.teaching.situation)+'</p></div><div><small>RIESGO</small><p>'+e(scene.teaching.problem)+'</p></div><div><small>DECISIÓN</small><p>'+e(scene.teaching.solution)+'</p></div></div>'+
- select(scene.choices,n)+'<div class="q26-modes">'+["risk","proposal","compare"].map((v,i)=>helpers.btn("techMode",["Riesgos","Propuesta","Comparar"][i],v,view===v?"selected":"")).join("")+'</div>'+
- '<div class="q26-workspace">'+body+'</div><p class="q26-foot">Simulación con datos sintéticos. Validar scripts y propiedades de objetos en la edición real de Qlik.</p></section>';
+ const n=Math.min(scene.choices.length-1,Math.max(0,Number(choice)||0)),type=scene.variant.slice(9);
+ const tasks={watermark:"Modifica el corte y compara qué facturas se recuperan.",dependency:"Elige las tareas y comprueba si se puede publicar.",history:"Selecciona la fecha y detecta vigencias válidas o ambiguas.",types:"Elige un valor y revisa su interpretación.",checks:"Simula controles y comprueba el estado de publicación.",performance:"Compara cuándo se calcula el objeto y cuándo debe medirse su latencia.",acceptance:"Selecciona una entrega y examina la decisión de promoción.",version:"Elige un cambio y comprueba su evidencia de versionamiento.",freshness:"Revisa las fechas para determinar si el corte está actualizado.",responsive:"Selecciona un dispositivo y observa cómo se reorganiza la misma hoja."};
+ const compare=["watermark","history","performance"].includes(type);
+ const view=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
+ const body=handlers[type](n,view);
+ return '<section class="q26-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
+  '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA · DATOS SINTÉTICOS</small><h3 id="qs-understand-heading-example">'+e(tasks[type]||"Explora el escenario")+'</h3></header>'+
+  select(scene.choices,n)+(compare?'<div class="q26-modes" role="group" aria-label="Vista del laboratorio">'+["risk","proposal","compare"].map((v,i)=>helpers.btn("techMode",["Riesgos","Propuesta","Comparar"][i],v,view===v?"selected":"")).join("")+'</div>':'')+
+  '<div class="q26-workspace">'+body+'</div><p class="q26-foot">Simulación con datos sintéticos. Valida el comportamiento en Qlik Sense.</p></section>';
 }
+
 window.QLIK_VISUAL_LABS_V21={...base,render,version:"26.1",remediatedCases:18};
 window.QLIK_REMEDIATION_V261={version:"26.1",addedCases:10};
 })();
