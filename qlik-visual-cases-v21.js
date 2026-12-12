@@ -1264,7 +1264,7 @@ window.QLIK_VISUAL_CASES_V21 = {
     "variant": "dar",
     "dar": {
       "center": "Occidente",
-      "month": "Diciembre 2026",
+      "month": "Julio–diciembre de 2026",
       "ratio": 77,
       "groups": [
         {
