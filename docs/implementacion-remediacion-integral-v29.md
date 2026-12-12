@@ -92,6 +92,12 @@ Se ajustaron la tipografía, el despliegue progresivo de código, la altura del 
 - La ejecución en Qlik Cloud y Qlik Sense on Windows no está disponible desde este repositorio; los scripts se verificaron como contenido, no como recargas reales.
 - Se preservó el banco v14 de 60 preguntas; no se ajustaron respuestas simplemente para distribuir alternativas.
 
+## Hallazgos adicionales cerrados
+
+- **2.4 – Móvil 360 px:** se sustituyó el código de enlace conceptual por un script Qlik de 25 líneas con tablas temporales y clave Hash128; se presenta bajo demanda para reducir la altura del laboratorio.
+- **1.3 – Rendimiento QVD:** se retiraron los tiempos de 88 y 57 segundos que se mostraban sin un benchmark real. La decisión requiere leer el log de carga, verificar optimización y medir comparativamente.
+- **2.5 – Granularidad:** se sustituyó un esquema con puntos suspensivos por un script completo que separa hechos y comparte una clave Hash128; no se presenta como código vacío listo para copiar.
+
 ## 6. Fuentes oficiales contrastadas
 
 - Exit Error Qlik Cloud: https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Scripting/ScriptControlStatements/exit%20error.htm

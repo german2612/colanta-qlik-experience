@@ -1,5 +1,23 @@
 # Qlik Studio · Colanta
 
+## Remediación integral de contenido y usabilidad — v29.0 (12/12/2026)
+
+Se incorporaron correcciones Qlik y de presentación derivadas de la auditoría transversal de 16 hallazgos, con respaldos y pruebas de regresión. Se mantienen seis módulos, 36 fundamentos, 60 preguntas, usuarios y datos de Neon.
+
+- **QVS 3.1:** parámetros de ambiente DEV/QA/PROD utilizados en conexión y destino, controles de duplicados/filas/importes y publicación condicionada con un error explícito en Qlik Cloud.
+- **Calidad y conversiones 3.2–3.4:** seis ejemplos completos sin parámetros omitidos; tres escenarios de validación y salida; IntervalMatch incorpora costos y verifica cobertura, solapamientos y cantidad de facturas.
+- **Incrementalidad, granularidad y estados:** ejemplo de última versión, anulaciones, claves de enlace estables y expresiones de estados alternos Grupo_A/Grupo_B.
+- **QVD y rendimiento:** eliminación de tiempos de supuesta mejora no medidos; se propone comparar alternativas mediante registros de Qlik reales.
+- **Usabilidad:** código opcional en laboratorios extensos, guía nativa responsive, botones legibles, documentación priorizada y ayuda única sobre la naturaleza de las simulaciones.
+- **Regresión:** pruebas de contenido, 60 preguntas, salud de API/Neon y auditoría Chromium en 7 resoluciones.
+
+[Informe de los 16 hallazgos y los 36 fundamentos](docs/implementacion-remediacion-integral-v29.md).
+
+Los scripts publicados son ejemplos didácticos y requieren comprobación en una instalación Qlik autorizada antes de utilizarlos en producción. La URL principal mantiene la redirección al proyecto Vercel con conexión Neon operativa. No se modificaron secretos ni registros de usuarios.
+
+---
+
+
 ## Rediseño del ejercicio DAR · versión 25.2 (12/12/2026)
 
 Se corrigió **Visualización → 05. DAR: navegar según necesidad**. En Riesgos, la antigua cuadrícula de títulos vacíos fue sustituida por una hoja comercial con datos sintéticos, filtros, cuatro KPI, tendencia de ventas, cumplimiento y ventas por familia, clientes, devoluciones y tabla de facturas. Todos los objetos tienen cifras y contenido visible, para mostrar realmente cómo una hoja sobrecargada dificulta encontrar la causa de un incumplimiento.
