@@ -429,6 +429,7 @@ function updatedConceptLibrary(){
  <section class="qs-understand-card qs-understand-card--example" aria-labelledby="qs-understand-heading-example">
  ${codeWorkshop()}
  </section>
+ ${window.COLANTA_QLIK_NATIVE_LABS?.render(state.unit,state.selectedConcept)||""}
  ${officialDocs()}
  </article>
  </div>`;

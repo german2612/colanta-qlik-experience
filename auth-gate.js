@@ -13,7 +13,7 @@
     'qlik-visual-cases-v21.js','qlik-sense-cases-v24.js',
     'qlik-visual-labs-v21.js','qlik-visual-labs-v22.js','qlik-visual-labs-v24.js',
     'qlik-dar-v25.js','qlik-remediation-v26.js','qlik-remediation-v26-1.js',
-    'assessment-v13.js','qlik-guided-v8.js'
+    'assessment-v13.js','qlik-native-config-v30.js','qlik-native-labs-v30.js','qlik-guided-v8.js'
   ];
   let user=null, initialized=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
