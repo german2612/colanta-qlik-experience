@@ -424,7 +424,7 @@ window.QLIK_TECH_CASES = [
         {
           "name": "03_Protocolo.txt",
           "label": "Protocolo de prueba",
-          "code": "PROTOCOLO DE COMPARACIÓN · QLIK\n01  Fijar el mismo QVD y fecha de corte.\n02  Registrar entorno, versión y recursos.\n03  Ejecutar varias recargas controladas.\n04  Leer tiempo de recarga y memoria.\n05  Medir objetos con filtros equivalentes.\n06  Comparar KPI y conteos con el original.\n07  Documentar mediana y variabilidad.\n\nNO INFERIR:\n- QVF más pequeño ≠ toda la app más rápida.\n- Menos filas ≠ calidad de negocio preservada.\n- Un único tiempo ≠ resultado reproducible."
+          "code": "PROTOCOLO DE COMPARACIÓN · QLIK\n01  Fijar el mismo QVD y fecha de corte.\n02  Registrar entorno, versión y recursos.\n03  Ejecutar varias recargas controladas.\n04  Leer tiempo de recarga y memoria.\n05  Medir objetos con filtros equivalentes.\n06  Comparar KPI y conteos con el original.\n07  Documentar mediana y variabilidad.\n\nANTES DE CONCLUIR:\n- Un QVF más pequeño no demuestra que los gráficos respondan mejor.\n- Si se cargan menos filas, revisar que no falten datos necesarios.\n- Repetir la prueba: una sola medición no es suficiente."
         }
       ],
       "phases": [
