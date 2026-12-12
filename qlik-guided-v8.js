@@ -220,7 +220,7 @@ function codeWorkshop(){
  const scene=visual?.get(state.unit,state.selectedConcept);
  if(scene){
   const k=String(state.unit)+"-"+String(state.selectedConcept);
-  const initial=scene.variant==="dependency"?1:0;
+  const initial=scene.variant==="dependency"||scene.variant==="alternate"?1:scene.variant==="integrity"?4:0;
   return visual.render(scene,state.techMode,state.visualChoices?.[k]??initial,{escapeHtml,btn});
  }
  const data=technicalData();
