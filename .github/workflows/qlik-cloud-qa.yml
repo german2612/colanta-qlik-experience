@@ -1,0 +1,36 @@
+name: Validar suite sintética Qlik Cloud
+on:
+  push:
+    branches: [main]
+    paths:
+      - "qlik-cloud-qa/**"
+      - "tests/qlik-cloud-suite.test.cjs"
+      - ".github/workflows/qlik-cloud-qa.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inline-only:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verificar datos, resultados y ausencia de conexiones externas
+        run: node --test tests/qlik-cloud-suite.test.cjs
+  comprobar-tenant-publico:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Comprobar que existe el tenant sin enviar credenciales
+        shell: bash
+        run: |
+          set -euo pipefail
+          url="https://preventagpstrategy.us.qlikcloud.com/"
+          code="$(curl --silent --show-error --location --output /dev/null --write-out '%{http_code}' --max-time 20 "$url")"
+          echo "HTTP del tenant (sin autenticar): $code"
+          case "$code" in
+            200|301|302|303|307|308|401|403) echo "TENANT_HOST_REACHABLE_UNAUTHENTICATED";;
+            *) echo "El tenant no respondió con estado reconocible"; exit 1;;
+          esac
