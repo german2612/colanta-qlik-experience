@@ -109,12 +109,42 @@ function associative(choice,mode){
  note(choice===1?"En estos datos, Bogotá no tiene ventas de Quesos. Que esa combinación esté excluida no significa que se hayan borrado registros.":choice===3?"P99 requiere verificar si existe en hechos o en el catálogo; ninguna fila ilustrativa contiene ese código.":"Qlik muestra qué valores están asociados a tu selección. Un valor excluido no desaparece de la tabla por ese motivo."));
 }
 const qvs=[
- ["00_Parametros.qvs","SET vAmbiente = 'QA';\nSET vLibQVD = 'QVD_QA';","Define el ambiente y las rutas en un único lugar. Así no tienes que editar las reglas al pasar de DEV a QA o PROD."],
- ["01_Conexion.qvs","LIB CONNECT TO 'ERP_LECTURA_QA';","Usa una conexión autorizada para cada ambiente. No guardes contraseñas dentro del archivo QVS."],
- ["02_Extraccion.qvs","FacturasRaw:\nSQL SELECT\n    FacturaID,\n    FechaModificacion,\n    Importe,\n    Estado\nFROM dbo.Facturas;","Consulta los campos que realmente necesitas y deja claro de dónde provienen. El corte debe controlarse en la carga."],
- ["03_Transformacion.qvs","FactVentas:\nNoConcatenate LOAD\n    FacturaID,\n    FechaModificacion,\n    Importe AS VentaNeta\nRESIDENT FacturasRaw\nWHERE Estado = 'ACTIVA';\n\nDROP TABLE FacturasRaw;","Aquí se aplican las reglas de ventas. Mantenerlas separadas evita repetir el mismo cambio en varias aplicaciones."],
- ["04_Controles.qvs","LET vFilas = NoOfRows('FactVentas');\nTRACE Filas para revisión: $(vFilas);\n// Validar claves e importes antes de STORE.","Este archivo comprueba la calidad antes de publicar. Un TRACE informa, pero no sustituye un control que bloquee datos incorrectos."],
- ["05_Publicacion.qvs","STORE FactVentas INTO\n    [lib://QVD_QA/FactVentas.qvd] (qvd);\n\nDROP TABLE FactVentas;","Guarda el QVD solo cuando haya pasado los controles. La tarea de recarga debe coordinar cuándo se publica el corte."]
+ [
+  "00_Parametros.qvs",
+  "// Un único ambiente define conexiones y destinos.\nSET vAmbiente = QA;\nSET vConexionERP = ERP_LECTURA_$(vAmbiente);\nSET vRutaQVD = lib://QVD_$(vAmbiente);\nLET vControlOK = 0;",
+  "Define ambiente y rutas sin contraseñas ni valores fijos en las reglas.",
+  "DEV, QA y PROD se activan modificando vAmbiente; deben existir las conexiones correspondientes."
+ ],
+ [
+  "01_Conexion.qvs",
+  "// Debe existir una conexión autorizada en cada ambiente.\nLIB CONNECT TO '$(vConexionERP)';",
+  "Utiliza la conexión que se configuró en 00_Parametros.",
+  "No cambia el código de negocio al seleccionar un ambiente distinto."
+ ],
+ [
+  "02_Extraccion.qvs",
+  "FacturasRaw:\nSQL SELECT\n    FacturaID,\n    FechaModificacion,\n    Importe,\n    Estado\nFROM dbo.Facturas;",
+  "Carga los datos de origen. La tabla se conserva hasta completar la conciliación.",
+  "FacturasRaw permite comprobar que ninguna factura activa se perdió al transformar."
+ ],
+ [
+  "03_Transformacion.qvs",
+  "FactVentas:\nNoConcatenate LOAD\n    FacturaID,\n    FechaModificacion,\n    Importe AS VentaNeta\nRESIDENT FacturasRaw\nWHERE Estado = 'ACTIVA';\n// FacturasRaw se conserva para los controles posteriores.",
+  "Aplica la regla de ventas activas sin destruir prematuramente los datos de origen.",
+  "Quedan FactVentas y FacturasRaw para comparar filas e importes."
+ ],
+ [
+  "04_Controles.qvs",
+  "ControlClaves:\nLOAD FacturaID, Count(FacturaID) AS Repeticiones\nRESIDENT FactVentas GROUP BY FacturaID;\nDuplicados:\nLOAD FacturaID RESIDENT ControlClaves WHERE Repeticiones > 1;\nLET vDuplicados = NoOfRows('Duplicados');\n\nControlOrigen:\nLOAD Count(FacturaID) AS Filas, Sum(Importe) AS Total\nRESIDENT FacturasRaw WHERE Estado = 'ACTIVA';\nControlDestino:\nLOAD Count(FacturaID) AS Filas, Sum(VentaNeta) AS Total\nRESIDENT FactVentas;\nLET vFilasOrigen = Peek('Filas',0,'ControlOrigen');\nLET vFilasSalida = Peek('Filas',0,'ControlDestino');\nLET vDiferencia = Abs(Peek('Total',0,'ControlOrigen')-\n    Peek('Total',0,'ControlDestino'));\nLET vControlOK = If($(vDuplicados)=0 and\n    $(vFilasOrigen)=$(vFilasSalida) and\n    $(vFilasSalida)>0 and $(vDiferencia)<0.01,1,0);\nTRACE Aprobado=$(vControlOK); Duplicados=$(vDuplicados);\nDROP TABLE Duplicados, ControlClaves;\nDROP TABLE ControlOrigen, ControlDestino;\nDROP TABLE FacturasRaw;",
+  "Comprueba duplicados, filas y totales antes de permitir la publicación.",
+  "Solo si todas las verificaciones pasan se establece vControlOK=1; los casos incorrectos mantienen 0."
+ ],
+ [
+  "05_Publicacion.qvs",
+  "IF $(vControlOK) <> 1 THEN\n    TRACE Publicación bloqueada por el control de calidad;\n    Exit Error 'FactVentas no supera los controles';\nEND IF;\nSTORE FactVentas INTO [$(vRutaQVD)/FactVentas.qvd] (qvd);\nDROP TABLE FactVentas;",
+  "Comprueba el estado definido por los controles antes de STORE y utiliza la ruta del ambiente.",
+  "Si vControlOK=0 no se escribe el QVD. Exit Error marca la recarga fallida en Qlik Cloud; en Windows verifica compatibilidad y orquestación."
+ ]
 ];
 function modular(choice,mode){
  const item=qvs[choice];
@@ -125,7 +155,9 @@ function modular(choice,mode){
  note("El script principal incluye los archivos en orden. Las rutas y conexiones son ilustrativas: adáptalas a tu entorno Qlik.")+'</div></details>';
  const before=pre("Script monolítico · ejemplo de riesgo","// Conexiones, reglas y publicación en un solo script.\nLIB CONNECT TO 'ERP_PRODUCCION';\n// Cambiar el ambiente obliga a editar código de negocio.")+
   note("Con todas las reglas en un solo archivo, cuesta reutilizarlas y cambiar de ambiente sin cometer errores.");
- return pair(mode,before,overview+pre(item[0],item[1])+extras);
+ const quality=choice===4?'<details class="q27-detail"><summary>Ver resultados de los controles</summary><div class="q27-detail-body">'+table(["Caso","Estado","Publicación"],[["Facturas únicas y totales coinciden","vControlOK=1","Permitida"],["FacturaID repetida","vControlOK=0","Bloqueada"],["Filas o importes diferentes","vControlOK=0","Bloqueada"]])+'</div></details>':'';
+ const result='<div class="q29-result-banner"><strong>Resultado esperado</strong><p>'+esc(item[3])+'</p></div>';
+ return pair(mode,before,overview+pre(item[0],item[1])+result+quality+extras);
 }
 
 const operations=[
@@ -151,7 +183,7 @@ function resident(choice,mode){
  const input=table(["ID","FechaTexto","ImporteTexto"],[["F01","2026-10-01","120.00"],["F02","2026-10-02","80.00"]]);
  const preceding="Movimientos:\nLOAD\n    FacturaID,\n    Date(FechaInterpretada) AS Fecha,\n    ValorInterpretado AS Importe\nLOAD\n    FacturaID,\n    Date#(FechaTexto,'YYYY-MM-DD') AS FechaInterpretada,\n    Num#(ImporteTexto,'0.00','.',',') AS ValorInterpretado\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');";
  const resident="MovRaw:\nLOAD\n    FacturaID,\n    FechaTexto,\n    ImporteTexto\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');\n\nMovimientos:\nNoConcatenate LOAD\n    FacturaID,\n    Date(Date#(FechaTexto,'YYYY-MM-DD')) AS Fecha,\n    Num#(ImporteTexto,'0.00','.',',') AS Importe\nRESIDENT MovRaw;\n\nDROP TABLE MovRaw;";
- return input+pair(mode,pre("Preceding LOAD",preceding)+note(choice===1?"No permite insertar ORDER BY directamente en el LOAD que depende de un archivo sin materializar los registros.":"Evita una tabla temporal explícita y encadena las interpretaciones."),pre("RESIDENT LOAD",resident)+(choice===1?pre("Operación posible con RESIDENT","MovOrdenados:\nNoConcatenate LOAD\n    FacturaID,\n    Fecha,\n    Importe\nRESIDENT Movimientos\nORDER BY Fecha DESC;"):note("Ambos patrones producen dos movimientos por un total de 200 unidades. RESIDENT utiliza una tabla temporal.")));
+ return input+pair(mode,pre("Preceding LOAD",preceding)+note(choice===1?"No permite insertar ORDER BY directamente en el LOAD que depende de un archivo sin materializar los registros.":"Evita una tabla temporal explícita y encadena las interpretaciones."),pre("RESIDENT LOAD",resident)+(choice===1?pre("Operación posible con RESIDENT","MovOrdenados:\nNoConcatenate LOAD\n    FacturaID,\n    Fecha,\n    Importe\nRESIDENT Movimientos\nORDER BY Fecha DESC;\n\nDROP TABLE Movimientos;"):note("Ambos patrones producen dos movimientos por un total de 200 unidades. RESIDENT utiliza una tabla temporal.")));
 }
 function tradeoff(choice,mode){
  const data=[
