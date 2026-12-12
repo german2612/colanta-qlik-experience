@@ -140,7 +140,13 @@ const defaultState=()=>({
  library:false,selectedConcept:0,code:"before",error:"",journey:false,visualChoices:{}
 });
 const storageUser=String(window.ColantaCurrentUser?.username||"invitado").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
-const storageKey="colanta-guided-v9-"+storageUser;
+const storageKey="colanta-guided-v10-"+storageUser;
+try {
+ for(let i=localStorage.length-1;i>=0;i--){
+  const oldKey=localStorage.key(i);
+  if(oldKey&&oldKey.startsWith("colanta-guided-")&&oldKey.endsWith("-"+storageUser)&&oldKey!==storageKey)localStorage.removeItem(oldKey);
+ }
+}catch(e){}
 let state=defaultState();
 let conceptChanged=false;
 try{
@@ -252,13 +258,34 @@ function visualFor(unitIndex,good=false){
 function home(){
  const allDone=done()===6;
  const next=Math.max(0,state.completed.findIndex(v=>!v));
- return `<div class="qs-scroll qs-home">
- <div class="qs-home-head"><div><span class="qs-kicker">QLIK SENSE / APRENDIZAJE APLICADO</span><h1>Mejoremos una aplicación,<br><em>decisión por decisión.</em></h1><p>Una aplicación comercial presenta seis problemas habituales de desarrollo. Identifica qué falla, analiza las buenas prácticas y demuestra lo aprendido en una evaluación integral.</p>
- <div class="qs-hero-actions">${btn(allDone?"summary":"start",`${allDone?"Ver la transformación completa":done()?`Continuar con ${names[next]}`:"Comenzar con arquitectura"} ${icon("arrow",18)}`,next,"qs-primary")}<span>6 módulos · 1 caso integrado</span></div></div>
- <div class="qs-home-figure"><div class="qs-live-dot"><i></i> ESTADO DEL CASO</div><div class="qs-home-figure-title">Una cifra que no cuadra</div>${metric("PRESUPUESTO REPORTADO",money(10500000),"Deberían ser $6.500.000","qs-home-danger")}<div class="qs-home-comparison"><span>Presupuesto real</span><strong>${money(6500000)}</strong></div><div class="qs-home-figure-bottom">El recorrido revela qué decisión provoca la diferencia y cómo prevenirla.</div></div>
- </div>
- <p class="q29-learning-note">Los ejercicios muestran comportamientos de Qlik Sense mediante una experiencia interactiva. Antes de usar un script en producción, pruébalo en tu entorno Qlik.</p>
- <div class="qs-home-lower"><div class="qs-home-lower-title"><span class="qs-kicker">LO QUE VAS A ANALIZAR</span><h2>Seis problemas conectados</h2></div><div class="qs-home-tiles">${caseInfo.map((p,i)=>`<button type="button" data-a="jump" data-v="${i}"><span class="qs-tile-top"><b>${String(i+1).padStart(2,"0")}</b>${state.completed[i]?'<i>✓ APROBADO</i>':""}</span><strong>${names[i]}</strong><small>${p.short}</small><span class="qs-tile-bottom">Explorar ${icon("arrow",16)}</span></button>`).join("")}</div></div>
+ return `<div class="qs-scroll qs-home q31-home">
+   <section class="q31-intro" aria-labelledby="q31-intro-title">
+     <div class="q31-intro-copy">
+       <span class="q31-eyebrow"><i aria-hidden="true"></i> QLIK STUDIO <span class="q31-eyebrow-divider">/</span> DATA INTELLIGENCE EXPERIENCE</span>
+       <h1 id="q31-intro-title">Seis decisiones.<br><em>Una mejor aplicación.</em></h1>
+       <p>Una aplicación puede funcionar y aun así tener problemas de arquitectura, datos o experiencia. Descubre qué cambia cuando aplicas las buenas prácticas de Qlik Sense.</p>
+       <div class="q31-hero-actions">
+         ${btn(allDone?"summary":"start",`${allDone?"Ver resultados":done()?`Continuar recorrido`:"Comenzar la experiencia"} ${icon("arrow",18)}`,next,"qs-primary q31-main-cta")}
+         <span class="q31-action-hint">Aprende · Experimenta · Comprueba</span>
+       </div>
+       <div class="q31-hero-facts" aria-label="Contenido del recorrido"><span><b>06</b> módulos</span><span><b>36</b> fundamentos</span><span><b>60</b> preguntas</span></div>
+     </div>
+     <div class="q31-case" aria-label="Ejemplo didáctico de cómo un modelamiento incorrecto altera el presupuesto">
+       <div class="q31-case-head"><span class="q31-case-label"><i aria-hidden="true"></i> CASO DE ANÁLISIS <b>02</b></span><span class="q31-case-pill">MODELO ASOCIATIVO</span></div>
+       <div class="q31-case-title">Una relación puede<br>cambiar toda la lectura.</div>
+       <div class="q31-case-flow" aria-hidden="true"><span>VENTAS</span><i></i><span>JOIN</span><i></i><span>PRESUPUESTO</span></div>
+       <div class="q31-case-values">
+         <div class="q31-case-wrong"><small>RESULTADO CON DUPLICACIÓN</small><strong>$10.500.000</strong><span>Presupuesto reportado</span></div>
+         <div class="q31-case-arrow" aria-hidden="true">${icon("arrow",17)}</div>
+         <div class="q31-case-right"><small>RESULTADO CONCILIADO</small><strong>$6.500.000</strong><span>Presupuesto correcto</span></div>
+       </div>
+       <div class="q31-case-footer"><span><i aria-hidden="true"></i> DATOS SINTÉTICOS · DEMOSTRACIÓN DIDÁCTICA</span>${btn("jump",`Explorar caso ${icon("arrow",15)}`,1,"q31-case-open")}</div>
+     </div>
+   </section>
+   <section class="q31-route" aria-labelledby="q31-route-title">
+     <div class="q31-route-head"><div><span class="q31-route-overline">TU RECORRIDO EN QLIK SENSE</span><h2 id="q31-route-title">Seis retos. Un estándar de calidad.</h2></div><span class="q31-route-hint">Selecciona un módulo para explorar</span></div>
+     <div class="q31-module-grid">${caseInfo.map((p,i)=>`<button type="button" class="q31-module ${state.completed[i]?"is-done":""}" data-a="jump" data-v="${i}" aria-label="Abrir módulo ${i+1}: ${escapeHtml(names[i])}"><span class="q31-module-top"><span class="q31-module-index">${String(i+1).padStart(2,"0")}</span><span class="q31-module-icon">${icon(icons[i],18)}</span></span><strong>${escapeHtml(names[i])}</strong><small>${escapeHtml(p.short)}</small><span class="q31-module-foot">${state.completed[i]?"Completado":"Explorar módulo"} ${icon(state.completed[i]?"check":"arrow",15)}</span></button>`).join("")}</div>
+   </section>
  </div>`;
 }
 function stepHeader(){

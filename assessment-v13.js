@@ -11,7 +11,7 @@
  const latest=titles.map(()=>null);
  let initialized=false;
  function storageKey(){
-   return "colanta-exam-v14-advanced-20261212-"+String(window.ColantaCurrentUser?.username||"participante").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
+   return "colanta-exam-v14-reinicio-20261212-"+String(window.ColantaCurrentUser?.username||"participante").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
  }
  function save(){try{localStorage.setItem(storageKey(),JSON.stringify(drafts));}catch(e){}}
  function restore(){
@@ -34,7 +34,7 @@
  }
  function setup(data){
    if(Array.isArray(data?.summary)&&data.summary.length===6)summary=data.summary;
-   if(!initialized){initialized=true;restore();loadCatalog();}
+   if(!initialized){initialized=true;try{const active=storageKey(),user=active.split('colanta-exam-v14-reinicio-20261212-')[1];for(let i=localStorage.length-1;i>=0;i--){const old=localStorage.key(i);if(old&&old.startsWith('colanta-exam-')&&old.endsWith('-'+user)&&old!==active)localStorage.removeItem(old);}}catch(e){}restore();loadCatalog();}
    else refresh();
  }
  function isPassed(i){return Boolean(summary[Number(i)]?.passed);}
