@@ -2,7 +2,7 @@
   const scripts=[
     'curriculum-v5.js','studio-v6-content.js','qlik-tech-cases-v1.js',
     'qlik-script-examples-audit-v15.js','qlik-editorial-v19.js',
-    'qlik-official-resources-v1.js',
+    'qlik-code-style-v20.js','qlik-official-resources-v1.js',
     'assessment-v13.js','qlik-guided-v8.js'
   ];
   let user=null, initialized=false;
@@ -10,7 +10,7 @@
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-editorial-v19.js'].includes(src)?'19.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'17.5':'9.2');
+      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-code-style-v20.js'].includes(src)?'20.0':src==='qlik-editorial-v19.js'?'19.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'17.5':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
