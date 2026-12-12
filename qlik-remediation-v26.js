@@ -184,12 +184,17 @@ const salesByCenter=[
  {name:"Costa",sales:[68,72,75,82],budget:[70,74,76,80]}
 ];
 const months=[9,10,11,12];
+const monthLabels=["octubre","noviembre","diciembre"];
 function temporal(choice,mode){
  const ci=Math.floor(choice/3),mi=choice%3+1,r=salesByCenter[ci];
  const current=r.sales[mi],old=r.sales[mi-1],budget=r.budget[mi];
  const variation=current-old,pct=old?variation/old*100:0;
- const exprNow="Sum({$<Anio={2026},MesNum={"+months[mi]+"}>} VentaNeta)";
- const exprPrior="Sum({$<Anio={2026},MesNum={"+months[mi-1]+"}>} VentaNeta)";
+ // Expresiones de gráfico Qlik (no script de carga): incluir Centro hace que
+ // el ejemplo copiado reproduzca el mismo filtro que se selecciona aquí.
+ const setFor=month=>`{$<Anio={2026}, MesNum={${month}}, Centro={'${r.name}'}>}`;
+ const exprNow="Sum("+setFor(months[mi])+" VentaNeta)";
+ const exprPrior="Sum("+setFor(months[mi-1])+" VentaNeta)";
+ const exprBudget="Sum("+setFor(months[mi])+" Presupuesto)";
  const headline=stats([["Ventas actuales",fmt(current)+" M"],["Período anterior",fmt(old)+" M"],["Variación",(variation>=0?"+":"")+fmt(variation)+" M · "+(pct>=0?"+":"")+fmt(pct)+" %"]]);
  const max=Math.max(current,old,budget),size=value=>Math.round(value/max*100);
  const compare='<figure class="q27-temporal-chart" aria-label="Comparación de ventas en millones de pesos">'+
@@ -199,9 +204,13 @@ function temporal(choice,mode){
   '<div class="q27-temporal-row"><span>Presupuesto</span><div><i class="is-budget" style="width:'+size(budget)+'%"></i></div><strong>'+fmt(budget)+' M</strong></div>'+
   '</figure>';
  const support='<div class="q27-temporal-support"><span>Presupuesto '+fmt(budget)+' M</span><strong>Cumplimiento '+fmt(current/budget*100)+' %</strong></div>';
- const script='<details class="q27-detail"><summary>Ver expresiones Set Analysis</summary><div class="q27-detail-body">'+
-  pre("Ventas · período actual",exprNow)+pre("Ventas · período anterior",exprPrior)+
-  note("Centro se conserva desde la selección actual ($); año y mes se fijan en cada medida. Datos de práctica.")+'</div></details>';
+ const script='<details class="q27-detail"><summary>Ver expresiones para Qlik Sense</summary><div class="q27-detail-body">'+
+  '<p class="q28-expression-intro">Son expresiones de medidas para usar en gráficos, no instrucciones del script de carga.</p>'+
+  pre("Ventas · "+monthLabels[mi-1]+" 2026",exprNow)+
+  pre("Ventas · mes anterior",exprPrior)+
+  pre("Presupuesto · "+monthLabels[mi-1]+" 2026",exprBudget)+
+  '<p class="q28-expression-help">El ejemplo utiliza los campos <code>Centro</code>, <code>Anio</code>, <code>MesNum</code>, <code>VentaNeta</code> y <code>Presupuesto</code>. Ajusta sus nombres a tu modelo y revisa las demás selecciones activas.</p>'+
+  '</div></details>';
  const centerTable='<details class="q27-detail"><summary>Comparar todos los centros</summary><div class="q27-detail-body">'+
   table(["Centro","Anterior (M)","Actual (M)","Variación (M)"],salesByCenter.map(x=>[x.name,x.sales[mi-1],x.sales[mi],(x.sales[mi]-x.sales[mi-1])]))+'</div></details>';
  const interpretation=note("En "+r.name+", las ventas "+(variation>=0?"aumentaron":"disminuyeron")+" "+fmt(Math.abs(variation))+" M frente al mes anterior. Revisa presupuesto y factores operativos antes de decidir.");
@@ -221,11 +230,17 @@ function render(scene,mode,choice,h){
  const compare=["link","operations","resident","tradeoff","standards"].includes(type);
  const selected=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
  const body=methods[type](v,selected);
+ const centerIndex=Math.floor(v/3),monthIndex=v%3;
+ const temporalFilters='<div class="q28-temporal-filters" aria-label="Filtros del análisis">'+
+  '<div class="q28-filter-block" role="group" aria-label="Seleccionar centro"><strong>Centro</strong><div class="q28-filter-options">'+
+  salesByCenter.map((c,i)=>opt(c.name,i*3+monthIndex,v)).join("")+'</div></div>'+
+  '<div class="q28-filter-block" role="group" aria-label="Seleccionar mes"><strong>Mes · 2026</strong><div class="q28-filter-options">'+
+  monthLabels.map((m,i)=>opt(m.charAt(0).toUpperCase()+m.slice(1),centerIndex*3+i,v)).join("")+'</div></div></div>';
  return '<section class="q26-lab qs-technical-workbench" aria-label="'+esc(scene.title)+'">'+
-  '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA · DATOS SINTÉTICOS</small><h3 id="qs-understand-heading-example">'+esc(tasks[type]||"Explora el escenario")+'</h3></header>'+
-  '<div class="q26-controls"><strong>'+(type==="temporal"?"Centro y período":"Escenario")+'</strong><div>'+scene.choices.map((x,i)=>opt(x,i,v)).join("")+'</div></div>'+
+  '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA</small><h3 id="qs-understand-heading-example">'+esc(tasks[type]||"Explora el escenario")+'</h3></header>'+
+  (type==="temporal"?temporalFilters:'<div class="q26-controls"><strong>Escenario</strong><div>'+scene.choices.map((x,i)=>opt(x,i,v)).join("")+'</div></div>')+
   (compare?'<div class="q26-modes" role="group" aria-label="Vista del laboratorio">'+["risk","proposal","compare"].map((x,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],x,x===selected?"selected":"")).join("")+'</div>':'')+
-  '<div class="q26-workspace">'+body+'</div><p class="q26-foot">Simulación con datos sintéticos; valida los scripts en Qlik.</p></section>';
+  '<div class="q26-workspace">'+body+'</div></section>';
 }
 
 window.QLIK_VISUAL_LABS_V21={...previous,render,version:"26.0",remediatedCases:8};

@@ -198,9 +198,9 @@ function render(scene,mode,choice,helpers){
  const view=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
  const body=handlers[type](n,view);
  return '<section class="q26-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
-  '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA · DATOS SINTÉTICOS</small><h3 id="qs-understand-heading-example">'+e(tasks[type]||"Explora el escenario")+'</h3></header>'+
+  '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA</small><h3 id="qs-understand-heading-example">'+e(tasks[type]||"Explora el escenario")+'</h3></header>'+
   select(scene.choices,n)+(compare?'<div class="q26-modes" role="group" aria-label="Vista del laboratorio">'+["risk","proposal","compare"].map((v,i)=>helpers.btn("techMode",["Riesgos","Propuesta","Comparar"][i],v,view===v?"selected":"")).join("")+'</div>':'')+
-  '<div class="q26-workspace">'+body+'</div><p class="q26-foot">Simulación con datos sintéticos. Valida el comportamiento en Qlik Sense.</p></section>';
+  '<div class="q26-workspace">'+body+'</div></section>';
 }
 
 window.QLIK_VISUAL_LABS_V21={...base,render,version:"26.1",remediatedCases:18};

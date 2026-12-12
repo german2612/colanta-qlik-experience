@@ -33,7 +33,7 @@
    const stage=(a,good,kind)=>'<section class="q21-stage '+(good?"is-good":"is-bad")+'">'+
      '<div class="q21-stage-title">'+badge(good?"SOLUCIÓN":"SITUACIÓN ACTUAL",good)+'<h4>'+e(a.headline)+'</h4></div>'+
      '<p>'+e(a.summary)+'</p>'+nodes(a.nodes,kind)+metrics(a.metrics)+rows(a.rows)+'</section>';
-   const note=(message)=>'<p class="q21-note">'+e(message||"Ejemplo didáctico con datos sintéticos.")+'</p>';
+   const note=(message)=>'<p class="q21-note">'+e(message||"Observa cómo cambia el resultado al elegir una alternativa.")+'</p>';
    let body="";
    if(scene.kind==="flow"||scene.kind==="model"){
      const comparison=views==="compare";

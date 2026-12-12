@@ -35,7 +35,7 @@
    return '<div class="q25-sheet" aria-label="Hoja comercial con demasiados objetos y sin jerarquía">'+
      '<div class="q25-sheet-top"><div class="q25-qlik-icon" aria-hidden="true">Q</div>'+
        '<div><strong>Seguimiento comercial</strong><small>Hoja única · Occidente · Jul–dic 2026</small></div>'+
-       '<span class="q25-sheet-meta">Datos de práctica</span></div>'+
+       '<span class="q25-sheet-meta">Ejercicio guiado</span></div>'+
      '<div class="q25-filters">'+filter+'</div>'+ 
      '<div class="q25-focus-banner"><strong>Estás buscando: '+e(labels[focusIndex][0])+'</strong><span>'+e(labels[focusIndex][1])+'</span></div>'+ 
      '<div class="q25-grid">'+

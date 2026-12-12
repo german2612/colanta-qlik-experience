@@ -32,7 +32,7 @@ function integrity(scene,mode,index){
   '<div class="q24-outcome '+(known.has(pick.product)?"okay":"pending")+'"><b>'+e(pick.id)+(known.has(pick.product)?" se relaciona con el maestro":" se registra como pendiente")+'</b><p>'+
   (known.has(pick.product)?"La factura mantiene su importe y puede mostrarse con la descripción del producto.":"La factura conserva sus "+pesos(pick.amount)+" y queda en una tabla de incidencias hasta que el producto sea revisado.")+'</p></div>',
   "Sin el filtro, Qlik conserva la factura aunque no encuentre la descripción del producto.");
- return '<div class="q24-source"><div class="q24-subhead">Facturas recibidas del ERP · datos de práctica</div>'+rows+'</div>'+
+ return '<div class="q24-source"><div class="q24-subhead">Facturas del escenario</div>'+rows+'</div>'+
   '<div class="q24-control-label">Selecciona una factura en la tabla y observa qué cambia</div>'+
   pair(mode,risk,solution);
 }
@@ -150,10 +150,9 @@ function render(scene,mode,choice,h){
  case "color-rule":body=colored(scene,chosen,Math.min(1,v));break;
  }
  return '<section class="q24-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
- '<header class="q24-header"><span aria-hidden="true">02</span><div><small>PRÁCTICA EN QLIK SENSE · DATOS DE EJEMPLO</small><h3 id="qs-understand-heading-example">'+e(scene.title)+'</h3></div></header>'+
+ '<header class="q24-header"><span aria-hidden="true">02</span><div><small>PRÁCTICA EN QLIK SENSE</small><h3 id="qs-understand-heading-example">'+e(scene.title)+'</h3></div></header>'+
  '<div class="q24-modebar" role="group" aria-label="Comparar visualizaciones">'+["risk","proposal","compare"].map((val,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],val,chosen===val?"selected":"")).join("")+'</div>'+
- '<div class="q24-content">'+body+'</div>'+
- '<p class="q24-lab-note">Simulación con datos de ejemplo; las visualizaciones no ejecutan el motor Qlik.</p></section>';
+ '<div class="q24-content">'+body+'</div></section>';
 }
 window.QLIK_VISUAL_LABS_V21={...previous,render,version:"24.0",nativeExamples:4};
 })();
