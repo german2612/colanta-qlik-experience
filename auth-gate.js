@@ -242,6 +242,19 @@
     if(!result.ok)throw new Error('No se pudieron consultar las evaluaciones');
     const saved=await result.json();
     window.ColantaCurrentUser=user;
+    window.ColantaQlikClient='';
+    if(user.role==='participant'){
+      try{
+        const response=await fetch('/api/auth/me?qlik=status',{
+          method:'POST',headers:{'X-Qlik-Session':'1'},credentials:'same-origin',
+          cache:'no-store',signal:AbortSignal.timeout(3000)
+        });
+        if(response.ok){
+          const status=await response.json();
+          if(status.available) window.ColantaQlikClient=status.clientId;
+        }
+      }catch{ /* La capacitación sigue disponible sin Qlik. */ }
+    }
     setLoadingStage('assets',0,scripts.length);
     if(!initialized){
       for(let i=0;i<scripts.length;i++){

@@ -13,9 +13,9 @@ function init(){
  tag.type="application/javascript";tag.crossOrigin="anonymous";
  tag.src="https://cdn.jsdelivr.net/npm/@qlik/embed-web-components@1/dist/index.min.js";
  tag.dataset.host=host;tag.dataset.clientId=id;
- tag.dataset.redirectUri=location.origin+"/oauth-callback.html";
+ tag.dataset.getAccessToken="colantaQlikToken";
  tag.dataset.authType="Oauth2";tag.dataset.autoRedirect="false";
- tag.dataset.accessTokenStorage="session";
+
  document.head.appendChild(tag);
 }
 function render(module,foundation){
@@ -31,7 +31,7 @@ function render(module,foundation){
  return '<section class="q30-native-card" aria-label="Laboratorio nativo Qlik Cloud">'+
   '<div class="q30-native-top"><span class="q30-native-icon" aria-hidden="true">Q</span><div>'+
   '<span class="q30-native-eyebrow">LABORATORIO REAL · QLIK CLOUD</span><h3>'+e(c.title)+'</h3><p>'+e(c.description)+'</p></div></div>'+
-  (oauth?'<div class="q30-embed-grid">'+linked+'</div>':'<p class="q30-embed-note">Los objetos ya están creados en Qlik Cloud. La vista integrada necesita un cliente OAuth2 SPA autorizado para este dominio; puedes abrirlos en Qlik con tu usuario.</p><div class="q30-links">'+linked+'</div>')+
+  (oauth?'<div class="q30-embed-grid">'+linked+'</div>':'<p class="q30-embed-note">La conexión integrada está pendiente para esta sesión. Los enlaces externos requieren acceso propio a Qlik Cloud.</p><div class="q30-links">'+linked+'</div>')+
   '<div class="q30-actions"><a href="'+e(sheetUrl)+'" target="_blank" rel="noopener noreferrer">Abrir hoja Qlik completa ↗</a>'+others+'</div></section>';
 }
 window.COLANTA_QLIK_NATIVE_LABS={render,init,catalog};
