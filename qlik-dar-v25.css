@@ -164,3 +164,32 @@
  .q22-wrap .q25-essential>div{padding:10px 12px}
  .q22-wrap .q25-bar{grid-template-columns:78px minmax(0,1fr) 60px;gap:6px}
 }
+
+/* The existing DAR stage buttons now locate the relevant object inside the crowded worksheet. */
+.q22-wrap .q25-focus-banner{
+ display:flex;
+ align-items:baseline;
+ gap:10px;
+ flex-wrap:wrap;
+ padding:12px 15px;
+ background:#eaf5ed;
+ border-bottom:1px solid #d7e9d9;
+}
+.q22-wrap .q25-focus-banner strong{
+ color:#287650;
+ font-size:10px;
+ font-weight:900;
+ white-space:nowrap;
+}
+.q22-wrap .q25-focus-banner span{
+ color:#587b62;
+ font-size:10px;
+ line-height:1.6;
+}
+.q22-wrap .q25-grid .q25-focus-target{
+ position:relative;
+ border-color:#60b281;
+ outline:2px solid #4ca875;
+ outline-offset:1px;
+ box-shadow:0 0 0 3px rgba(55,158,99,.08);
+}
