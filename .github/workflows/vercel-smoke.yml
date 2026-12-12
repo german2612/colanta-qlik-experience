@@ -1,0 +1,37 @@
+name: Verificar Vercel Colanta
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  production-smoke:
+    name: Comprobar interfaz, scripts y Neon
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Verificar aplicación publicada
+        shell: bash
+        env:
+          APP_ORIGIN: https://colanta-qlik-experience.vercel.app
+        run: |
+          set -euo pipefail
+          for attempt in {1..18}; do
+            echo "Comprobación $attempt/18"
+            if curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/" -o /tmp/colanta-index.html \
+              && grep -q '<title>Qlik Studio Colanta</title>' /tmp/colanta-index.html \
+              && curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/qlik-remediation-v26-1.js" -o /tmp/colanta-v26-1.js \
+              && grep -q 'QLIK_REMEDIATION_V261' /tmp/colanta-v26-1.js \
+              && curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/auth-gate.js?v=26.1" -o /tmp/colanta-auth-gate.js \
+              && grep -q 'qlik-remediation-v26-1.js' /tmp/colanta-auth-gate.js \
+              && curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/api/health" -o /tmp/colanta-health.json \
+              && grep -Eq '"status"[[:space:]]*:[[:space:]]*"ready"' /tmp/colanta-health.json; then
+              echo "Vercel OK: página, loader, laboratorio v26.1 y Neon saludable."
+              exit 0
+            fi
+            if [ "$attempt" -lt 18 ]; then sleep 10; fi
+          done
+          echo "::error::La versión v26.1 o el servicio Neon no respondió correctamente en Vercel."
+          exit 1
