@@ -204,8 +204,11 @@ function codeEditor(file,annotated,mode,activeLine,markers=[]){
  const source=String(file?.code||"");
  const lines=source.replace(/\r\n/g,"\n").split("\n");
  const visibleHeight=Math.min(510,Math.max(130,lines.length*26+30));
+ const readMode=(state.unit===0&&state.selectedConcept===2)
+  ?`<span class="qs-qvd-readmode ${mode==="risk"?"is-standard":"is-optimized"}">${mode==="risk"?"QVD · LECTURA ESTÁNDAR":"QVD · LECTURA OPTIMIZADA"}</span>`
+  :"";
  return `<div class="qs-code-editor ${mode==="risk"?"is-risk":"is-solution"}">
-  <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span>${btn("techCopy",`${icon("file",13)} Copiar`,mode,"qs-code-copy")}</div>
+  <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span>${readMode}${btn("techCopy",`${icon("file",13)} Copiar`,mode,"qs-code-copy")}</div>
   <div class="qs-code-scroll" style="height:${visibleHeight}px" tabindex="0" aria-label="Código ${mode==="risk"?"para revisar":"propuesto"}">
    <div class="qs-code-lines">${lines.map((line,i)=>{const n=i+1;const marked=markers.includes(n);const focused=activeLine===n;return `<div class="qs-code-line ${marked?"qs-has-finding":""} ${focused?"qs-line-active":""}"><span class="qs-line-number">${String(n).padStart(2,"0")}</span><span class="qs-line-source">${codeTokens(line)||" "}</span><span class="qs-line-marker">${marked?"●":""}</span></div>`}).join("")}</div>
   </div>
