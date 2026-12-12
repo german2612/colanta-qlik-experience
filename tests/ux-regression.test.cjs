@@ -80,7 +80,7 @@ test('Las mejoras accesibles y adaptativas están enlazadas',()=>{
 });
 test('El banco v14 mantiene exactamente 60 preguntas sin cambios',()=>{
  const bankCtx={window:{}};
- const script=read('lib/assessment-bank-v14.js').replace('export const moduleTitles','const moduleTitles').replace('export const examBank','const examBank')+'\nwindow.bank=examBank;';
+ const script=read('lib/assessment-bank-v14.js').replace(/\bexport\s+(?=(?:const|function|class|let)\b)/g,'')+'\nwindow.bank=examBank;';
  vm.runInNewContext(script,bankCtx,{timeout:3000});
  const bank=bankCtx.window.bank;
  assert.equal(bank.length,6);
