@@ -20,7 +20,7 @@
      '<polyline points="'+points.map(x=>x.map(v=>v.toFixed(1)).join(",")).join(" ")+'" fill="none" stroke="#288a62" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'+
      points.map(([x,y])=>'<circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="3" fill="#288a62" stroke="#fff" stroke-width="1.5"/>').join("")+
      months.map(([name],i)=>'<text x="'+points[i][0]+'" y="108" text-anchor="middle">'+e(name)+'</text>').join("")+'</svg>';
-   const filter=[["Año","2026"],["Mes","Diciembre"],["Centro","Occidente"],["Familia","Todas"]].map(([name,value])=>
+   const filter=[["Año","2026"],["Período","Jul–dic"],["Centro","Occidente"],["Familia","Todas"]].map(([name,value])=>
      '<div class="q25-filter"><small>'+e(name)+'</small><b>'+e(value)+'</b><span aria-hidden="true">⌄</span></div>').join("");
    const invoices=(d.invoices||[]).map(x=>
      '<tr><td>'+e(x.id)+'</td><td>'+e(x.family)+'</td><td>$'+f(x.amount)+' M</td></tr>').join("");
@@ -28,12 +28,12 @@
      '<div class="q25-client"><span>'+e(name)+'</span><b>'+e(value)+'</b></div>').join("");
    return '<div class="q25-sheet" aria-label="Hoja comercial con demasiados objetos y sin jerarquía">'+
      '<div class="q25-sheet-top"><div class="q25-qlik-icon" aria-hidden="true">Q</div>'+
-       '<div><strong>Seguimiento comercial</strong><small>Hoja única · Occidente · Diciembre 2026</small></div>'+
+       '<div><strong>Seguimiento comercial</strong><small>Hoja única · Occidente · Jul–dic 2026</small></div>'+
        '<span class="q25-sheet-meta">Datos de práctica</span></div>'+
      '<div class="q25-filters">'+filter+'</div>'+
      '<div class="q25-grid">'+
        kpi("Ventas netas","$1.890 M","Acumulado del semestre")+
-       kpi("Presupuesto","$2.450 M","Meta comercial")+
+       kpi("Presupuesto","$2.450 M","Meta del semestre")+
        kpi("Cumplimiento","77 %","Por debajo de la meta",true)+
        kpi("Margen","18,6 %","Rentabilidad")+
        block("Ventas por mes","M COP",trend,"span-6")+
@@ -75,5 +75,5 @@
    revised=replaceDiv(revised,'<div class="q22-dar-kpis">',focusedSummary());
    return revised;
  }
- window.QLIK_VISUAL_LABS_V21={...previous,render,version:"25.0"};
+ window.QLIK_VISUAL_LABS_V21={...previous,render,version:"25.1"};
 })();
