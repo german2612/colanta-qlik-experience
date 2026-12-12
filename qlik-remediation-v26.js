@@ -1,0 +1,235 @@
+/* Qlik Studio Colanta 26.0 — auditoría pedagógica: laboratorios diferenciados.
+   Datos completamente sintéticos. Las simulaciones NO ejecutan el motor Qlik. */
+(function(){
+"use strict";
+const modules=window.QLIK_LEARNING?.modules;
+const scenes=window.QLIK_VISUAL_CASES_V21;
+const previous=window.QLIK_VISUAL_LABS_V21;
+if(!modules||!scenes||!previous)throw Error("Cargue el currículo y los laboratorios antes de v26.");
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt=v=>new Intl.NumberFormat("es-CO",{maximumFractionDigits:2}).format(v);
+const box=(label,value)=>'<div class="q26-stat"><small>'+esc(label)+'</small><strong>'+esc(value)+'</strong></div>';
+const stats=items=>'<div class="q26-stats">'+items.map(x=>box(x[0],x[1])).join("")+'</div>';
+const pre=(title,code)=>'<section class="q26-code"><div class="q26-code-head"><strong>'+esc(title)+'</strong><button type="button" class="q26-copy" data-q26-copy="'+encodeURIComponent(code)+'">Copiar código</button></div><pre><code>'+esc(code)+'</code></pre></section>';
+const table=(heads,rows)=>'<div class="q26-table-scroll"><table class="q26-table"><thead><tr>'+heads.map(x=>'<th>'+esc(x)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+esc(x)+'</td>').join("")+'</tr>').join("")+'</tbody></table></div>';
+const note=txt=>'<p class="q26-note">'+esc(txt)+'</p>';
+const pair=(mode,a,b)=>{
+ const panel=(head,body,good)=>'<section class="q26-panel '+(good?"is-good":"is-risk")+'"><div class="q26-panel-head">'+esc(head)+'</div>'+body+'</section>';
+ return '<div class="q26-pair '+(mode==="compare"?"is-compare":"")+'">'+(mode!=="proposal"?panel("RIESGO / ENFOQUE INICIAL",a,false):"")+(mode!=="risk"?panel("PROPUESTA / CRITERIO",b,true):"")+'</div>';
+};
+const opt=(text,n,sel)=>'<button type="button" class="q26-option'+(sel===n?' is-current':'')+'" data-a="visualPick" data-v="'+n+'" aria-pressed="'+(sel===n)+'">'+esc(text)+'</button>';
+function add(module,index,title,what,risk,decision,example,variant,labels){
+ const c=modules[module].concepts[index];
+ Object.assign(c,{title,what,risk,decision,example});
+ scenes[module+"-"+index]={kind:"workshop",variant:"audit26-"+variant,title,description:example,choices:labels,teaching:{situation:what,problem:risk,solution:decision}};
+}
+add(1,3,"Tablas de enlace para múltiples hechos",
+"Ventas y devoluciones son hechos distintos. Comparten producto, centro y fecha, pero cada uno conserva su propio identificador y medida.",
+"Dejar las mismas tres dimensiones como campos comunes entre hechos puede crear una clave sintética no deseada; unir ambos hechos físicamente puede desdibujar su granularidad.",
+"Evaluar un modelo de enlace con una clave conjunta estable, una tabla de combinaciones únicas y dimensiones que se asocien por el camino previsto.",
+"Construye una relación entre ventas y notas de crédito sin duplicar filas ni perder la trazabilidad de cada hecho.","link",["Campos comunes","Enlace por clave","Alternativa simple"]);
+add(1,5,"Diagnosticar selecciones y valores excluidos",
+"El estado de los valores depende de las asociaciones y de las selecciones. Un dato excluido no es necesariamente un dato perdido.",
+"Un usuario confunde Quesos excluido tras seleccionar un centro con una falla de carga, aunque puede tratarse de una asociación correcta.",
+"Investigar primero las combinaciones existentes y después decidir si hay un problema de claves o una selección que explica el resultado.",
+"Selecciona escenarios y determina qué valores son posibles o excluidos usando filas concretas del modelo.","associative",["Bogotá + Leches","Bogotá + Quesos","Costa + Quesos","Producto P99 sin maestro"]);
+add(2,0,"Organizar scripts QVS reutilizables",
+"Un desarrollo sostenible separa configuración, extracción, transformaciones, controles y publicación; los archivos incluidos tienen una responsabilidad explícita.",
+"Un archivo monolítico mezcla conexiones, rutas, reglas comerciales y STORE. Cambiar de entorno obliga a editar el mismo código en varios lugares.",
+"Separar responsabilidades mediante QVS y Must_Include, parametrizar conexiones por ambiente y asegurar que el fallo de un archivo obligatorio no pase inadvertido.",
+"Selecciona uno de los seis archivos QVS, inspecciona su objetivo y observa cómo se ensambla el script principal.","modular",["Parámetros","Conexión","Extracción","Transformación","Controles","Publicación"]);
+add(2,2,"Elegir JOIN, KEEP, Mapping o IntervalMatch",
+"JOIN combina físicamente, KEEP conserva tablas separadas y restringe conjuntos, ApplyMap busca atributos por clave e IntervalMatch resuelve intervalos temporales.",
+"Elegir una operación únicamente por costumbre puede duplicar importes, descartar registros importantes o dejar vigencias históricas ambiguas.",
+"Determinar primero la granularidad, si se necesita un atributo o una relación, y si la coincidencia es exacta o temporal.",
+"Analiza cuatro requisitos y selecciona el mecanismo que corresponda, observando qué ocurre con el número de filas.","operations",["Atributo por clave","Filtrar hechos relacionados","Unir detalle a cabecera","Costo por vigencia"]);
+add(2,5,"Preceding LOAD frente a RESIDENT",
+"Las dos técnicas permiten transformar datos. Preceding LOAD encadena sentencias sin tabla intermedia nombrada; RESIDENT procesa una tabla ya cargada.",
+"Usar una misma comparación de QVD optimizado para ambos conceptos oculta sus diferencias funcionales, como la ordenación de registros.",
+"Comparar scripts equivalentes sobre el mismo conjunto y utilizar RESIDENT cuando haga falta materializar u ordenar antes de una operación.",
+"Selecciona la transformación estándar o la necesidad de ORDER BY y compara el código y las tablas intermedias.","resident",["Misma transformación","Ordenación requerida"]);
+add(3,4,"Precalcular o resolver en el objeto",
+"Una medida maestra administra una definición, pero no garantiza que el motor ejecute menos operaciones. Precalcular puede reducir cálculo de objetos a costa de recarga, memoria o flexibilidad.",
+"Clasificar clientes mediante Aggr y condiciones en muchos gráficos puede ser costoso; mover la clasificación al script sin evaluar selecciones también puede cambiar su significado.",
+"Comparar costos y semántica del cálculo con distintos volúmenes y requisitos; precalcular solo reglas que no dependan de las selecciones del usuario.",
+"Evalúa cuándo conviene precalcular una clasificación y cuándo debe permanecer dinámica.","tradeoff",["Regla estable · alto volumen","Regla estable · bajo volumen","Clasificación por selección","Cardinalidad elevada"]);
+add(4,0,"Convenciones y estructura de desarrollo",
+"Los estándares técnicos ayudan a que otro desarrollador comprenda archivos QVS, nombres, variables, capas y responsables sin reconstruir el proyecto.",
+"El proyecto mezcla nombres genéricos, rutas de producción en el código, campos ambiguos y tablas temporales sin control.",
+"Definir reglas concretas de denominación, estructura de carpetas, configuración por ambiente y entrega de evidencias.",
+"Audita cinco decisiones de un proyecto Qlik y compara cada antipatrón con una convención aplicable.","standards",["Tablas","Campos y claves","Carpetas y QVD","Variables y rutas","Documentación"]);
+add(5,5,"Comparación temporal y decisiones con Set Analysis",
+"Una variación necesita períodos comparables, contexto de selección explícito y medidas consistentes; comparar no equivale a recorrer facturas como en DAR.",
+"Dos KPI comparan meses diferentes sin informar sus filtros. El porcentaje se interpreta como mejora aunque el presupuesto y el período no son comparables.",
+"Definir año y mes para ventas actual, anterior y meta; calcular diferencias y localizar el centro que explica el cambio.",
+"Selecciona centro y mes; el laboratorio recalcula ventas, meta, diferencia absoluta y variación porcentual.","temporal",["Bogotá · octubre","Bogotá · noviembre","Bogotá · diciembre","Antioquia · octubre","Antioquia · noviembre","Antioquia · diciembre","Occidente · octubre","Occidente · noviembre","Occidente · diciembre","Costa · octubre","Costa · noviembre","Costa · diciembre"]);
+const linkData=[
+ ["FV-01","P01","C01","2026-12-10",120000],
+ ["FV-02","P02","C01","2026-12-10",180000],
+ ["NC-01","P01","C01","2026-12-10",20000]
+];
+function link(choice,mode){
+ const keys=[["P01","C01","2026-12-10"],["P02","C01","2026-12-10"]];
+ const old=table(["Hecho","ProductoID","CentroID","Fecha","Importe"],linkData.map((r,i)=>[i<2?"Ventas":"Devoluciones",...r.slice(1)]))+
+ note("Tres nombres compartidos entre hechos provocan asociaciones múltiples. Si se hace JOIN por producto-centro-fecha, la cantidad de filas dependerá de sus coincidencias.");
+ const script=[
+ "%LinkKey = Hash128(ProductoID, CentroID, Fecha)",
+ "FactVentas: %LinkKey, FacturaID, VentaNeta",
+ "FactDevoluciones: %LinkKey, NotaCreditoID, Devolucion",
+ "LinkDimensiones: %LinkKey, ProductoID, CentroID, Fecha"
+ ].join("\n");
+ const newData=choice===2?
+ note("Alternativa: una tabla de hechos concatenada con TipoMovimiento y medidas normalizadas. Evaluar si es más simple cuando los granos y atributos son compatibles.")+
+ table(["TipoMovimiento","Documento","Importe"],[["VENTA","FV-01","120.000"],["VENTA","FV-02","180.000"],["DEVOLUCIÓN","NC-01","-20.000"]]):
+ stats([["FactVentas","2 registros"],["FactDevoluciones","1 registro"],["LinkDimensiones","2 claves distintas"],["Neto conciliado","$280.000"]])+
+ table(["%LinkKey","ProductoID","CentroID","Fecha"],keys.map((x,i)=>["K"+(i+1),...x]))+
+ pre("Esquema conceptual Qlik (no script ejecutable)",script)+
+ note("Ambos hechos guardan únicamente %LinkKey como campo asociativo común con la tabla de enlace. No deben conservar además los tres campos compartidos duplicando rutas.");
+ return pair(mode,old,newData);
+}
+function associative(choice,mode){
+ const tx=[
+ ["Bogotá","Leches","P01",120],
+ ["Bogotá","Leches","P02",80],
+ ["Costa","Quesos","P03",90],
+ ["Costa","Yogures","P04",60]
+ ];
+ const selected=choice===0?["Bogotá","Leches"]:choice===1?["Bogotá","Quesos"]:choice===2?["Costa","Quesos"]:["Bogotá","P99"];
+ const match=tx.filter(r=>r[0]===selected[0]&&(selected[1].startsWith("P")?r[2]===selected[1]:r[1]===selected[1]));
+ const possible=match.map(r=>r[2]);const excluded=[...new Set(tx.map(r=>r[2]))].filter(x=>!possible.includes(x));
+ return pair(mode,
+ table(["Centro","Familia","Producto","Venta"],tx)+note("Antes de interpretar una exclusión, revisa qué combinaciones de valores existen realmente."),
+ stats([["Selección",selected.join(" / ")],["Registros asociados",String(match.length)],["Venta asociada","$"+fmt(match.reduce((n,r)=>n+r[3],0))+" mil"]])+
+ table(["Estado","Valores"],[["Seleccionado",selected.join(" / ")],["Posibles",possible.join(", ")||"Ninguno"],["Excluidos del resultado",excluded.join(", ")||"Ninguno"]])+
+ note(choice===1?"No hay ventas de Quesos para Bogotá en este conjunto. No implica que se hayan perdido registros.":choice===3?"P99 requiere verificar si existe en hechos o en el catálogo; ninguna fila ilustrativa contiene ese código.":"Los estados dependen de las filas del modelo y las selecciones. Qlik no elimina datos por mostrarlos excluidos."));
+}
+const qvs=[
+ ["00_Parametros.qvs","SET vAmbiente = 'QA';\nSET vLibQVD = 'QVD_QA';","Selecciona parámetros aprobados para DEV, QA o PROD. Evita rutas hardcodeadas en reglas de negocio."],
+ ["01_Conexion.qvs","LIB CONNECT TO 'ERP_LECTURA_QA';","La conexión se administra por entorno y con permisos; nunca incluyas contraseñas en QVS."],
+ ["02_Extraccion.qvs","FacturasRaw:\nSQL SELECT\n    FacturaID,\n    FechaModificacion,\n    Importe,\n    Estado\nFROM dbo.Facturas;","La extracción registra el corte y campos necesarios; la consulta SQL depende de la conexión activa."],
+ ["03_Transformacion.qvs","FactVentas:\nNoConcatenate LOAD\n    FacturaID,\n    FechaModificacion,\n    Importe AS VentaNeta\nRESIDENT FacturasRaw\nWHERE Estado = 'ACTIVA';\n\nDROP TABLE FacturasRaw;","La regla de negocio vive en un único archivo y se comparte entre entornos."],
+ ["04_Controles.qvs","LET vFilas = NoOfRows('FactVentas');\nTRACE Filas para revisión: $(vFilas);\n// Validar claves e importes antes de STORE.","TRACE no sustituye una prueba de integridad. Define el resultado de no publicación para la tarea."],
+ ["05_Publicacion.qvs","STORE FactVentas INTO\n    [lib://QVD_QA/FactVentas.qvd] (qvd);\n\nDROP TABLE FactVentas;","Publica solo un conjunto que pasó los controles; la promoción de cortes depende de la orquestación."]
+];
+function modular(choice,mode){
+ const item=qvs[choice];
+ const main=qvs.map(x=>"$(Must_Include=lib://Scripts_Colanta/"+x[0]+");").join("\n");
+ return pair(mode,
+ pre("Carga monolítica · ejemplo de riesgo","// Conexión, variables, extracción y reglas\n// agrupadas en un único script de cientos de líneas.\nLIB CONNECT TO 'ERP_PRODUCCION';\n// Modificar el entorno obliga a editar reglas.")+
+ note("Un mismo cambio debe repetirse en varias aplicaciones; conexiones y lógica de negocio se mezclan."),
+ stats([["Archivo seleccionado",item[0]],["Responsabilidad",item[2]]])+pre(item[0],item[1])+pre("Script principal (estructura didáctica)",main)+note("Must_Include requiere que los archivos existan en una conexión válida para la edición de Qlik. La ruta exacta y las conexiones son ilustrativas."));
+}
+const operations=[
+ {name:"Mapping",before:"LEFT JOIN (FactVentas)\nLOAD ProductoID, NombreProducto\nRESIDENT Productos;",after:"MapaProducto:\nMAPPING LOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;\n\nFactVentas:\nLOAD\n    FacturaID,\n    ProductoID,\n    ApplyMap('MapaProducto', ProductoID, 'Sin clasificar') AS NombreProducto\nRESIDENT FactRaw;",result:"Se agrega un atributo por búsqueda exacta sin unir físicamente el maestro. Se asume una clave única."},
+ {name:"KEEP",before:"INNER JOIN (FactVentas)\nLOAD ProductoID\nRESIDENT Productos;",after:"INNER KEEP (FactVentas)\nLOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;",result:"Se restringen registros asociados sin fusionar físicamente las dos tablas; la semántica exacta de KEEP debe revisarse según el modelo."},
+ {name:"JOIN",before:"// Intentar asociar cabecera y detalle\n// únicamente mediante dos campos similares.",after:"LEFT JOIN (LineasFactura)\nLOAD\n    FacturaID,\n    FechaFactura,\n    CentroID\nRESIDENT Cabeceras;",result:"Si FacturaID es único en Cabeceras, las líneas conservan su grano. Si no es único, JOIN puede multiplicarlas."},
+ {name:"IntervalMatch",before:"LEFT JOIN (Facturas)\nLOAD\n    ProductoID,\n    Costo\nRESIDENT CostosHistoricos;",after:"IntervalMatch (FechaFactura, ProductoID)\nLOAD\n    VigDesde,\n    VigHasta,\n    ProductoID\nRESIDENT CostosHistoricos;",result:"Relaciona fecha con rangos vigentes; después se necesita asociar Costo y comprobar intervalos solapados y huecos."}
+];
+function operationsLab(choice,mode){
+ const x=operations[choice];return pair(mode,pre("Operación que exige revisión",x.before)+note("Una combinación física no es equivalente a una búsqueda, a una reducción de conjuntos ni a una unión temporal."),pre(x.name+" · patrón orientativo",x.after)+note(x.result));
+}
+function resident(choice,mode){
+ const input=table(["ID","FechaTexto","ImporteTexto"],[["F01","2026-10-01","120.00"],["F02","2026-10-02","80.00"]]);
+ const preceding="Movimientos:\nLOAD\n    FacturaID,\n    Date(FechaInterpretada) AS Fecha,\n    ValorInterpretado AS Importe\nLOAD\n    FacturaID,\n    Date#(FechaTexto,'YYYY-MM-DD') AS FechaInterpretada,\n    Num#(ImporteTexto,'0.00','.',',') AS ValorInterpretado\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');";
+ const resident="MovRaw:\nLOAD\n    FacturaID,\n    FechaTexto,\n    ImporteTexto\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');\n\nMovimientos:\nNoConcatenate LOAD\n    FacturaID,\n    Date(Date#(FechaTexto,'YYYY-MM-DD')) AS Fecha,\n    Num#(ImporteTexto,'0.00','.',',') AS Importe\nRESIDENT MovRaw;\n\nDROP TABLE MovRaw;";
+ return input+pair(mode,pre("Preceding LOAD",preceding)+note(choice===1?"No permite insertar ORDER BY directamente en el LOAD que depende de un archivo sin materializar los registros.":"Evita una tabla temporal explícita y encadena las interpretaciones."),pre("RESIDENT LOAD",resident)+(choice===1?pre("Operación posible con RESIDENT","MovOrdenados:\nNoConcatenate LOAD\n    FacturaID,\n    Fecha,\n    Importe\nRESIDENT Movimientos\nORDER BY Fecha DESC;"):note("Ambos patrones producen dos movimientos por un total de 200 unidades. RESIDENT utiliza una tabla temporal.")));
+}
+function tradeoff(choice,mode){
+ const data=[
+ ["Regla estable, volumen alto","Una clasificación aprobada por ciclo y por cliente","Precálculo candidato","Reduce condiciones repetidas de objeto; verificar costo de recarga y memoria."],
+ ["Regla estable, volumen bajo","Pocos clientes y un único objeto","Evaluar ambas","La diferencia puede no justificar una transformación adicional."],
+ ["Depende de la selección","Segmento definido por participación en las ventas seleccionadas","Mantener dinámica","Precalcular una categoría global cambiaría el significado ante filtros."],
+ ["Cardinalidad elevada","Se materializa una clasificación distinta para muchísimas combinaciones","Revisar granularidad","El precálculo puede aumentar RAM y tiempo de recarga."]
+ ][choice];
+ const old=pre("Expresión calculada en objeto (conceptual)","=Aggr(\n    Sum(VentaNeta),\n    ClienteID,\n    Periodo\n)")+
+ note("Aggr aquí ilustra agregación por grupos; no equivale por sí sola a una clasificación. La necesidad concreta debe definir la expresión final.");
+ const revised=stats([["Condición",data[0]],["Criterio",data[2]]])+
+ note(data[1]+" — "+data[3])+
+ pre("Preclasificación de ejemplo en script","ClientesClasificados:\nLOAD\n    ClienteID,\n    If(VentaPeriodo >= 1000000, 'Alto', 'Regular') AS Segmento\nRESIDENT VentaClientePeriodo;")+
+ table(["Dimensión","En objeto","En script"],[["Recarga","Menos preparación","Más transformación"],["Memoria","Depende de Aggr y modelo","Puede aumentar"],["Selecciones","Adapta el resultado","Solo si la clasificación es estable"],["Latencia","Medir por objeto","Medir por objeto"]])+
+ note("No se presentan segundos ni porcentajes de mejora ficticios. Los resultados definitivos requieren benchmark real.");
+ return pair(mode,old,revised);
+}
+const standards=[
+ ["Tablas","Tab1, tabla_final, x","FactVentas, DimProducto, ControlRecaudo","Nombres con propósito y grano reconocible."],
+ ["Campos y claves","Codigo, ID, ID2","ProductoID, CentroID, %CentroProducto","Una clave de asociación debe tener el mismo nombre cuando representa el mismo concepto."],
+ ["Carpetas","proyecto/final/final3.qvd","lib://QVD_Extraccion/ y lib://QVD_Transformacion/","Separar responsabilidades y establecer contrato de actualización."],
+ ["Variables y rutas","FROM [lib://QVD_PROD/...] en todos los scripts","$(vRutaQVD)/FactVentas.qvd","Gestionar conexiones y rutas por entorno, con variables controladas."],
+ ["Documentación","// arreglo provisional","// Regla 2026-02: excluir anulaciones según negocio","Documentar decisiones, supuestos, validación y responsable."]
+];
+function standardsLab(choice,mode){let x=standards[choice];return pair(mode,stats([["Revisión",x[0]]])+pre("Antes",x[1]),stats([["Convención sugerida",x[0]]])+pre("Propuesta",x[2])+note(x[3]));}
+const salesByCenter=[
+ {name:"Bogotá",sales:[86,93,100,106],budget:[90,100,105,110]},
+ {name:"Antioquia",sales:[75,76,81,79],budget:[80,82,85,85]},
+ {name:"Occidente",sales:[58,60,62,67],budget:[70,72,74,76]},
+ {name:"Costa",sales:[68,72,75,82],budget:[70,74,76,80]}
+];
+const months=[9,10,11,12];
+function temporal(choice,mode){
+ const ci=Math.floor(choice/3),mi=choice%3+1,r=salesByCenter[ci],current=r.sales[mi],old=r.sales[mi-1],budget=r.budget[mi],
+ variation=current-old,pct=old?variation/old*100:null;
+ const expr="Sum({$<Anio={2026},MesNum={"+months[mi]+"}>} VentaNeta)";
+ const before=stats([["Ventas sin contexto",fmt(current)+" M"],["Período del KPI","No documentado"]])+
+ note("Dos indicadores con filtros implícitos no permiten saber si el crecimiento corresponde al mismo centro ni a períodos comparables.");
+ const after=stats([["Centro",r.name],["Mes actual",String(months[mi])+" / 2026"],["Ventas actuales",fmt(current)+" M"],["Mes anterior",String(months[mi-1])+" / 2026"],["Ventas anteriores",fmt(old)+" M"],["Presupuesto",fmt(budget)+" M"],["Variación absoluta",(variation>=0?"+":"")+fmt(variation)+" M"],["Variación %",(pct>=0?"+":"")+fmt(pct)+" %"],["Cumplimiento",fmt(current/budget*100)+" %"]])+
+ pre("Set Analysis · ventas período actual",expr)+pre("Set Analysis · período anterior","Sum({$<Anio={2026},MesNum={"+months[mi-1]+"}>} VentaNeta)")+
+ note("El campo Centro permanece gobernado por la selección de $. MesNum y Anio se fijan en cada medida. Los valores son datos de práctica consistentes por centro y mes.")+
+ table(["Centro","Anterior (M)","Actual (M)","Cambio (M)"],salesByCenter.map(x=>[x.name,x.sales[mi-1],x.sales[mi],x.sales[mi]-x.sales[mi-1]]))+
+ note("La acción operativa exige revisar las causas y asignar responsable fuera de este ejemplo; no se presenta como automatismo nativo de Qlik.");
+ return pair(mode,before,after);
+}
+const methods={link,associative,modular,operations:operationsLab,resident,tradeoff,standards:standardsLab,temporal};
+function render(scene,mode,choice,h){
+ if(!String(scene?.variant||"").startsWith("audit26-")){
+  let html=previous.render(scene,mode,choice,h);
+  if(scene?.variant==="integrity")html=html.replaceAll("No existe","Sin correspondencia");
+  return html;
+ }
+ const v=Math.max(0,Math.min(scene.choices.length-1,Number(choice)||0));
+ const selected=["risk","proposal","compare"].includes(mode)?mode:"compare";
+ const panel=methods[scene.variant.slice(8)](v,selected);
+ return '<section class="q26-lab qs-technical-workbench" aria-label="'+esc(scene.title)+'">'+
+  '<header class="q26-head"><small>LABORATORIO QLIK · DATOS DE PRÁCTICA</small><h3 id="qs-understand-heading-example">'+esc(scene.title)+'</h3><p>'+esc(scene.description)+'</p></header>'+
+  '<div class="q26-explainer"><div><small>LA SITUACIÓN</small><p>'+esc(scene.teaching.situation)+'</p></div><div><small>QUÉ PUEDE FALLAR</small><p>'+esc(scene.teaching.problem)+'</p></div><div><small>CRITERIO TÉCNICO</small><p>'+esc(scene.teaching.solution)+'</p></div></div>'+
+  '<div class="q26-controls"><strong>Explora una decisión</strong><div>'+scene.choices.map((x,i)=>opt(x,i,v)).join("")+'</div></div>'+
+  '<div class="q26-modes">'+["risk","proposal","compare"].map((x,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],x,x===selected?"selected":"")).join("")+'</div>'+
+  '<div class="q26-workspace">'+panel+'</div><p class="q26-foot">Simulación didáctica en JavaScript. El código Qlik debe probarse en un entorno de desarrollo antes de utilizarlo en producción.</p></section>';
+}
+window.QLIK_VISUAL_LABS_V21={...previous,render,version:"26.0",remediatedCases:8};
+document.addEventListener("click",event=>{
+ const button=event.target.closest("[data-q26-copy]");
+ if(!button)return;
+ event.preventDefault();
+ try{const value=decodeURIComponent(button.getAttribute("data-q26-copy")||"");navigator.clipboard.writeText(value).then(()=>button.textContent="Copiado").catch(()=>button.textContent="No disponible");}
+ catch(e){button.textContent="No disponible";}
+});
+const sc=scenes["5-0"];
+if(sc?.variant==="chart-choice"){
+ sc.months=[{name:"Jul",sales:390,margin:18},{name:"Ago",sales:402,margin:19},{name:"Sep",sales:410,margin:19.5},{name:"Oct",sales:428,margin:20},{name:"Nov",sales:438,margin:21},{name:"Dic",sales:447,margin:22}];
+ sc.questions[2].measure="Sum(VentaNeta) y Sum(MargenBruto)/Sum(VentaNeta)";
+ sc.teaching.solution="Para comparar ventas monetarias con margen porcentual, usa un eje secundario y define MargenBruto como importe, no como porcentaje almacenado.";
+}
+const changes=[
+ [0,1,{decision:"Registrar clave, fecha comercial y fecha de modificación; definir límite inclusivo, zona horaria, watermark y manejo de reintentos."}],
+ [0,3,{decision:"Encadenar tareas y publicar únicamente un conjunto con cortes compatibles; si falla una etapa, mantener el último corte completo."}],
+ [0,4,{decision:"Aplicar watermark de modificación y consolidar cambios idempotentes; reconciliar anulaciones, versiones y registros tardíos."}],
+ [1,1,{decision:"Exigir vigencias no solapadas y determinar si la clasificación debe ser histórica o actual, antes de unir una familia a una factura."}],
+ [2,1,{decision:"Interpretar texto mediante Date#, Timestamp# y Num# y después formatear; conservar nulos hasta conocer su significado."}],
+ [2,3,{decision:"No confundir TRACE con fallo operativo. Definir una validación que impida publicar y gestione correctamente el estado de la tarea."}],
+ [3,1,{decision:"Usar condición de cálculo si el detalle carece de contexto, pero medir por separado su latencia cuando sí se ejecuta."}],
+ [3,2,{decision:"Estudiar cardinalidad, precisión temporal y campos sin uso. No atribuir reducciones de memoria sin medición."}],
+ [3,3,{decision:"Acordar ventana temporal y demostrar qué comparaciones siguen siendo posibles; medir el efecto sobre lectura QVD."}],
+ [3,5,{decision:"Comparar mediana y dispersión en múltiples ejecuciones, con las mismas condiciones, caché y concurrencia documentadas."}],
+ [4,1,{decision:"Mantener catálogo de indicadores con versión, fórmula, filtros, granularidad, dueño y aplicaciones consumidoras."}],
+ [4,2,{decision:"Establecer puerta de aceptación DEV → QA → PROD con evidencia, severidad, responsable y decisión de promoción."}],
+ [4,3,{decision:"Mostrar cambios revisables, aprobación, pruebas y reversión. Un TRACE con versión no equivale a control de cambios."}],
+ [4,4,{decision:"Distinguir permisos de app y reducción de filas; validar Section Access con identidades representativas en Cloud o Windows."}],
+ [4,5,{decision:"Medir fin de recarga, última modificación en origen, corte efectivo y SLA; Max(FechaFactura) por sí solo no certifica frescura."}],
+ [5,1,{decision:"Crear estados alternos, asignar filtros y medidas al estado correspondiente y comparar resultados sin mezclar selecciones."}],
+ [5,2,{decision:"Colorear por expresión cuando se representa una condición comercial; tratar presupuesto cero y etiquetar los umbrales."}],
+ [5,3,{decision:"Priorizar indicadores y objetos por dispositivo. Validar realmente la experiencia en Qlik, no solo la maqueta web."}],
+ [5,4,{decision:"Separar Dashboard, Analysis y Reporting sin perder centro y período; verificar totales y redondeos del semestre."}]
+];
+changes.forEach(([m,c,patch])=>Object.assign(modules[m].concepts[c],patch));
+window.QLIK_REMEDIATION_V26={version:"26.0",remediated:8,contextualAdjustments:changes.length};
+})();

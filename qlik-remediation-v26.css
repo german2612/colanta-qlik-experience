@@ -1,0 +1,38 @@
+/* Colanta v26 - laboratorios auditable e interactivos */
+.q26-lab{padding:24px;border:1px solid #d9e7df;border-radius:20px;background:#fff;display:grid;gap:18px;color:#17372c}
+.q26-head small{font-size:11px;font-weight:800;color:#26764f;letter-spacing:1.2px}
+.q26-head h3{font-size:clamp(21px,2.2vw,29px);line-height:1.2;margin:7px 0}
+.q26-head p{font-size:14px;color:#567064;line-height:1.5;margin:0}
+.q26-explainer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.q26-explainer>div{background:#f5f9f6;border:1px solid #e0ebe4;border-radius:13px;padding:13px;min-width:0}
+.q26-explainer small{font-weight:800;font-size:10px;color:#447963}
+.q26-explainer p{font-size:13px;line-height:1.5;margin:8px 0 0}
+.q26-controls{display:grid;gap:9px}
+.q26-controls strong{font-size:13px}
+.q26-controls>div,.q26-modes{display:flex;gap:8px;flex-wrap:wrap}
+.q26-option,.q26-modes button,.q26-copy{border:1px solid #bfd5c9;border-radius:9px;background:#fff;color:#214c38;font-size:13px;padding:9px 13px;cursor:pointer;font-weight:600}
+.q26-option:hover,.q26-option.is-current,.q26-modes button.selected{background:#e7f4eb;border-color:#34875e}
+.q26-option:focus-visible,.q26-modes button:focus-visible,.q26-copy:focus-visible{outline:3px solid #297ec0;outline-offset:2px}
+.q26-pair{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.q26-pair.is-compare{grid-template-columns:repeat(2,minmax(0,1fr))}
+.q26-panel{border:1px solid #e1e8e3;border-radius:14px;padding:14px;display:grid;gap:12px;align-content:start;min-width:0;background:#fbfdfb}
+.q26-panel.is-risk{border-top:3px solid #cf7364}
+.q26-panel.is-good{border-top:3px solid #308c5b}
+.q26-panel-head{font-size:11px;letter-spacing:.7px;font-weight:800;color:#4d6b5c}
+.q26-note,.q26-foot{font-size:13px;line-height:1.55;color:#4f685c;margin:0}
+.q26-foot{font-size:11px;border-top:1px solid #e6ede9;padding-top:12px}
+.q26-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px}
+.q26-stat{padding:10px 12px;background:white;border:1px solid #e0e9e2;border-radius:10px;display:grid;gap:4px;min-width:0}
+.q26-stat small{font-size:11px;color:#60766a}
+.q26-stat strong{font-size:16px;line-height:1.25;overflow-wrap:anywhere}
+.q26-code{min-width:0;border:1px solid #d7e5dc;border-radius:12px;background:#102b25;color:#e4f4e9;overflow:hidden}
+.q26-code-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#1d4033}
+.q26-code-head strong{font-size:12px;color:#d5f0dc}
+.q26-copy{font-size:11px;padding:5px 8px;background:#e9f4ed}
+.q26-code pre{margin:0;padding:13px;overflow:auto;max-height:310px;font-size:12px;line-height:1.65;white-space:pre;font-family:Consolas,monospace}
+.q26-table-scroll{overflow:auto;max-width:100%}
+.q26-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left;white-space:nowrap}
+.q26-table th,.q26-table td{padding:9px;border-bottom:1px solid #dce8df}
+.q26-table th{background:#eef5f0;font-weight:700}
+@media(max-width:1000px){.q26-pair.is-compare{grid-template-columns:1fr}.q26-explainer{grid-template-columns:1fr}}
+@media(max-width:650px){.q26-lab{padding:14px}.q26-option{font-size:12px}.q26-code pre{font-size:11px}}

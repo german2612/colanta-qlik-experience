@@ -1,4 +1,4 @@
-/* Qlik Studio · Colanta / Evaluación integral v13 (10 preguntas por módulo)
+/* Qlik Studio · Colanta / Evaluación integral v14 (10 preguntas por módulo)
    Catálogo público sin claves: /api/assessments?catalog=1.
    La validación y puntuación final siempre son responsabilidad del servidor. */
 (function(){
@@ -11,7 +11,7 @@
  const latest=titles.map(()=>null);
  let initialized=false;
  function storageKey(){
-   return "colanta-exam-v13-advanced-20261211-"+String(window.ColantaCurrentUser?.username||"participante").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
+   return "colanta-exam-v14-advanced-20261212-"+String(window.ColantaCurrentUser?.username||"participante").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
  }
  function save(){try{localStorage.setItem(storageKey(),JSON.stringify(drafts));}catch(e){}}
  function restore(){
@@ -27,7 +27,7 @@
      const response=await fetch("/api/assessments?catalog=1",{credentials:"same-origin",cache:"no-store"});
      const payload=await response.json();
      if(!response.ok)throw Error(payload.error||"No se pudo cargar el banco de preguntas");
-     if(payload.version!=="v13"||!Array.isArray(payload.modules)||payload.modules.length!==6||payload.modules.some(x=>!Array.isArray(x.questions)||x.questions.length!==10))throw Error("La evaluación del servidor está incompleta");
+     if(payload.version!=="v14"||!Array.isArray(payload.modules)||payload.modules.length!==6||payload.modules.some(x=>!Array.isArray(x.questions)||x.questions.length!==10))throw Error("La evaluación del servidor está incompleta");
      catalog=payload.modules;
    }catch(e){loadError=String(e.message||"Error de conexión");}
    finally{loading=false;refresh();}
@@ -115,7 +115,7 @@
    if(!Number.isInteger(i)||i<0||i>5||answered(i)!==10)return;
    sending=true;error="";refresh();
    try{
-     const payload={moduleId:i,answers:{version:"v13",responses:drafts[i]}};
+     const payload={moduleId:i,answers:{version:"v14",responses:drafts[i]}};
      const response=await fetch("/api/assessments",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
      const result=await response.json().catch(()=>({error:"La respuesta del servidor no es válida"}));
      if(!response.ok)throw Error(result.error||"No se pudo registrar el intento");

@@ -5,7 +5,7 @@
     'qlik-code-style-v20.js','qlik-official-resources-v1.js',
     'qlik-visual-cases-v21.js','qlik-sense-cases-v24.js',
     'qlik-visual-labs-v21.js','qlik-visual-labs-v22.js','qlik-visual-labs-v24.js',
-    'qlik-dar-v25.js',
+    'qlik-dar-v25.js','qlik-remediation-v26.js',
     'assessment-v13.js','qlik-guided-v8.js'
   ];
   let user=null, initialized=false;
@@ -13,7 +13,7 @@
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(src==='qlik-dar-v25.js'?'25.2':src==='qlik-visual-cases-v21.js'?'25.1':src==='qlik-visual-labs-v22.js'?'22.1':['qlik-guided-v8.js','qlik-sense-cases-v24.js','qlik-visual-labs-v24.js'].includes(src)?'24.0':src==='qlik-editorial-v19.js'?'23.0':src==='qlik-visual-labs-v21.js'?'22.0':src==='qlik-official-resources-v1.js'?'24.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'20.0':'9.2');
+      tag.src=src+'?v='+(src==='qlik-remediation-v26.js'?'26.0':src==='qlik-dar-v25.js'?'25.2':src==='qlik-visual-cases-v21.js'?'25.1':src==='qlik-visual-labs-v22.js'?'22.1':['qlik-guided-v8.js','qlik-sense-cases-v24.js','qlik-visual-labs-v24.js'].includes(src)?'24.0':src==='qlik-editorial-v19.js'?'23.0':src==='qlik-visual-labs-v21.js'?'22.0':src==='qlik-official-resources-v1.js'?'24.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'26.0':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);

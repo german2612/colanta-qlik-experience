@@ -1,11 +1,11 @@
 import { json, method, input, requireUser, sql, fail } from '../lib/server.js';
 import { gradeAssessment, moduleNames } from '../lib/grading.js';
-import { publicExam } from '../lib/assessment-bank-v13.js';
+import { publicExam } from '../lib/assessment-bank-v14.js';
 export default async function handler(req,res){
  if(!method(req,['GET','POST'],res))return;
  try{
   const user=await requireUser(req,res);if(!user)return;
-  if(req.method==='GET'&&req.query?.catalog==='1')return json(res,200,{version:'v13',modules:moduleNames.map((_,i)=>publicExam(i))});
+  if(req.method==='GET'&&req.query?.catalog==='1')return json(res,200,{version:'v14',modules:moduleNames.map((_,i)=>publicExam(i))});
   const db=sql();
   if(req.method==='GET'){
     const rows=await db.query(
@@ -13,7 +13,7 @@ export default async function handler(req,res){
       [user.id]);
     const summary=moduleNames.map((name,moduleId)=>{
       // Legacy assessments are retained for audit, but cannot certify the new 10-question curriculum.
-      const attempts=rows.filter(r=>r.module_id===moduleId&&Array.isArray(r.criteria)&&r.criteria.length===10&&r.criteria.every(m=>m?.kind==='quiz-v13'));
+      const attempts=rows.filter(r=>r.module_id===moduleId&&Array.isArray(r.criteria)&&r.criteria.length===10&&r.criteria.every(m=>m?.kind==='quiz-v14'));
       const best=attempts.length?Math.max(...attempts.map(x=>Number(x.score))):null;
       return {moduleId,name,attempts:attempts.length,bestScore:best,passed:attempts.some(x=>x.passed)};
     });
