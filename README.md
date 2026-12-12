@@ -1,10 +1,10 @@
 # Qlik Studio · Colanta
 
-## Rediseño del ejercicio DAR · versión 25.1 (12/12/2026)
+## Rediseño del ejercicio DAR · versión 25.2 (12/12/2026)
 
 Se corrigió **Visualización → 05. DAR: navegar según necesidad**. En Riesgos, la antigua cuadrícula de títulos vacíos fue sustituida por una hoja comercial con datos sintéticos, filtros, cuatro KPI, tendencia de ventas, cumplimiento y ventas por familia, clientes, devoluciones y tabla de facturas. Todos los objetos tienen cifras y contenido visible, para mostrar realmente cómo una hoja sobrecargada dificulta encontrar la causa de un incumplimiento.
 
-En Propuesta, la opción **Resumen** prioriza solo ventas netas, presupuesto y cumplimiento, con una pregunta que lleva a **Análisis** por familia. La opción **Detalle** conserva la tabla de facturas del caso. Los controles **Riesgos, Propuesta, Comparar**, y **Resumen, Análisis, Detalle** siguen funcionando igual.
+En Propuesta, la opción **Resumen** prioriza solo ventas netas, presupuesto y cumplimiento, con una pregunta que lleva a **Análisis** por familia. La opción **Detalle** conserva la tabla de facturas del caso. Los controles **Riesgos, Propuesta, Comparar** y **Resumen, Análisis, Detalle** siguen disponibles. En **Riesgos**, los tres botones resaltan el grupo de KPI, el gráfico de familias o la tabla de facturas dentro de la hoja sobrecargada; en **Propuesta**, cada botón abre su vista específica. En **Comparar**, ambas experiencias aparecen juntas.
 
 Los datos del ejemplo corresponden al período **julio–diciembre de 2026**: las ventas mensuales de 268, 294, 310, 329, 337 y 352 millones suman $1.890 millones, utilizados en el KPI de ventas del semestre. El presupuesto de práctica es de $2.450 millones (cumplimiento aproximado del 77 %). Las cifras son didácticas y no proceden del ERP real.
 
