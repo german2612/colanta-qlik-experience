@@ -1,5 +1,14 @@
 # Qlik Studio · Colanta
 
+## Estándar de formato para todos los ejemplos de código · versión 20.0
+
+La aplicación utiliza `qlik-code-style-v20.js` para mostrar **un campo por renglón** en las instrucciones `LOAD` y `SQL SELECT`, con sangría uniforme, separación entre bloques y nombres de tabla visibles. Se conserva el mismo formato en el modo **Riesgos**, **Propuesta** y **Comparar**, así como en los fragmentos de script de las evaluaciones. El botón **Copiar** entrega el script ya formateado.
+
+El formateador se aplica después de la carga del contenido curricular (`qlik-editorial-v19.js`) y antes de renderizar la interfaz. Respeta los datos `INLINE`, literales y expresiones; no convierte contenido de diseño UX o fichas descriptivas en script. Ajusta las referencias de línea del panel de revisión a las nuevas posiciones, para mantener los resaltados técnicos. Las revisiones anteriores en GitHub permiten recuperar la versión original de los ejemplos.
+
+Se compararon los tokens de código anteriores y posteriores, excluyendo espacios y comentarios, y se revisaron las 17 muestras técnicas QVS y los 28 fundamentos con scripts. La revisión no sustituye una recarga real en Qlik Engine.
+
+
 ## Ajustes editoriales y técnicos · versión 19.0 (12/12/2026)
 
 Se revisaron los textos de **los 36 fundamentos** y las explicaciones de los **6 casos técnicos** para usar español natural de capacitación. Los textos ahora distinguen qué ocurre en el negocio, qué falla exactamente en el script y qué cambia en la solución, evitando repetir la misma justificación en varias cajas.
