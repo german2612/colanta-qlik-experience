@@ -78,6 +78,19 @@ test('Las mejoras accesibles y adaptativas están enlazadas',()=>{
  assert.match(css,/container-type:inline-size/);
  assert.match(css,/@container qlik-lab/);
 });
+test('Los circulares 6.1 muestran colores idénticos en cada sector y su leyenda',()=>{
+ const scene=labs.get(5,0);
+ const palette=['#228e62','#63b08e','#9ccbb0','#d8c6a1','#83a9bc','#b3a0c8'];
+ for(const [index,count] of [[0,4],[1,6]]){
+  const html=labs.render(scene,'risk',index,helper);
+  assert.ok(html.includes('class="q24-pie-area"'),'Contenedor de gráfico');
+  assert.equal((html.match(/class="q24-pie-key-row"/g)||[]).length,count);
+  for(let k=0;k<count;k++){
+   assert.ok(html.includes(palette[k]+' '),'Sector '+k);
+   assert.ok(html.includes('style="background:'+palette[k]+'"'),'Leyenda '+k);
+  }
+ }
+});
 test('El banco v14 mantiene exactamente 60 preguntas sin cambios',()=>{
  const bankCtx={window:{}};
  const script=read('lib/assessment-bank-v14.js').replace(/\bexport\s+(?=(?:const|function|class|let)\b)/g,'')+'\nwindow.bank=examBank;';
