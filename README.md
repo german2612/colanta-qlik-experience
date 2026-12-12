@@ -1,5 +1,25 @@
 # Qlik Studio · Colanta
 
+## Experiencias técnicas diferenciadas · versión 21.0 (12/12/2026)
+
+El bloque 02 de **Comprender** ya no muestra Qlik Script por defecto. Selecciona una experiencia adecuada a cada fundamento:
+
+| Módulo | Ejemplos interactivos | Código Qlik conservado | Experiencia |
+| --- | ---: | ---: | --- |
+| Arquitectura | 4 | 2 | Flujos de extracción, dependencias, controles y tiempos de lectura QVD |
+| Modelo asociativo | 6 | 0 | Simulaciones de asociaciones, tablas, claves y granularidades |
+| Scripts de carga | 0 | 6 | Qlik Script con riesgos, propuesta y comparación |
+| Rendimiento | 6 | 0 | Indicadores seleccionables, barras antes/después y análisis de condiciones |
+| Estándares | 6 | 0 | Revisiones interactivas de catálogo, calidad, cambios, seguridad y operación |
+| Visualización | 6 | 0 | Prototipos de dashboard, filtros, escalas y recorridos de análisis |
+
+Total: **28 ejercicios visuales interactivos + 8 ejemplos de Qlik Script**. Se conservan los tres modos **Riesgos, Propuesta y Comparar** en cada fundamento y la documentación oficial Qlik continúa contraída por defecto. El contenido de las evaluaciones y sus resultados no se modifica.
+
+Los casos se definen en `qlik-visual-cases-v21.js`, se presentan con `qlik-visual-labs-v21.js` y se diseñan en `qlik-visual-labs-v21.css`. El botón de selección guarda el estado por fundamento mediante `visualChoices`, sin calificación ni efecto sobre intentos de examen. **Todos los valores presentados son sintéticos y didácticos**, no mediciones conectadas al motor Qlik ni a un ERP de Colanta. Los casos visuales y los ocho scripts se muestran con los mismos encabezados y sin alterar la navegación.
+
+Documentación contrastada: Qlik Data Model Viewer, evaluación del rendimiento de aplicaciones y buenas prácticas de visualización. Como versión de recuperación del estado previo siguen disponibles la rama `respaldo/qlik-studio-colanta-v20-2026-12-12` y la instantánea de Neon `snap-round-block-b6hotpeb`.
+
+
 ## Estándar de formato para todos los ejemplos de código · versión 20.0
 
 La aplicación utiliza `qlik-code-style-v20.js` para mostrar **un campo por renglón** en las instrucciones `LOAD` y `SQL SELECT`, con sangría uniforme, separación entre bloques y nombres de tabla visibles. Se conserva el mismo formato en el modo **Riesgos**, **Propuesta** y **Comparar**, así como en los fragmentos de script de las evaluaciones. El botón **Copiar** entrega el script ya formateado.
