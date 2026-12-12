@@ -119,6 +119,15 @@ window.QLIK_OFFICIAL_RESOURCES = {
           5
         ],
         "group": "Operación y trazabilidad"
+      },
+      {
+        "title": "Exists: comprobar claves durante la carga",
+        "url": "https://help.qlik.com/en-US/sense/November2025/Subsystems/Hub/Content/Sense_Hub/Scripting/InterRecordFunctions/Exists.htm",
+        "description": "Qué comprueba Exists() y por qué una condición WHERE puede excluir ventas.",
+        "focus": [
+          5
+        ],
+        "group": "Integridad de los datos"
       }
     ],
     [
@@ -692,6 +701,24 @@ window.QLIK_OFFICIAL_RESOURCES = {
           5
         ],
         "group": "Navegación y accesibilidad"
+      },
+      {
+        "title": "Estados alternos para comparar selecciones",
+        "url": "https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Visualizations/alternate-states-comparative-analysis.htm",
+        "description": "Crear selecciones independientes y compararlas con medidas por estado.",
+        "focus": [
+          1
+        ],
+        "group": "Análisis comparativo"
+      },
+      {
+        "title": "Colores por expresión",
+        "url": "https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Colors/color-by-expression.htm",
+        "description": "Aplicar reglas de color a una medida y distinguirlas de colores por dimensión.",
+        "focus": [
+          2
+        ],
+        "group": "Color y significado"
       }
     ]
   ]
