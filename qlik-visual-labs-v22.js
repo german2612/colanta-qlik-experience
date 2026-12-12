@@ -13,14 +13,6 @@
  const pill=(name,val)=>'<div class="q22-mini-stat"><small>'+escape(name)+'</small><strong>'+escape(val)+'</strong></div>';
  const label=(text,good)=>'<span class="q22-state '+(good?'good':'bad')+'">'+escape(text)+'</span>';
  const h=(text)=>'<h4 class="q22-block-title">'+escape(text)+'</h4>';
- const explain=scene=>{
-   const t=scene.teaching;
-   if(!t)return "";
-   return '<div class="q22-teaching" aria-label="Situación y resolución del ejercicio">'+
-    '<div class="q22-setting"><span>01 · LA SITUACIÓN</span><p>'+escape(t.situation)+'</p></div>'+
-    '<div class="q22-issue"><span>02 · QUÉ ESTÁ FALLANDO</span><p>'+escape(t.problem)+'</p></div>'+
-    '<div class="q22-fix"><span>03 · CÓMO SE RESUELVE</span><p>'+escape(t.solution)+'</p></div></div>';
- };
  const panel=(title,inner,good=false,sub="")=>'<article class="q22-panel '+(good?'good':'bad')+'">'+
    '<div class="q22-panel-top">'+label(good?'DESPUÉS':'ANTES',good)+'<strong>'+escape(title)+'</strong></div>'+
    (sub?'<p class="q22-panel-sub">'+escape(sub)+'</p>':"")+inner+'</article>';
@@ -188,7 +180,7 @@
  }
  function render(scene,mode,choice,helpers){
    const markup=original.render(scene,mode,choice,helpers);
-   const intro=explain(scene);
+   const intro=""; // El contenido explicativo ya está en Fundamentos.
    const cleanHeader=markup.replace(/(<header class="q21-head">[\s\S]*?)<p>[\s\S]*?<\/p>(<\/header>)/,"$1$2");
    const place=cleanHeader.indexOf('<div class="q21-modes"');
    if(place<0)throw new Error("No encontramos las opciones del ejercicio.");
