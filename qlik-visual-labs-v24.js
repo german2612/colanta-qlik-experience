@@ -1,0 +1,138 @@
+/* Qlik Studio Colanta · Interactive Qlik-native laboratories v24 */
+(function(){
+"use strict";
+const previous=window.QLIK_VISUAL_LABS_V21;
+if(!previous)throw Error("Visual renderer not loaded.");
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f=(n,d=0)=>new Intl.NumberFormat("es-CO",{maximumFractionDigits:d}).format(n);
+const pesos=n=>"$"+f(n)+" COP";
+const button=(label,val,active)=>'<button type="button" class="q24-choice'+(val===active?" selected":"")+'" data-a="visualPick" data-v="'+val+'" aria-pressed="'+(val===active?"true":"false")+'">'+e(label)+'</button>';
+const controls=(label,items)=>'<div class="q24-controls"><div class="q24-control-label">'+e(label)+'</div><div class="q24-buttons">'+items.join("")+'</div></div>';
+const stat=(label,value)=>'<div class="q24-stat"><small>'+e(label)+'</small><b>'+e(value)+'</b></div>';
+const stats=(arr)=>'<div class="q24-stats">'+arr.map(x=>stat(x[0],x[1])).join("")+'</div>';
+const code=(label,expr)=>'<div class="q24-code"><span>'+e(label)+'</span><code>'+e(expr)+'</code></div>';
+const info=(text)=>'<p class="q24-info">'+e(text)+'</p>';
+const panel=(good,title,body,sub)=>'<article class="q24-panel '+(good?"good":"bad")+'"><header><span>'+(good?"PROPUESTA":"RIESGO")+'</span><h4>'+e(title)+'</h4></header>'+(sub?info(sub):"")+body+'</article>';
+const pair=(mode,risk,good)=>'<div class="q24-panels '+(mode==="compare"?"two":"one")+'">'+(mode!=="proposal"?risk:"")+(mode!=="risk"?good:"")+'</div>';
+function integrity(scene,mode,index){
+ const list=scene.invoices,pick=list[Math.min(index,list.length-1)],known=new Set(scene.catalog);
+ const matched=list.filter(x=>known.has(x.product)),others=list.filter(x=>!known.has(x.product));
+ const amount=list.reduce((n,x)=>n+x.amount,0),filtered=matched.reduce((n,x)=>n+x.amount,0);
+ const rows='<div class="q24-invoices"><div class="q24-invoice-head"><span>Factura</span><span>Producto</span><span>Valor</span><span>Maestro</span></div>'+
+ list.map((x,i)=>'<button type="button" class="q24-invoice-row'+(index===i?" selected":"")+'" data-a="visualPick" data-v="'+i+'" aria-pressed="'+(index===i?"true":"false")+'"><span>'+e(x.id)+'</span><span>'+e(x.product)+'</span><span>'+e(pesos(x.amount))+'</span><span class="'+(known.has(x.product)?"found":"missing")+'">'+(known.has(x.product)?"Encontrado":"No existe")+'</span></button>').join("")+'</div>';
+ const risk=panel(false,"La condición WHERE descarta la factura",
+  stats([["Registros cargados",matched.length+" de "+list.length],["Ventas en QVD",pesos(filtered)]])+
+  code("Filtro del LOAD","WHERE Exists(ProductoID, ProductoFacturaID)")+
+  '<div class="q24-outcome '+(known.has(pick.product)?"okay":"alert")+'"><b>'+e(pick.id)+(known.has(pick.product)?" entra al QVD":" queda fuera del QVD")+'</b><p>'+
+  (known.has(pick.product)?"El código "+e(pick.product)+" aparece en el maestro. La factura pasa el filtro.":"El producto "+e(pick.product)+" no está en el maestro. Al ejecutar este WHERE se pierden "+pesos(pick.amount)+" de la venta cargada.")+'</p></div>',
+  "No es el motor asociativo quien borra esta venta; el script está filtrando los datos.");
+ const solution=panel(true,"Las facturas siguen disponibles para el análisis",
+  stats([["Registros conservados",String(list.length)],["Ventas conservadas",pesos(amount)]])+
+  '<div class="q24-split"><span><b>'+matched.length+'</b> con producto identificado</span><span><b>'+others.length+'</b> pendiente de revisión</span></div>'+
+  '<div class="q24-outcome '+(known.has(pick.product)?"okay":"pending")+'"><b>'+e(pick.id)+(known.has(pick.product)?" se relaciona con el maestro":" se registra como pendiente")+'</b><p>'+
+  (known.has(pick.product)?"La factura mantiene su importe y puede mostrarse con la descripción del producto.":"La factura conserva sus "+pesos(pick.amount)+" y queda en una tabla de incidencias hasta que el producto sea revisado.")+'</p></div>',
+  "Sin el filtro, Qlik conserva la factura aunque no encuentre la descripción del producto.");
+ return '<div class="q24-source"><div class="q24-subhead">Facturas recibidas del ERP · datos de práctica</div>'+rows+'</div>'+
+  '<div class="q24-control-label">Selecciona una factura en la tabla y observa qué cambia</div>'+
+  pair(mode,risk,solution);
+}
+function bars(items,kind="values",threshold=80){
+ const max=Math.max(1,...items.map(x=>x.value??x.rate));
+ return '<div class="q24-bars">'+items.map((x,i)=>{
+ const v=x.value??x.rate,pct=Math.max(1,Math.min(100,v/max*100));
+ const className=kind==="semantic"?(v<threshold?"below":"above"):"category"+i%4;
+ return '<div class="q24-bar"><span>'+e(x.name)+'</span><div><i class="'+className+'" style="width:'+pct.toFixed(1)+'%"></i></div><b>'+f(v)+(kind==="values"?" M":" %")+'</b></div>';
+ }).join("")+'</div>';
+}
+function pie(items){
+ const vals=items.map(x=>x.value??x.sales),total=vals.reduce((a,b)=>a+b,0);
+ let offset=0;const segments=vals.map((n,i)=>{const a=offset;offset+=n/total*100;return ["#228e62","#63b08e","#9ccbb0","#d8c6a1","#83a9bc","#b3a0c8"][i%6]+" "+a.toFixed(2)+"% "+offset.toFixed(2)+"%";}).join(", ");
+ return '<div class="q24-pie-area"><div class="q24-pie" style="background:conic-gradient('+segments+')"></div><div>'+items.map((x,i)=>'<p><i class="category'+i%4+'"></i><span>'+e(x.name)+'</span><b>'+f(vals[i])+' M</b></p>').join("")+'</div></div>';
+}
+function plot(months,combo){
+ const w=550,h=218,left=35,right=505,base=177;
+ const get=(arr,max)=>arr.map((v,i)=>[left+(right-left)/(arr.length-1)*i,base-(v/max)*146]);
+ const sales=get(months.map(x=>x.sales),160),margin=get(months.map(x=>x.margin),30);
+ const ticks=months.map((m,i)=>'<text x="'+sales[i][0]+'" y="202" text-anchor="middle">'+e(m.name)+'</text>').join("");
+ const rects=combo?sales.map(p=>'<rect x="'+(p[0]-16)+'" y="'+p[1]+'" width="32" height="'+(base-p[1])+'" rx="3" class="q24-svg-bar"/>').join(""):"";
+ const salesLine=combo?"":'<polyline class="q24-svg-sales" points="'+sales.map(x=>x.join(",")).join(" ")+'"/>'+sales.map(p=>'<circle class="q24-svg-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join("");
+ const marginLine=combo?'<polyline class="q24-svg-margin" points="'+margin.map(x=>x.join(",")).join(" ")+'"/>'+margin.map(p=>'<circle class="q24-svg-margin-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join(""):"";
+ return '<svg class="q24-plot" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(combo?"Ventas y margen mensual en escalas diferentes":"Tendencia mensual de ventas")+'">'+
+ '<line x1="'+left+'" y1="'+base+'" x2="'+right+'" y2="'+base+'" stroke="#bdcfc1"/>'+
+ '<line x1="'+left+'" y1="91" x2="'+right+'" y2="91" stroke="#e8efea" stroke-dasharray="4 4"/>'+
+ rects+salesLine+marginLine+ticks+'<text x="'+left+'" y="14">Ventas · M COP</text>'+
+ (combo?'<text x="'+right+'" y="14" text-anchor="end">Margen · %</text>':"")+'</svg>';
+}
+function chartChoice(scene,mode,index){
+ const q=scene.questions[index],months=scene.months;
+ const wrong=index===0?pie(scene.centers):
+ index===1?pie(months.map(x=>({name:x.name,value:x.sales}))):
+ bars(months.map(x=>({name:x.name,value:x.sales})));
+ const correct=index===0?bars(scene.centers):plot(months,index===2);
+ const risk=panel(false,q.bad+" · no responde bien la pregunta",wrong,
+  ["Resulta difícil ordenar los centros de mayor a menor venta.","Los sectores no permiten seguir la tendencia de julio a diciembre.","Las ventas se miden en millones y el margen en porcentaje. Una escala única no sirve para ambos."][index]);
+ const sol=panel(true,q.good+" · adecuado para el análisis",
+  correct+'<div class="q24-properties">'+
+  '<p><span>Dimensión</span><code>'+e(q.dimension)+'</code></p>'+
+  '<p><span>Medida</span><code>'+e(q.measure)+'</code></p></div>',
+  ["Las barras permiten ordenar y comparar los centros.","La línea permite reconocer aumentos y caídas de las ventas mensuales.","El gráfico combinado distingue las unidades de ventas y margen; verifica las escalas en sus propiedades."][index]);
+ return controls("Selecciona la pregunta comercial",scene.questions.map((x,i)=>button(x.label,i,index)))+pair(mode,risk,sol);
+}
+function alternate(scene,mode,index){
+ const a=Math.floor(index/4)%4,b=index%4,centers=scene.centers,ca=centers[a],cb=centers[b],difference=ca.sales-cb.sales;
+ const opts='<div class="q24-dual">'+controls("Filtro del estado Grupo_A",centers.map((x,i)=>button(x.name,i*4+b,index)))+
+ controls("Filtro del estado Grupo_B",centers.map((x,i)=>button(x.name,a*4+i,index)))+'</div>';
+ const risk=panel(false,"Dos KPI que dependen de la selección global",
+ '<div class="q24-state-cards"><div><small>KPI 1</small><b>'+f(ca.sales)+' M</b><span>'+e(ca.name)+'</span></div>'+
+ '<div><small>KPI 2</small><b>'+f(ca.sales)+' M</b><span>'+e(ca.name)+'</span></div></div>'+
+ code("Las dos medidas","Sum({$} VentaNeta)"),
+ "Los dos KPI usan el mismo estado $. Al elegir un centro para el primero, el segundo sigue la misma selección.");
+ const good=panel(true,"Grupo_A y Grupo_B se seleccionan por separado",
+ '<div class="q24-state-cards"><div><small>Grupo_A · '+e(ca.name)+'</small><b>'+f(ca.sales)+' M</b><code>'+e(scene.expressions[0])+'</code></div>'+
+ '<div><small>Grupo_B · '+e(cb.name)+'</small><b>'+f(cb.sales)+' M</b><code>'+e(scene.expressions[1])+'</code></div></div>'+
+ '<div class="q24-delta"><span>Diferencia A − B</span><b>'+(difference>0?"+":"")+f(difference)+' M</b></div>'+
+ info("En Qlik Sense, crea dos estados alternos, asigna el filtro y el objeto al estado adecuado y utiliza estas expresiones de Set Analysis."),
+ "Cambiar el centro de Grupo_A no cambia el indicador de Grupo_B.");
+ return opts+pair(mode,risk,good);
+}
+function colored(scene,mode,index){
+ const t=scene.thresholds[index];
+ const before=panel(false,"Colores por dimensión",
+ bars(scene.centers,"dimension",t)+
+ '<div class="q24-legend">'+scene.centers.map((x,i)=>'<span><i class="category'+i%4+'"></i>'+e(x.name)+'</span>').join("")+'</div>',
+ "Sirven para identificar cada centro, pero no indican si está cumpliendo la meta.");
+ const count=scene.centers.filter(x=>x.rate<t).length;
+ const after=panel(true,"Color por expresión",
+ bars(scene.centers,"semantic",t)+
+ '<div class="q24-legend"><span><i class="below"></i>Por debajo del '+t+' %</span><span><i class="above"></i>'+t+' % o más</span></div>'+
+ '<div class="q24-delta"><span>Centros debajo del umbral</span><b>'+count+' de '+scene.centers.length+'</b></div>'+
+ code("Color por expresión de Qlik Sense",
+  "If(Sum(Presupuesto)=0, RGB(150,150,150), If(Sum(VentaNeta)/Sum(Presupuesto)<"+(t/100).toFixed(2)+", RGB(187,73,61), RGB(28,133,95)))")+
+ info("Configura el gráfico de barras con Centro como dimensión y Sum(VentaNeta)/Sum(Presupuesto) como medida. En Colores y leyenda, utiliza Por expresión."),
+ "El umbral es una regla del ejercicio, no algo que Qlik aplique automáticamente.");
+ return controls("Elige el umbral de alerta comercial",scene.thresholds.map((x,i)=>button("Menor que "+x+" %",i,index)))+
+ pair(mode,before,after);
+}
+function render(scene,mode,choice,h){
+ if(!["integrity","chart-choice","alternate","color-rule"].includes(scene?.variant))
+  return previous.render(scene,mode,choice,h);
+ const v=Number.isFinite(Number(choice))?Math.max(0,Math.min(20,Number(choice))):0;
+ const chosen=["risk","proposal","compare"].includes(mode)?mode:"risk";
+ let body="";
+ switch(scene.variant){
+ case "integrity":body=integrity(scene,chosen,Math.min(4,v));break;
+ case "chart-choice":body=chartChoice(scene,chosen,Math.min(2,v));break;
+ case "alternate":body=alternate(scene,chosen,Math.min(15,v));break;
+ case "color-rule":body=colored(scene,chosen,Math.min(1,v));break;
+ }
+ const t=scene.teaching;
+ return '<section class="q24-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
+ '<header class="q24-header"><span>02</span><div><small>EJEMPLO EN QLIK SENSE</small><h3 id="qs-understand-heading-example">'+e(scene.title)+'</h3><p>'+e(scene.description)+'</p></div></header>'+
+ '<div class="q24-explainer"><div><small>LA SITUACIÓN</small><p>'+e(t.situation)+'</p></div>'+
+ '<div><small>QUÉ ESTÁ PASANDO</small><p>'+e(t.problem)+'</p></div>'+
+ '<div><small>CÓMO LO RESOLVEMOS</small><p>'+e(t.solution)+'</p></div></div>'+
+ '<div class="q24-modebar">'+["risk","proposal","compare"].map((val,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],val,chosen===val?"selected":"")).join("")+'</div>'+
+ '<div class="q24-content">'+body+'</div></section>';
+}
+window.QLIK_VISUAL_LABS_V21={...previous,render,version:"24.0",nativeExamples:4};
+})();
