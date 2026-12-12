@@ -14,4 +14,4 @@ jobs:
         with:
           persist-credentials: false
       - name: Probar 36 fundamentos, 18 laboratorios y 60 preguntas
-        run: node --test tests/ux-regression.test.cjs
+        run: node --test tests/ux-regression.test.cjs tests/qlik-v29.test.cjs
