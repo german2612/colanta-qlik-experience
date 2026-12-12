@@ -1,0 +1,82 @@
+///$tab 01_Datos_Comerciales
+// QLIK STUDIO COLANTA · LAB NATIVO 01 · Datos ilustrativos aislados
+// Modelo de 2 hechos (ventas/presupuesto), asociados por una clave Centro-Mes.
+// 96 combinaciones Centro × Mes × Familia y 24 presupuestos Centro × Mes.
+// No lee ERP, conexiones, QVD ni información de clientes.
+SET DecimalSep='.';
+SET ThousandSep=',';
+SET DateFormat='YYYY-MM-DD';
+
+TmpCruce:
+LOAD * INLINE [
+Centro,CentroFactor
+Bogotá,1.18
+Antioquia,1.04
+Occidente,0.84
+Costa,0.96
+];
+JOIN (TmpCruce)
+LOAD * INLINE [
+MesNum,Mes,MesFactor
+7,Julio,0.92
+8,Agosto,0.98
+9,Septiembre,1.05
+10,Octubre,1.13
+11,Noviembre,1.18
+12,Diciembre,1.28
+];
+JOIN (TmpCruce)
+LOAD * INLINE [
+Familia,FamiliaFactor,MargenBase
+Leches,0.42,0.18
+Quesos,0.27,0.23
+Yogures,0.19,0.17
+Fermentados,0.12,0.25
+];
+
+// Centro y mes: presupuesto al grano correcto, sin repetirse por familia.
+TmpCentroMes:
+NoConcatenate LOAD DISTINCT Centro,MesNum,Mes,CentroFactor,MesFactor
+RESIDENT TmpCruce;
+
+FactVentas:
+NoConcatenate LOAD
+    Hash128(Centro,MesNum) AS %CentroMes,
+    Centro & '-' & Num(MesNum,'00') & '-' & Familia AS VentaID,
+    Familia,
+    Round(85000000*CentroFactor*MesFactor*FamiliaFactor,1000) AS VentaNeta,
+    Round(85000000*CentroFactor*MesFactor*FamiliaFactor*MargenBase,1000) AS MargenValor,
+    Round(85000000*CentroFactor*MesFactor*FamiliaFactor/18000,1) AS Unidades
+RESIDENT TmpCruce;
+
+FactPresupuesto:
+NoConcatenate LOAD
+    Hash128(Centro,MesNum) AS %CentroMes,
+    Round(85000000*CentroFactor*MesFactor*1.055,1000) AS Presupuesto
+RESIDENT TmpCentroMes;
+
+DimPeriodoCentro:
+NoConcatenate LOAD
+    Hash128(Centro,MesNum) AS %CentroMes,
+    Centro,MesNum,Mes,
+    2026 AS Anio
+RESIDENT TmpCentroMes;
+
+DROP TABLE TmpCruce,TmpCentroMes;
+
+///$tab 02_Controles
+// Validar granularidad y conciliación sin escribir archivos.
+CtrlVentas:
+LOAD Count(VentaID) AS Filas, Sum(VentaNeta) AS Total
+RESIDENT FactVentas;
+CtrlPresupuesto:
+LOAD Count(Presupuesto) AS Filas
+RESIDENT FactPresupuesto;
+LET vVentasFilas=Peek('Filas',0,'CtrlVentas');
+LET vPresupFilas=Peek('Filas',0,'CtrlPresupuesto');
+TRACE LAB01_FILAS_VENTAS=$(vVentasFilas) PRESUPUESTOS=$(vPresupFilas);
+IF $(vVentasFilas) <> 96 OR $(vPresupFilas) <> 24 THEN
+    Exit Error 'LAB01: granularidad inesperada';
+END IF;
+TRACE LAB01_OK: 96 combinaciones de ventas y 24 presupuestos;
+DROP TABLE CtrlVentas,CtrlPresupuesto;

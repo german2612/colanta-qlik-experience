@@ -1,0 +1,150 @@
+{
+  "release": "30.0",
+  "tenant": "https://preventagpstrategy.us.qlikcloud.com",
+  "space": {
+    "id": "6b1adfaa820d768e1ae2996b",
+    "name": "CAP_COLANTA_BUENAS_PRACTICAS",
+    "type": "shared",
+    "note": "Se reutilizó este espacio porque el conector Qlik no expone crear espacios."
+  },
+  "apps": {
+    "visualizations": {
+      "id": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "source": "scripts/LAB01_Comercial.qvs",
+      "reload": {
+        "status": "SUCCEEDED",
+        "id": "6b1db639e6e7d0640cf5f94b"
+      },
+      "tables": [
+        {
+          "name": "FactVentas",
+          "rows": 96
+        },
+        {
+          "name": "FactPresupuesto",
+          "rows": 24
+        },
+        {
+          "name": "DimPeriodoCentro",
+          "rows": 24
+        }
+      ]
+    },
+    "quality": {
+      "id": "1c1c8f46-dd6b-46a8-b2fa-4ca6a554c881",
+      "source": "scripts/LAB02_QA_Real.qvs",
+      "reload": {
+        "status": "SUCCEEDED",
+        "id": "6b1db6fd77ebe9c5cc2e1e11",
+        "note": "Se efectuaron recargas posteriores para aislar campos QA01/QA02/QA04."
+      },
+      "checks": {
+        "QA01": 200,
+        "QA02_rows": 3,
+        "QA03_costs": [
+          48,
+          53
+        ],
+        "QA04": 410
+      }
+    }
+  },
+  "oauth": {
+    "configured": false,
+    "required": "Cliente OAuth2 SPA con scope user_default, origen y redirect permitidos. Acceso de usuario a espacio/apps.",
+    "origin": "https://colanta-qlik-experience-k1eq.vercel.app",
+    "callback": "https://colanta-qlik-experience-k1eq.vercel.app/oauth-callback.html",
+    "note": "Client ID público pendiente; NUNCA publicar API keys, client secrets ni tokens."
+  },
+  "foundationMap": {
+    "1.3": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "6ddbb9bb-bdf0-49de-a6da-898eb5311b36",
+      "objects": [
+        "95b3d21e-f4cd-4627-bf37-256b65f9f568"
+      ]
+    },
+    "2.4": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "5784f8f3-408a-459c-9ad0-b6fac187a767",
+      "objects": [
+        "50f20b6b-9d71-4eb9-bea8-a75d3ab57826"
+      ]
+    },
+    "2.5": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "971bb680-1eb9-446b-8d2d-0e4818421d5b",
+      "objects": [
+        "dbda943c-28db-4ea9-9a1a-6ba7ec1a5dfd"
+      ]
+    },
+    "3.1": {
+      "app": "1c1c8f46-dd6b-46a8-b2fa-4ca6a554c881",
+      "sheet": "c389ee7b-ea90-4ce8-bae8-5176f47daaf8",
+      "objects": [
+        "1f1a8a4e-8c8c-48c6-a15c-ac847b9c3c3e"
+      ]
+    },
+    "3.3": {
+      "app": "1c1c8f46-dd6b-46a8-b2fa-4ca6a554c881",
+      "sheet": "73c16985-12a5-42f7-b37a-133104dff151",
+      "objects": [
+        "37d4ba23-a992-4cb5-9514-693412b96130"
+      ]
+    },
+    "3.4": {
+      "app": "1c1c8f46-dd6b-46a8-b2fa-4ca6a554c881",
+      "sheet": "c389ee7b-ea90-4ce8-bae8-5176f47daaf8",
+      "objects": [
+        "1f1a8a4e-8c8c-48c6-a15c-ac847b9c3c3e",
+        "449f7bbf-fd7d-4707-96eb-15798bdc4eb1"
+      ]
+    },
+    "6.1": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "6ddbb9bb-bdf0-49de-a6da-898eb5311b36",
+      "objects": [
+        "95b3d21e-f4cd-4627-bf37-256b65f9f568",
+        "fa3f50cb-2ce0-44f7-90d7-0ccae8806b1f",
+        "a147e0b7-06c5-4055-a3ba-a8101ed9a400"
+      ]
+    },
+    "6.2": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "4815eb19-cca4-4ead-acee-d80b0ce80337",
+      "objects": [
+        "08840973-727d-4d1b-877a-729a577ed091"
+      ]
+    },
+    "6.3": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "c65ebd35-5c59-4d58-b41c-b092efc1305e",
+      "objects": [
+        "afcd6b7d-69b0-4a63-9768-8e4f06bbb120",
+        "b96d1cf2-dd3f-4902-a4cb-f813401bcf86"
+      ]
+    },
+    "6.4": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "6caad67e-ad48-41e4-9916-b2deec0d2d67",
+      "objects": [
+        "c249a733-2aa3-461e-b160-cee7644fb72d"
+      ]
+    },
+    "6.5": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "6caad67e-ad48-41e4-9916-b2deec0d2d67",
+      "objects": [
+        "c249a733-2aa3-461e-b160-cee7644fb72d"
+      ]
+    },
+    "6.6": {
+      "app": "8fe6a5cd-7fe0-41fb-83b3-4cde35911413",
+      "sheet": "808dfb52-6c8f-41f2-9f6d-9076dda551b6",
+      "objects": [
+        "3189732e-58ca-487a-95ba-474cb99ad367",
+        "e844895a-1120-4202-b9c9-9c8c8fc8fb88"
+      ]
+    }
+  }
+}

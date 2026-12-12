@@ -55,7 +55,7 @@ test('UX-01/03/05: controles, ayuda única y estilos v29',()=>{
  const css=read('qlik-ux-v27.css'),script=read('qlik-guided-v8.js'),html=read('index.html');
  assert.match(css,/q29-learning-note/);assert.match(css,/font-size:13px/);
  assert.match(script,/Los ejercicios muestran comportamientos de Qlik Sense/);
- assert.match(html,/v=29\.0/);
+ assert.match(html,/v=30\.0/);
 });
 test('EV-01: banco de 60 preguntas sin cambios de estructura',()=>{
  const src=read('lib/assessment-bank-v14.js').replace(/\bexport\s+(?=(?:const|function|class|let)\b)/g,'');
