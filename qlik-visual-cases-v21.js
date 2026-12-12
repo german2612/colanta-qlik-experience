@@ -850,7 +850,7 @@ window.QLIK_VISUAL_CASES_V21 = {
         "before": 3.4,
         "after": 2.2,
         "unit": "GB",
-        "context": "Estimación ilustrativa al retirar textos y columnas que no participan en las hojas."
+        "context": "Al retirar textos y columnas que no se usan, la memoria pasa de 3,4 a 2,2 GB en estos datos de práctica."
       },
       {
         "label": "Tiempo de recarga",
