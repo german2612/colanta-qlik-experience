@@ -217,7 +217,8 @@ function codeWorkshop(){
  const scene=visual?.get(state.unit,state.selectedConcept);
  if(scene){
   const k=String(state.unit)+"-"+String(state.selectedConcept);
-  return visual.render(scene,state.techMode,state.visualChoices?.[k]||0,{escapeHtml,btn});
+  const initial=scene.variant==="dependency"?1:0;
+  return visual.render(scene,state.techMode,state.visualChoices?.[k]??initial,{escapeHtml,btn});
  }
  const data=technicalData();
  const mode=["risk","proposal","compare"].includes(state.techMode)?state.techMode:"risk";
