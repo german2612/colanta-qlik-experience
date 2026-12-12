@@ -1,5 +1,23 @@
 # Qlik Studio · Colanta
 
+## Auditoría de ejemplos y rediseño didáctico · versión 22.0 (12/12/2026)
+
+La sección Comprender mantiene **36 fundamentos**: 28 experiencias visuales y ocho ejercicios en Qlik Script. Ahora cada experiencia visual presenta tres explicaciones breves y visibles: **La situación**, **Qué está fallando** y **Cómo se resuelve**, seguidas de una comprobación concreta. Se eliminaron frases de relleno como “Ejemplo ilustrativo” y los encabezados repetidos.
+
+Los tres ejemplos de Arquitectura que necesitaban mayor claridad se rehicieron con mecanismos propios:
+- **03 / QVD**: comparación explícita entre transformar durante la lectura (88 s) y separar lectura (24 s) más carga residente (33 s), total 57 s. Los números son exclusivamente de práctica; no son mediciones del ERP ni de Qlik en Colanta.
+- **04 / Dependencias de recarga**: el usuario elige si Productos termina bien o falla. Si falla, la app mantiene el último corte completo en vez de combinar ventas del día 12 con productos del día 11. El estado inicial muestra el fallo para que el problema sea visible.
+- **06 / Productos sin maestro**: se siguen 150 facturas desde origen; el filtro `WHERE Exists` deja 149, mientras la propuesta registra 149 ventas identificadas más una incidencia de $280.000, con conciliación 149 + 1 = 150.
+
+También se corrigieron las cifras del modelo asociativo para demostrar la duplicación parcial del presupuesto: dos facturas de P01 replican una meta de $4 M y una factura de P02 conserva una meta de $2,5 M. La meta publicada por JOIN sería $10,5 M, frente a los $6,5 M originales. Los cumplimientos son 47,62 % y 76,92 %, respectivamente, para ventas de $5 M.
+
+Los seis ejercicios de **Visualización** ahora tienen seis estructuras y objetivos distintos: ranking horizontal de centros, selección visible y KPI contextual, dos ejes comparativos, prototipos responsivos, recorrido Dashboard–Analysis–Reporting y desglose de brecha comercial de centro a familias/productos. En la brecha se conservan sumas consistentes: -$170 M = -$95 M Leches -$50 M Quesos -$25 M Yogures. Las facturas son ejemplos de detalle, no cálculos directos de la brecha.
+
+Los cambios de presentación se implementan en `qlik-visual-labs-v22.js` y `qlik-visual-labs-v22.css`, sobre los escenarios auditados de `qlik-visual-cases-v21.js`. Se mantienen los controles Riesgos / Propuesta / Comparar y la persistencia local de las selecciones. Las evaluaciones, su calificación, el inicio de sesión y la base de datos Neon no se modificaron.
+
+El punto de recuperación de la versión **20.0** continúa en la rama `respaldo/qlik-studio-colanta-v20-2026-12-12`. La publicación efectiva en Vercel debe comprobarse por separado.
+
+
 ## Experiencias técnicas diferenciadas · versión 21.0 (12/12/2026)
 
 El bloque 02 de **Comprender** ya no muestra Qlik Script por defecto. Selecciona una experiencia adecuada a cada fundamento:
