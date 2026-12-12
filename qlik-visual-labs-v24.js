@@ -50,19 +50,31 @@ function pie(items){
  return '<div class="q24-pie-area"><div class="q24-pie" style="background:conic-gradient('+segments+')"></div><div>'+items.map((x,i)=>'<p><i class="category'+i%4+'"></i><span>'+e(x.name)+'</span><b>'+f(vals[i])+' M</b></p>').join("")+'</div></div>';
 }
 function plot(months,combo){
- const w=550,h=218,left=35,right=505,base=177;
- const get=(arr,max)=>arr.map((v,i)=>[left+(right-left)/(arr.length-1)*i,base-(v/max)*146]);
- const sales=get(months.map(x=>x.sales),160),margin=get(months.map(x=>x.margin),30);
- const ticks=months.map((m,i)=>'<text x="'+sales[i][0]+'" y="202" text-anchor="middle">'+e(m.name)+'</text>').join("");
- const rects=combo?sales.map(p=>'<rect x="'+(p[0]-16)+'" y="'+p[1]+'" width="32" height="'+(base-p[1])+'" rx="3" class="q24-svg-bar"/>').join(""):"";
- const salesLine=combo?"":'<polyline class="q24-svg-sales" points="'+sales.map(x=>x.join(",")).join(" ")+'"/>'+sales.map(p=>'<circle class="q24-svg-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join("");
- const marginLine=combo?'<polyline class="q24-svg-margin" points="'+margin.map(x=>x.join(",")).join(" ")+'"/>'+margin.map(p=>'<circle class="q24-svg-margin-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join(""):"";
- return '<svg class="q24-plot" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(combo?"Ventas y margen mensual en escalas diferentes":"Tendencia mensual de ventas")+'">'+
- '<line x1="'+left+'" y1="'+base+'" x2="'+right+'" y2="'+base+'" stroke="#bdcfc1"/>'+
- '<line x1="'+left+'" y1="91" x2="'+right+'" y2="91" stroke="#e8efea" stroke-dasharray="4 4"/>'+
- rects+salesLine+marginLine+ticks+'<text x="'+left+'" y="14">Ventas · M COP</text>'+
- (combo?'<text x="'+right+'" y="14" text-anchor="end">Margen · %</text>':"")+'</svg>';
+ // Each measure has its own scale; the sales series ranges around 390–447 million.
+ const w=560,h=248,left=52,right=515,base=190,top=38;
+ const salesMax=Math.ceil(Math.max(...months.map(x=>x.sales))*1.1/50)*50;
+ const marginMax=Math.ceil(Math.max(...months.map(x=>x.margin))*1.15/5)*5;
+ const coords=(arr,max)=>arr.map((v,i)=>[left+(right-left)/(arr.length-1)*i,base-(v/max)*(base-top)]);
+ const sales=coords(months.map(x=>x.sales),salesMax);
+ const margin=coords(months.map(x=>x.margin),marginMax);
+ const ticks=months.map((m,i)=>'<text x="'+sales[i][0]+'" y="219" text-anchor="middle">'+e(m.name)+'</text>').join("");
+ const horizontal=[0,0.5,1].map(ratio=>{
+  const y=base-ratio*(base-top),value=Math.round(salesMax*ratio);
+  return '<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="#dbe9df" stroke-dasharray="4 4"/>'+
+   '<text x="'+(left-9)+'" y="'+(y+4)+'" text-anchor="end">'+f(value)+'</text>'+
+   (combo?'<text x="'+(right+6)+'" y="'+(y+4)+'">'+f(marginMax*ratio,1)+' %</text>':"");
+ }).join("");
+ const rects=combo?sales.map(p=>'<rect x="'+(p[0]-14)+'" y="'+p[1]+'" width="28" height="'+(base-p[1])+'" rx="3" class="q24-svg-bar"/>').join(""):"";
+ const salesLine=combo?"":'<polyline class="q24-svg-sales" points="'+sales.map(x=>x.join(",")).join(" ")+'"/>'+
+  sales.map(p=>'<circle class="q24-svg-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join("");
+ const marginLine=combo?'<polyline class="q24-svg-margin" points="'+margin.map(x=>x.join(",")).join(" ")+'"/>'+
+  margin.map(p=>'<circle class="q24-svg-margin-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join(""):"";
+ return '<svg class="q24-plot" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(combo?"Ventas por mes y margen porcentual, cada uno con su escala":"Ventas mensuales de julio a diciembre, millones de pesos")+'">'+
+  horizontal+rects+salesLine+marginLine+ticks+
+  '<text x="'+left+'" y="15">Ventas (millones COP)</text>'+
+  (combo?'<text x="'+(right+23)+'" y="15" text-anchor="end">Margen (%)</text>':"")+'</svg>';
 }
+
 function chartChoice(scene,mode,index){
  const q=scene.questions[index],months=scene.months;
  const wrong=index===0?pie(scene.centers):
@@ -125,14 +137,11 @@ function render(scene,mode,choice,h){
  case "alternate":body=alternate(scene,chosen,Math.min(15,v));break;
  case "color-rule":body=colored(scene,chosen,Math.min(1,v));break;
  }
- const t=scene.teaching;
  return '<section class="q24-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
- '<header class="q24-header"><span>02</span><div><small>EJEMPLO EN QLIK SENSE</small><h3 id="qs-understand-heading-example">'+e(scene.title)+'</h3><p>'+e(scene.description)+'</p></div></header>'+
- '<div class="q24-explainer"><div><small>LA SITUACIÓN</small><p>'+e(t.situation)+'</p></div>'+
- '<div><small>QUÉ ESTÁ PASANDO</small><p>'+e(t.problem)+'</p></div>'+
- '<div><small>CÓMO LO RESOLVEMOS</small><p>'+e(t.solution)+'</p></div></div>'+
- '<div class="q24-modebar">'+["risk","proposal","compare"].map((val,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],val,chosen===val?"selected":"")).join("")+'</div>'+
- '<div class="q24-content">'+body+'</div></section>';
+ '<header class="q24-header"><span aria-hidden="true">02</span><div><small>PRÁCTICA EN QLIK SENSE · DATOS DE EJEMPLO</small><h3 id="qs-understand-heading-example">'+e(scene.title)+'</h3></div></header>'+
+ '<div class="q24-modebar" role="group" aria-label="Comparar visualizaciones">'+["risk","proposal","compare"].map((val,i)=>h.btn("techMode",["Riesgos","Propuesta","Comparar"][i],val,chosen===val?"selected":"")).join("")+'</div>'+
+ '<div class="q24-content">'+body+'</div>'+
+ '<p class="q24-lab-note">Simulación con datos de ejemplo; las visualizaciones no ejecutan el motor Qlik.</p></section>';
 }
 window.QLIK_VISUAL_LABS_V21={...previous,render,version:"24.0",nativeExamples:4};
 })();
