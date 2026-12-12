@@ -52,3 +52,15 @@ test('Suite Qlik Cloud nativa archivada y error controlado separado',()=>{
  assert.match(p('scripts/LAB03_Error_Controlado_QA05.qvs'),/QA05_ERROR_ESPERADO/);
  assert.match(p('logs/QA05_error_esperado.txt'),/QA05_ERROR_ESPERADO/);
 });
+test('Los doce escenarios temporales muestran meses abreviados y unidades',()=>{
+ const w={COLANTA_QLIK_EMBED_CONFIG:{clientId:'test-client'}};
+ vm.runInNewContext(read('qlik-native-labs-v30.js'),{window:w,document:{createElement:()=>({dataset:{}}),head:{appendChild(){}}}});
+ const q=w.COLANTA_QLIK_NATIVE_LABS;
+ for(let i=0;i<12;i++){
+  const html=q.chart('months',i);
+  assert.ok(html.includes(['Sep – Oct','Oct – Nov','Nov – Dic'][i%3]));
+  assert.match(html,/Millones COP/);
+  assert.doesNotMatch(html,/\d+\/2026/);
+ }
+ assert.match(q.chart('good',2),/Margen %/);
+});

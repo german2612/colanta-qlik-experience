@@ -110,9 +110,9 @@ function chartChoice(scene,mode,index){
   ["Resulta difícil ordenar los centros de mayor a menor venta.","Los sectores no permiten seguir la tendencia de julio a diciembre.","Las barras muestran las ventas, pero no permiten consultar el margen de cada mes."][index]);
  const sol=panel(true,goodTitle,
   correct+'<div class="q24-properties">'+
-  '<p><span>Dimensión</span><code>'+e(native&&index?'MesNum':q.dimension)+'</code></p>'+
-  '<p><span>Medida</span><code>'+e(native&&index===2?"Sum(VentaNeta) y 100*Sum(MargenValor)/Sum(VentaNeta)":q.measure)+'</code></p></div>',
-  ["Las barras permiten ordenar y comparar los centros.","La línea permite reconocer aumentos y caídas de las ventas mensuales.","El gráfico combinado distingue las unidades de ventas y margen; verifica las escalas en sus propiedades."][index]);
+  '<p><span>Dimensión</span><code>'+e(native&&index?'Mes · abreviatura en orden cronológico':q.dimension)+'</code></p>'+
+  '<p><span>Medida</span><code>'+e(native?(index===2?"Sum(VentaNeta) / 1000000 · Sum(MargenValor) / Sum(VentaNeta) (%)":"Sum(VentaNeta) / 1000000"):q.measure)+'</code></p></div>',
+  ["Las barras permiten ordenar y comparar los centros.","La línea permite reconocer aumentos y caídas de las ventas mensuales.","Las barras muestran las ventas en millones de pesos. La línea indica el margen en el eje derecho."][index]);
  return controls("Selecciona la pregunta comercial",scene.questions.map((x,i)=>button(x.label,i,index)))+pair(mode,risk,sol);
 }
 function alternate(scene,mode,index){
@@ -144,7 +144,7 @@ function colored(scene,mode,index){
   const levels=[90,100],t=levels[index];
   return controls('Elige el umbral de alerta comercial',levels.map((x,i)=>button('Menor que '+x+' %',i,index)))+
   pair(mode,panel(false,'Colores por dimensión',native.chart('colors',0),'Cada color identifica un centro. ¿Cuáles están por debajo del objetivo?'),
-  panel(true,'Color por expresión',native.chart('colors',1+index)+code('Color por expresión','If(100*Sum(VentaNeta)/Sum(Presupuesto)<'+t+', RGB(187,73,61), RGB(28,133,95))'),'Rojo por debajo del '+t+' %. Verde desde el '+t+' %.'));
+  panel(true,'Color por expresión',native.chart('colors',1+index)+code('Color por expresión','If(100*Sum(VentaNeta)/Sum(Presupuesto)<'+t+', RGB(185,83,58), RGB(28,133,95))'),'Rojo por debajo del '+t+' %. Verde desde el '+t+' %.'));
  }
  const t=scene.thresholds[index];
  const before=panel(false,"Colores por dimensión",

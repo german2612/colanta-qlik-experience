@@ -399,3 +399,21 @@
 
 .qs-technical-workbench qlik-embed,.qs-dashboard qlik-embed{min-width:0;max-width:100%}
 .q24-panel,.q22-panel,.q26-panel{min-width:0}
+
+/* Visualizaciones integradas en las prácticas */
+.qs-native-plot{box-sizing:border-box;min-width:0;max-width:100%;margin:0;padding:14px 14px 8px;background:#fff;border:1px solid #dce9e1;border-radius:14px;box-shadow:0 3px 12px #16493206;color:#173f34;font-family:inherit}
+.qs-native-plot figcaption{display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;gap:5px 12px;padding:2px 3px 12px;border-bottom:1px solid #e7efeb;margin-bottom:10px}
+.qs-native-plot figcaption strong{font-size:15px;line-height:1.35;font-weight:700;color:#174d3e}
+.qs-native-plot figcaption span{font-size:12px;line-height:1.5;font-weight:600;color:#516c60}
+.qs-native-plot.is-kpi{padding:6px 10px;background:#fff}
+.qs-native-canvas{min-width:0;width:100%;height:var(--plot-h);font-variant-numeric:tabular-nums}
+.qs-native-canvas qlik-embed{display:block;height:100%;width:100%;min-width:0}
+.qs-native-plot+div,.qs-native-plot+.qs-native-plot,.qs-dashboard>div+.qs-native-plot{margin-top:12px}
+.qs-technical-workbench div[style*="grid-template-columns"]>.qs-native-plot{margin:0}
+.q24-panel:has(.qs-native-plot){background:#f8fbf9;box-shadow:none;border-radius:15px}
+.q24-panel.bad:has(.qs-native-plot){background:#fdfbf8}
+.q24-panel:has(.qs-native-plot)>.q24-info{min-height:3em;line-height:1.5;margin:0 0 12px}
+.q24-panel:has(.qs-native-plot) .q24-properties{display:grid;gap:6px;background:transparent;border:0;padding:5px 2px}
+.q24-panel:has(.qs-native-plot) .q24-properties p{flex-wrap:wrap;gap:6px}
+.q24-panel:has(.qs-native-plot) .q24-properties code{overflow-wrap:anywhere;white-space:normal;color:#18523d}
+@media(max-width:650px){.qs-native-plot{padding:10px 7px 6px}.qs-native-plot figcaption strong{font-size:14px}.qs-native-plot:not(.is-kpi) .qs-native-canvas{height:max(302px,var(--plot-h))}.q24-panel:has(.qs-native-plot)>.q24-info{min-height:0}}
