@@ -1,5 +1,14 @@
 # Qlik Studio · Colanta
 
+## Arquitectura 03: recarga de QVD optimizada · versión 23.0 (12/12/2026)
+
+La tercera sección del módulo Arquitectura vuelve a utilizar **Qlik Script** para enseñar la diferencia entre una lectura estándar y una lectura optimizada del QVD. La vista **Riesgos** contiene un `Date(Floor(FechaHora))` calculado en el `LOAD` del QVD, que desactiva la lectura optimizada. En **Propuesta**, `FactVentasRaw` lee los campos `FacturaID`, `FechaHora` y `VentaNeta` directamente del QVD sin filtros ni transformaciones; a continuación, una carga `NoConcatenate LOAD ... RESIDENT FactVentasRaw` calcula la fecha, y `DROP TABLE` elimina la tabla intermedia.
+
+El encabezado de cada editor identifica si el script corresponde a lectura estándar u optimizada. Los controles **Riesgos / Propuesta / Comparar** y **Copiar** se mantienen. El participante debe comprobar el modo de lectura en el **registro real de recarga** de Qlik: una lectura optimizada del archivo no implica que el tiempo total de la app sea menor, porque la transformación residente también consume tiempo. No se muestran tiempos inventados ni se afirma haber ejecutado el QVD de prueba.
+
+La app ahora tiene **27 ejercicios visuales + 9 ejemplos de Qlik Script**. Los exámenes, las cuentas y el punto de recuperación de la versión 20.0 no cambian.
+
+
 ## Auditoría de ejemplos y rediseño didáctico · versión 22.0 (12/12/2026)
 
 La sección Comprender mantiene **36 fundamentos**: 28 experiencias visuales y ocho ejercicios en Qlik Script. Ahora cada experiencia visual presenta tres explicaciones breves y visibles: **La situación**, **Qué está fallando** y **Cómo se resuelve**, seguidas de una comprobación concreta. Se eliminaron frases de relleno como “Ejemplo ilustrativo” y los encabezados repetidos.
