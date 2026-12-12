@@ -107,7 +107,7 @@ function colored(scene,mode,index){
  '<div class="q24-legend"><span><i class="below"></i>Por debajo del '+t+' %</span><span><i class="above"></i>'+t+' % o más</span></div>'+
  '<div class="q24-delta"><span>Centros debajo del umbral</span><b>'+count+' de '+scene.centers.length+'</b></div>'+
  code("Color por expresión de Qlik Sense",
-  "If(Sum(Presupuesto)=0, RGB(150,150,150), If(Sum(VentaNeta)/Sum(Presupuesto)<"+(t/100).toFixed(2)+", RGB(187,73,61), RGB(28,133,95)))")+
+  "If(Sum(Presupuesto)=0, RGB(150,150,150), If(Sum(VentaNeta)/Sum(Presupuesto)<"+t+"/100, RGB(187,73,61), RGB(28,133,95)))")+
  info("Configura el gráfico de barras con Centro como dimensión y Sum(VentaNeta)/Sum(Presupuesto) como medida. En Colores y leyenda, utiliza Por expresión."),
  "El umbral es una regla del ejercicio, no algo que Qlik aplique automáticamente.");
  return controls("Elige el umbral de alerta comercial",scene.thresholds.map((x,i)=>button("Menor que "+x+" %",i,index)))+
