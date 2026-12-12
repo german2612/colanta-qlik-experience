@@ -98,6 +98,12 @@ for(const [id,changes] of Object.entries(editorialV28)){
  const entry=course.modules[moduleIndex]?.concepts?.[conceptIndex];
  if(entry)Object.assign(entry,changes);
 }
+// Remediación de ejemplos heredados v29: contenido y acción deben coincidir.
+course.modules[0].concepts[4].after="// El origen debe contener FechaModificacion, incluida la versión nueva.\nLIB CONNECT TO 'ERP_COMERCIAL';\nNovedades:\nSQL SELECT FacturaID,VentaNeta,Estado,FechaModificacion\nFROM dbo.Facturas\nWHERE FechaModificacion >= '2026-12-10';\n\n// Ordenar para elegir la última versión por FacturaID.\nNovedadesOrdenadas:\nNoConcatenate LOAD FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT Novedades\nORDER BY FacturaID,FechaModificacion DESC;\nNovedadesUnicas:\nNoConcatenate LOAD\n    FacturaID AS ClaveNovedad,\n    FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT NovedadesOrdenadas\nWHERE NOT Exists(ClaveNovedad,FacturaID);\n\n// Mantener del QVD solamente las facturas sin novedades.\nHistoricoSinCambios:\nNoConcatenate LOAD FacturaID,VentaNeta,Estado,FechaModificacion\nFROM [lib://QVD/Facturas.qvd] (qvd)\nWHERE NOT Exists(ClaveNovedad,FacturaID);\n\n// Unir nuevas versiones con el histórico conservado.\nConsolidado:\nNoConcatenate LOAD FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT NovedadesUnicas;\nCONCATENATE (Consolidado)\nLOAD FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT HistoricoSinCambios;\n\n// Las anulaciones reemplazan versiones anteriores,\n// pero no aparecen como ventas activas en el QVD final.\nFacturasVigentes:\nNoConcatenate LOAD FacturaID,VentaNeta,FechaModificacion\nRESIDENT Consolidado WHERE Estado='ACTIVA';\n\n// No publicar si se duplicó alguna clave de negocio.\nControlClaves:\nLOAD FacturaID,Count(FacturaID) AS Veces\nRESIDENT FacturasVigentes GROUP BY FacturaID;\nDuplicados:\nLOAD FacturaID RESIDENT ControlClaves WHERE Veces>1;\nLET vDuplicados=NoOfRows('Duplicados');\nDROP TABLE Duplicados,ControlClaves;\nIF $(vDuplicados)>0 THEN\n    Exit Error 'Hay facturas duplicadas';\nEND IF;\n\nSTORE FacturasVigentes INTO [lib://QVD/Facturas.qvd] (qvd);\nDROP TABLE Novedades,NovedadesOrdenadas,NovedadesUnicas;\nDROP TABLE HistoricoSinCambios,Consolidado,FacturasVigentes;\n// Persistir el watermark EXTERNAMENTE solo tras publicación correcta.\n// Si hay empates de FechaModificacion, usar versión/ID de cambio.";
+course.modules[0].concepts[4].validation="Verificar una sola versión por FacturaID, anulaciones excluidas de ventas, y watermark persistido únicamente tras publicar sin errores.";
+course.modules[5].concepts[1].after="// Primero configura los estados alternos Grupo_A y Grupo_B.\n// Asigna a cada filtro de centro su propio estado.\n// KPI del Grupo A:\n=Sum({Grupo_A} VentaNeta)\n\n// KPI del Grupo B:\n=Sum({Grupo_B} VentaNeta)\n\n// Alternativa dependiente de la selección global ($):\n=Sum({$} VentaNeta)\n// No sirve para comparar grupos que deben ser independientes.\n\n// En Qlik verifica el estado asignado a los objetos,\n// los filtros y la expresión de cada medida.";
+course.modules[5].concepts[1].validation="Comprobar que seleccionar Centro en Grupo_A no modifica el valor de la medida Grupo_B y viceversa.";
+
 
 const names=["Arquitectura","Modelo asociativo","Scripts de carga","Rendimiento","Estándares","Visualización"];
 const icons=["database","network","terminal","gauge","shield","chart"];
@@ -365,8 +371,13 @@ function codeWorkshop(){
 function officialDocs(){
  const docs=window.QLIK_OFFICIAL_RESOURCES?.modules?.[state.unit]||[];
  if(!docs.length)return "";
- const selected=docs.filter(item=>Array.isArray(item.focus)&&item.focus.includes(state.selectedConcept)).slice(0,3);
- const primary=selected.length?selected:docs.slice(0,3);
+ const relevant=docs.filter(item=>Array.isArray(item.focus)&&item.focus.includes(state.selectedConcept));
+ // En 5.5 deben destacar Section Access y reducción, no medidas o rendimiento.
+ // En los demás fundamentos se conserva el orden editorial del catálogo.
+ const ranked=state.unit===4&&state.selectedConcept===4?
+  relevant.slice().sort((a,b)=>Number(/Section Access|Seguridad|Instrucción Section/i.test(b.title))-Number(/Section Access|Seguridad|Instrucción Section/i.test(a.title))):
+  relevant;
+ const primary=ranked.length?ranked.slice(0,3):docs.slice(0,3);
  const primaryUrls=new Set(primary.map(item=>item.url));
  const additional=docs.filter(item=>!primaryUrls.has(item.url));
  const c=unit().concepts[state.selectedConcept];
