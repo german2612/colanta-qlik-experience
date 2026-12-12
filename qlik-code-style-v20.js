@@ -61,8 +61,13 @@
      const start=line.match(startLoad);
      if(start){
        fieldMode=true;
-       const head=(start[2]+start[3]).trim().replace(/\s+/g," ").replace(/SQL SELECT/i,"SQL SELECT");
-       const rest=start[4]||"";
+       let head=(start[2]+start[3]).trim().replace(/\s+/g," ").replace(/SQL SELECT/i,"SQL SELECT");
+       let rest=start[4]||"";
+       // DISTINCT modifies LOAD/SELECT, it is not a field.
+       if(/^DISTINCT\b/i.test(rest)){
+         head+=" DISTINCT";
+         rest=rest.replace(/^DISTINCT\b\s*/i,"");
+       }
        if(/\bINLINE\s*\[/i.test(rest)){emit(head+" "+rest.trim(),origin);fieldMode=false;inline=!/\]\s*;/.test(rest);continue;}
        emit(head,origin);
        if(rest.trim()){
