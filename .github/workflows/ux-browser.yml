@@ -1,0 +1,35 @@
+name: Inspección visual pública Colanta
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tests/browser-audit.cjs"
+      - ".github/workflows/ux-browser.yml"
+      - "qlik-ux-v27.css"
+      - "login-viewport-v12-3.css"
+      - "auth-gate.js"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  visual-login:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preparar Chromium de pruebas
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Probar login público en siete resoluciones
+        run: node tests/browser-audit.cjs
+      - name: Guardar capturas auténticas
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: colanta-login-ux-v27
+          path: test-results/ux-v27/
+          if-no-files-found: warn
+          retention-days: 7
