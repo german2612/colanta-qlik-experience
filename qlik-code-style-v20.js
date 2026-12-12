@@ -69,7 +69,7 @@
          const [fields,clause]=cutSource(rest);
          const semi=/;\s*$/.test(fields);
          const parts=topLevelSplit(semi?fields.replace(/;\s*$/,""):fields);
-         for(const item of parts)emit("    "+item,origin);
+         for(const item of parts)emit("    "+item.replace(/\s+as\s+/gi," AS "),origin);
          if(semi&&out.length)out[out.length-1].text+=";";
          if(clause){emit(clause,origin);fieldMode=false;}
          if(/;\s*$/.test(rest)){fieldMode=false;blank();}
@@ -80,13 +80,16 @@
        const [fields,clause]=cutSource(trimmed);
        const semi=/;\s*$/.test(fields);
        const parts=topLevelSplit(semi?fields.replace(/;\s*$/,""):fields);
-       for(const item of parts)emit("    "+item,origin);
+       for(const item of parts)emit("    "+item.replace(/\s+as\s+/gi," AS "),origin);
        if(semi&&out.length)out[out.length-1].text+=";";
        if(clause){emit(clause,origin);fieldMode=false;}
        if(semi){fieldMode=false;blank();}
        continue;
      }
-     emit(line.trimEnd(),origin);
+     const normalized=sourceClause.test(trimmed)
+       ?trimmed.replace(/^(FROM|RESIDENT|WHERE|GROUP\s+BY|ORDER\s+BY)\b/i,x=>x.toUpperCase())
+       :line.trimEnd();
+     emit(normalized,origin);
      if(/;\s*(?:\/\/.*)?$/.test(trimmed)&&/^(?:STORE|DROP|LET|SET|EXIT|LIB|SQL|LOAD|END|TRACE)\b/i.test(trimmed))blank();
    }
    while(out.length&&!out[out.length-1].text)out.pop();
@@ -103,8 +106,17 @@
  let concepts=0,core=0;
  for(const module of modules)for(const c of module.concepts||[]){
    if(c.audit?.kind==="ux"||c.audit?.kind==="expression")continue;
-   if(typeof c.before==="string"){c.before=format(c.before).code;concepts++;}
-   if(typeof c.after==="string")c.after=format(c.after).code;
+   if(typeof c.before==="string"){
+     const styled=format(c.before);
+     c.before=styled.code;
+     if(c.codeRiskLine)c.codeRiskLine=styled.lineMap[c.codeRiskLine]||c.codeRiskLine;
+     concepts++;
+   }
+   if(typeof c.after==="string"){
+     const styled=format(c.after);
+     c.after=styled.code;
+     if(c.codeFixLine)c.codeFixLine=styled.lineMap[c.codeFixLine]||c.codeFixLine;
+   }
  }
  for(const item of cases)for(const kind of ["risk","solution"]){
    const collection=item[kind];if(!collection?.files)continue;
