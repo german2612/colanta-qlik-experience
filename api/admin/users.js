@@ -4,6 +4,10 @@ export default async function handler(req,res){
  try{
   const admin=await requireUser(req,res,true);if(!admin)return;
   const db=sql();
+  if(req.query?.qlik==='provision'){
+    const { provision }=await import('../../lib/qlik-provision.js');
+    return await provision(req,res,db,json);
+  }
   if(req.method==='GET'){
     const users=await db.query('SELECT id,username,display_name,role,is_active,created_at,last_login_at FROM app_users ORDER BY created_at');
     return json(res,200,{users});
