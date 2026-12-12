@@ -27,3 +27,22 @@ test('falla sin revelar credenciales',async t=>{
  t.mock.method(globalThis,'fetch',async()=>{throw Error('private')});
  assert.deepEqual(await run(),[502,{available:false}]);
 });
+
+test('solo el instructor autorizado recibe su propia identidad',async t=>{
+ const admin={id:'local',username:'GPSTRATEGY',role:'admin'};
+ const database={query:async(sql,args)=>{
+   assert.match(sql,/qlik_instructor_link/);
+   assert.deepEqual(args,['local']);
+   return [{qlik_subject:'test|teacher'}];
+ }};
+ let lookups=[];
+ t.mock.method(globalThis,'fetch',async(url,opts)=>{
+  lookups.push(JSON.parse(opts.body).user_lookup.value);
+  return Response.json({access_token:'test'});
+ });
+ assert.equal((await run(req,{...admin,username:'OTHER'},database))[0],403);
+ assert.deepEqual(await run(req,admin,{query:async()=>[]}),[200,{available:false}]);
+ assert.deepEqual(await run(req,participant,{query:async()=>[{qlik_subject:"test|teacher"}]}),[200,{available:false}]);
+ assert.deepEqual(await run(req,admin,database),[200,{access_token:'test'}]);
+ assert.deepEqual(lookups,['test|teacher']);
+});

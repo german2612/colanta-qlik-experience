@@ -243,7 +243,7 @@
     const saved=await result.json();
     window.ColantaCurrentUser=user;
     window.ColantaQlikClient='';
-    if(user.role==='participant'){
+    if(user.role==='participant'||(user.role==='admin'&&user.username==='GPSTRATEGY')){
       try{
         const response=await fetch('/api/auth/me?qlik=status',{
           method:'POST',headers:{'X-Qlik-Session':'1'},credentials:'same-origin',
