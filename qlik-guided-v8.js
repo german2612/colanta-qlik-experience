@@ -271,36 +271,33 @@ function home(){
        <div class="q31-hero-facts" aria-label="Contenido del recorrido"><span><b>06</b> módulos</span><span><b>36</b> fundamentos</span><span><b>60</b> preguntas</span></div>
      </div>
 
-     <div class="q31-case q32-live-case" aria-label="Demostración interactiva: un JOIN incorrecto duplica parte del presupuesto">
+
+     <div class="q31-case q32-live-case" aria-label="Ejemplo interactivo de cómo una relación incorrecta entre datos puede aumentar el presupuesto mostrado">
        <div class="q31-case-head">
-         <span class="q31-case-label"><i aria-hidden="true"></i> MODELO ASOCIATIVO <b>02</b></span>
-         <span class="q31-case-pill"><span class="q32-live-indicator" aria-hidden="true"></span> FLUJO EN VIVO</span>
+         <span class="q31-case-label"><i aria-hidden="true"></i> UNA IDEA EN ACCIÓN</span>
+         <span class="q31-case-pill"><span class="q32-live-indicator" aria-hidden="true"></span> INTERACTIVO</span>
        </div>
-       <div class="q31-case-title">Una relación. Dos resultados.</div>
+       <div class="q31-case-title">El mismo presupuesto.<br>Dos resultados.</div>
        <div class="q32-engine" aria-hidden="true">
          <div class="q32-engine-mesh"></div>
-         <div class="q32-engine-node q32-engine-from"><span class="q32-node-icon">${icon("database",17)}</span><b>VENTAS</b><small>3 facturas</small></div>
+         <div class="q32-engine-node q32-engine-from"><span class="q32-node-icon">${icon("database",17)}</span><b>DATOS</b><small>Ventas y presupuesto</small></div>
          <div class="q32-stream q32-stream-in"><i></i><i></i></div>
          <div class="q32-engine-core">
            <span class="q32-core-halo"></span><span class="q32-core-orbit"></span>
-           <span class="q32-core-name">JOIN</span><small class="q32-core-caption">SIN GRANO</small>
+           <span class="q32-core-name">CRUCE</span><small class="q32-core-caption">DE DATOS</small>
          </div>
          <div class="q32-stream q32-stream-out"><i></i><i></i></div>
-         <div class="q32-engine-node q32-engine-to"><span class="q32-node-icon">${icon("chart",17)}</span><b>PRESUPUESTO</b><small>centro / producto</small></div>
-         <div class="q32-duplicate"><span>+ $4 M</span><small>DUPLICADO</small></div>
+         <div class="q32-engine-node q32-engine-to"><span class="q32-node-icon">${icon("chart",17)}</span><b>TABLERO</b><small>Resultado visible</small></div>
        </div>
        <div class="q31-case-values">
-         <div class="q31-case-wrong"><small>JOIN QUE REPLICA IMPORTES</small><strong>$10.500.000</strong><span>Presupuesto distorsionado</span></div>
+         <div class="q31-case-wrong"><small>ANTES · CON REPETICIONES</small><strong>$10.500.000</strong><span class="q33-difference">+$4.000.000 por encima</span></div>
          <div class="q31-case-arrow" aria-hidden="true">${icon("arrow",17)}</div>
-         <div class="q31-case-right"><small>ASOCIACIÓN CORRECTA</small><strong>$6.500.000</strong><span>Presupuesto conciliado</span></div>
+         <div class="q31-case-right"><small>DESPUÉS · SIN REPETICIONES</small><strong>$6.500.000</strong><span>Presupuesto correcto</span></div>
        </div>
-       <div class="q32-status" role="status" aria-live="polite">El JOIN duplica el presupuesto P01 al relacionarlo con dos facturas.</div>
+       <div class="q32-status" role="status" aria-live="polite">Una parte del presupuesto se contó más de una vez y el total quedó inflado.</div>
        <div class="q31-case-footer">
-         <span><i aria-hidden="true"></i> SIMULACIÓN DIDÁCTICA · DATOS SINTÉTICOS</span>
-         <div class="q32-case-actions">
-           <button type="button" data-a="homeDemo" class="q32-toggle" aria-pressed="false"><span class="q32-toggle-text">Corregir asociación</span> ${icon("arrow",14)}</button>
-           ${btn("jump",`Ir al laboratorio ${icon("arrow",14)}`,1,"q31-case-open")}
-         </div>
+         <span class="q33-footer-guide">Observa cómo cambia el resultado</span>
+         <button type="button" data-a="homeDemo" class="q32-toggle" aria-pressed="false"><span class="q32-toggle-text">Ver la corrección</span> ${icon("arrow",14)}</button>
        </div>
      </div>
    </section>
@@ -593,12 +590,12 @@ document.addEventListener("click",event=>{
    if(!card)return;
    const fixed=card.classList.toggle("is-fixed");
    const setText=(selector,value)=>{const el=card.querySelector(selector);if(el)el.textContent=value;};
-   setText(".q32-toggle-text",fixed?"Reproducir error":"Corregir asociación");
-   setText(".q32-core-name",fixed?"CLAVE":"JOIN");
-   setText(".q32-core-caption",fixed?"CENTRO · MES":"SIN GRANO");
+   setText(".q32-toggle-text",fixed?"Ver el resultado anterior":"Ver la corrección");
+   setText(".q32-core-name",fixed?"CORRECTO":"CRUCE");
+   setText(".q32-core-caption",fixed?"SIN REPETIR":"DE DATOS");
    setText(".q32-status",fixed
-     ?"Al conservar hechos por su granularidad y asociar por centro y mes, el presupuesto vuelve a $6.500.000."
-     :"El JOIN duplica el presupuesto P01 al relacionarlo con dos facturas.");
+     ?"Ahora cada importe se cuenta una sola vez y el presupuesto vuelve a su valor correcto."
+     :"Una parte del presupuesto se contó más de una vez y el total quedó inflado.");
    hit.setAttribute("aria-pressed",String(fixed));
    return;
  }

@@ -8,7 +8,7 @@ test('Portada animada: flujo de datos y caso con corrección accionable',()=>{
  assert.match(js,/case "homeDemo"/);
  assert.match(js,/classList\.toggle\("is-fixed"\)/);
  assert.match(js,/aria-pressed/);
- assert.match(js,/Duplicado|DUPLICADO/);
+ assert.match(js,/4\\.000\\.000 por encima/);
  assert.match(js,/6\.500\.000/);
  assert.match(css,/@keyframes q32-data-packet/);
  assert.match(css,/@keyframes q32-orbit-rotate/);

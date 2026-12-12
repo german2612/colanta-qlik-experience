@@ -1,6 +1,10 @@
 /* Qlik Studio Colanta v32 — cinemática de datos y comparación interactiva.
    Intervención confinada a la portada. Sin cambios en Qlik, credenciales ni evaluaciones. */
 .qs-frame>.q31-home{isolation:isolate}
+  animation:q32-enter .72s both;
+  border-color:#cee4d3;
+  background:linear-gradient(118deg,#fff 0%,#fafdfb 54%,#e8f5ed 100%);
+}
 .q31-home .q31-intro{
   animation:q32-enter .72s both;
   border-color:#cee4d3;
@@ -71,10 +75,6 @@
 .q32-core-orbit{position:absolute;width:6px;height:6px;top:-5px;left:calc(50% - 3px);border-radius:50%;background:#a2ffc8;box-shadow:0 0 10px #c7ffd8;transform-origin:3px calc(clamp(58px,6vw,86px) / 2 + 5px);animation:q32-orbit-rotate 4.5s linear infinite}
 .q32-core-name{font:900 clamp(10px,.93vw,14px)/1 'Manrope',sans-serif;letter-spacing:.2px}
 .q32-core-caption{font-size:clamp(7px,.6vw,9px);letter-spacing:.1px;color:#b8e5ce;margin-top:5px;font-weight:800}
-.q32-duplicate{position:absolute;z-index:3;right:4%;bottom:8px;display:flex;align-items:center;gap:7px;border-radius:7px;padding:3px 7px;color:#ffdeaf;background:#7a4b2d99;border:1px solid #ffca986c;box-shadow:0 0 15px #e6ac6630;animation:q32-duplicate-float 3.8s ease-in-out infinite;transition:opacity .3s,transform .3s}
-.q32-duplicate>span{font-size:clamp(10px,.85vw,13px);font-weight:900}
-.q32-duplicate>small{font-size:8px;font-weight:800;letter-spacing:.4px}
-.q32-live-case.is-fixed .q32-duplicate{opacity:0;transform:translateY(13px);pointer-events:none;animation:none}
 .q32-live-case.is-fixed .q32-engine-core{background:radial-gradient(circle at center,#3d9d6d,#11623f 80%);box-shadow:0 0 26px #63e89a8a,0 0 0 7px #66e3a21b,0 0 0 17px #66e3a20b;border-color:#cbffda}
 .q32-live-case.is-fixed .q32-stream{background:linear-gradient(90deg,#c0ffcf,#63e89c);box-shadow:0 0 13px #9dffc1}
 .q32-live-case .q31-case-values{gap:7px;grid-template-columns:minmax(0,1fr) 20px minmax(0,1fr)}
@@ -91,12 +91,10 @@
 .q32-status{color:#cce9d6;font-size:clamp(9.5px,.78vw,11px);line-height:1.35;font-weight:600;min-height:1.35em}
 .q32-live-case .q31-case-footer{padding-top:6px;gap:8px}
 .q32-live-case .q31-case-footer>span{font-size:8.2px;letter-spacing:.05px;white-space:nowrap}
-.q32-case-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;justify-content:flex-end;min-width:0}
 .q32-toggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:6px 9px;border:1px solid #ade9c5;background:#b8edcb;color:#0f5639;border-radius:7px;font-weight:900;font-size:10px;white-space:nowrap;transition:background .2s,border-color .2s,box-shadow .2s}
+.q32-toggle:focus-visible{outline:3px solid #c6ffc8;outline-offset:2px}
 .q32-toggle:hover{background:#e4ffee;box-shadow:0 0 16px #c7ffe251}
-.q32-toggle:focus-visible,.q31-case-open:focus-visible{outline:3px solid #c6ffc8;outline-offset:2px}
 .q32-live-case.is-fixed .q32-toggle{background:#e7fcef;border-color:#b8f3cb}
-.q32-live-case .q31-case-open{font-size:9.5px;border-color:#ffffff2b;min-height:31px;padding:6px 7px}
 @keyframes q32-enter{from{opacity:0;filter:blur(8px)}to{opacity:1;filter:blur(0)}}
 @keyframes q32-breathe{from{opacity:.45;transform:scale(.96)}to{opacity:1;transform:scale(1.08)}}
 @keyframes q32-text-glow{0%,100%{background-position:0% 0}52%{background-position:100% 0}}
@@ -104,7 +102,6 @@
 @keyframes q32-indicator{0%,100%{opacity:.8;box-shadow:0 0 0 3px #68dd9422,0 0 8px #9cf7b6}50%{opacity:1;box-shadow:0 0 0 7px #68dd940c,0 0 14px #b4ffd0}}
 @keyframes q32-data-packet{0%{left:0%;opacity:0;transform:translateX(-50%) scale(.6)}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0;transform:translateX(-50%) scale(.6)}}
 @keyframes q32-orbit-rotate{to{transform:rotate(360deg)}}
-@keyframes q32-duplicate-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
 @keyframes q32-passage{from{background-position:100% 50%}to{background-position:-100% 50%}}
 @keyframes q32-bad-number{0%,100%{text-shadow:none}50%{text-shadow:0 0 15px #ffce9666}}
 /* On low-height projection, preserve both the animated case and all six modules. */
@@ -123,19 +120,15 @@
  .q32-status{font-size:9.5px}
  .q32-live-case .q31-case-footer{padding-top:4px}
  .q32-live-case .q31-case-footer>span{font-size:8px}
- .q32-live-case .q31-case-open{padding:5px}
  .q32-toggle{padding:5px 7px}
 }
 @media(min-width:851px) and (max-width:1140px){
  .q32-live-case .q31-case-footer{flex-wrap:wrap}
- .q32-live-case .q31-case-footer>span{width:100%}
- .q32-case-actions{width:100%}
  .q31-intro-copy>p{font-size:12px}
 }
 @media(max-width:850px){
  .q32-engine{height:112px;min-height:112px;flex:0 0 auto}
  .q32-live-case .q31-case-footer{flex-wrap:wrap}
- .q32-case-actions{width:100%}
  .q32-live-case .q31-case-values strong{font-size:clamp(14px,3vw,22px)}
 }
 @media(max-width:440px){
@@ -145,8 +138,6 @@
  .q32-core-name{font-size:11px}
  .q32-core-caption{font-size:7px}
  .q32-engine-core{width:58px}
- .q32-duplicate{right:3%;bottom:7px;padding:3px 5px}
- .q32-duplicate small{font-size:7px}
  .q32-live-case .q31-case-values{gap:4px;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr)}
  .q32-live-case .q31-case-values strong{font-size:clamp(13px,3.4vw,17px)}
  .q32-live-case .q31-case-values small{font-size:8px}
@@ -154,8 +145,33 @@
 }
 @media(prefers-reduced-motion:reduce){
  .q31-home .q31-intro,.q31-home .q31-module{animation:none!important;opacity:1!important;filter:none!important}
- .q31-home .q31-intro::after,.q31-intro-copy h1 em,.q31-eyebrow>i,.q31-main-cta::after,.q32-live-indicator,.q32-engine::after,.q32-engine-core::before,.q32-core-halo,.q32-core-orbit,.q32-stream>i,.q32-duplicate,.q32-live-case:not(.is-fixed) .q31-case-wrong strong{animation:none!important}
+ .q31-home .q31-intro::after,.q31-intro-copy h1 em,.q31-eyebrow>i,.q31-main-cta::after,.q32-live-indicator,.q32-engine::after,.q32-engine-core::before,.q32-core-halo,.q32-core-orbit,.q32-stream>i,.q32-live-case:not(.is-fixed) .q31-case-wrong strong{animation:none!important}
  .q31-intro-copy h1 em{background-position:20% 50%}
  .q32-stream>i{left:50%;opacity:1;transform:none}
  .q32-toggle,.q31-module::before,.q31-module-icon,.q32-live-case,.q32-live-case .q31-case-values>div:not(.q31-case-arrow){transition:none!important}
+}
+
+/* Ajustes de claridad para la portada: importes dentro de su tarjeta, sin flotantes. */
+.q32-live-case .q31-case-title{font-size:clamp(17px,1.65vw,24px);line-height:1.16;letter-spacing:-.7px}
+.q32-live-case .q31-case-values .q33-difference{display:block;color:#ffd4a8;font-weight:800;font-size:clamp(9px,.78vw,12px);line-height:1.3}
+.q32-live-case .q31-case-footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:nowrap;gap:10px}
+.q32-live-case .q31-case-footer>.q33-footer-guide{font-size:clamp(9px,.74vw,11px);font-weight:600;color:#b8d9c5;letter-spacing:0;line-height:1.3}
+.q32-live-case .q32-toggle{flex:0 0 auto;min-height:35px;padding:8px 12px;font-size:clamp(10px,.8vw,12px)}
+.q32-live-case .q32-engine-node small{font-size:clamp(8px,.67vw,10px);white-space:normal;line-height:1.25}
+.q32-live-case .q32-engine-core{isolation:isolate}
+.q32-live-case .q32-core-name,.q32-live-case .q32-core-caption{position:relative;z-index:2}
+.q32-live-case.is-fixed .q32-core-name{font-size:clamp(9px,.75vw,11px);letter-spacing:-.3px}
+@media(min-width:851px) and (max-height:800px){
+  .q32-live-case .q31-case-title{font-size:clamp(15px,1.35vw,19px)}
+  .q32-live-case .q31-case-values .q33-difference{font-size:9px}
+  .q32-live-case .q32-toggle{min-height:28px;padding:4px 9px}
+}
+@media(max-width:1080px){
+  .q32-live-case .q31-case-footer{gap:8px}
+  .q32-live-case .q31-case-footer>.q33-footer-guide{max-width:48%}
+}
+@media(max-width:550px){
+  .q32-live-case .q31-case-footer{flex-wrap:wrap}
+  .q32-live-case .q31-case-footer>.q33-footer-guide{max-width:none;width:100%}
+  .q32-live-case .q32-toggle{width:100%;justify-content:center}
 }
