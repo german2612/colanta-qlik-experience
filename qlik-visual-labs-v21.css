@@ -108,3 +108,15 @@
 @media(prefers-reduced-motion:reduce){
  .q21-lab *{transition:none!important}
 }
+
+/* Visual connectors clarify the flow without affecting compact layouts. */
+@media(min-width:1320px){
+ .q21-stages.one .q21-nodes.is-flow .q21-node:not(:last-child)::after,
+ .q21-stages.one .q21-nodes.is-model .q21-node:not(:last-child)::after{
+  position:absolute;right:-14px;top:33px;z-index:2;
+  color:#36895e;font-size:17px;font-weight:900;
+  background:#fbfdfb;border-radius:12px;line-height:19px;
+ }
+ .q21-stages.one .q21-nodes.is-flow .q21-node:not(:last-child)::after{content:"→";}
+ .q21-stages.one .q21-nodes.is-model .q21-node:not(:last-child)::after{content:"↔";}
+}
