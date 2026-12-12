@@ -2,6 +2,103 @@
 "use strict";
 const course=window.QLIK_LEARNING;
 if(!course?.modules||course.modules.length!==6){document.body.textContent="No fue posible cargar el contenido de las prácticas.";return;}
+// Auditoría editorial v28: frases de capacitación claras, sin cambiar las fórmulas ni datos.
+const editorialV28={
+ "1.2": {
+  "what": "Una factura de noviembre puede corregirse en diciembre. Si revisas solo FechaFactura, esa corrección no aparecerá en la siguiente carga.",
+  "risk": "Si la carga incremental busca por fecha de venta, puede ignorar cambios recientes en facturas antiguas.",
+  "decision": "Busca las novedades por FechaModificacion, controla el último corte y actualiza cada factura sin duplicarla."
+ },
+ "1.4": {
+  "what": "Ventas y productos se recargan por separado. El tablero debe recibir datos de un mismo corte validado.",
+  "decision": "Publica solo cuando ambas tareas terminen correctamente y pasen los controles. Si alguna falla, conserva el último corte completo."
+ },
+ "1.5": {
+  "decision": "Usa la fecha de modificación para encontrar los cambios y conserva una sola versión vigente por factura. Incluye las anulaciones y comprueba que el total coincida con el origen."
+ },
+ "2.1": {
+  "what": "Qlik relaciona las tablas por campos que tienen el mismo nombre. Cuando eliges un producto, las demás visualizaciones muestran los datos asociados, sin tener que unir físicamente todas las tablas."
+ },
+ "2.2": {
+  "what": "Si un producto cambia de familia en julio, sus ventas de junio deben seguir mostrando la familia que tenía en junio.",
+  "risk": "Un JOIN solo por ProductoID puede asignar dos familias históricas a una venta y duplicar su importe.",
+  "decision": "Relaciona producto y fecha con las vigencias del maestro. Comprueba que cada venta encuentre exactamente una familia."
+ },
+ "2.4": {
+  "risk": "Si ventas y devoluciones comparten varios campos, Qlik puede crear asociaciones que no buscas. Un JOIN puede multiplicar filas si no respeta el detalle de cada hecho.",
+  "decision": "Mantén ventas y devoluciones separadas. Si usas una tabla de enlace, construye una clave estable y comprueba que las cifras no cambien."
+ },
+ "2.6": {
+  "what": "Si un valor aparece excluido después de filtrar, no significa que se haya borrado. Qlik está mostrando qué datos se relacionan con tu selección.",
+  "decision": "Antes de sospechar que faltan datos, revisa qué combinaciones existen y cómo están relacionadas las tablas."
+ },
+ "3.1": {
+  "what": "Separar el script en archivos QVS facilita reutilizar conexiones, transformaciones y controles sin copiar el mismo código en cada aplicación.",
+  "risk": "Cuando rutas, conexiones y reglas quedan en un solo archivo, cambiar de ambiente exige tocar código de negocio.",
+  "decision": "Crea un archivo QVS por responsabilidad y usa Must_Include en el script principal. Mantén conexiones y rutas configurables por ambiente."
+ },
+ "3.2": {
+  "what": "Una fecha guardada como texto no se convierte en fecha simplemente cambiando el formato. Con los números pasa lo mismo, y un valor vacío no siempre equivale a cero.",
+  "decision": "Primero interpreta el valor con Date#, Timestamp# o Num#. Después aplica el formato de presentación y revisa los registros que no se pudieron convertir."
+ },
+ "3.3": {
+  "what": "No siempre necesitas un JOIN. Según el caso, puedes unir tablas, buscar un atributo, limitar registros o relacionar una fecha con un período de vigencia.",
+  "risk": "Usar JOIN para todo puede duplicar importes, perder registros o asignar costos que no correspondían a la fecha de la venta.",
+  "decision": "Primero define qué debe pasar con las filas y las claves. Después elige entre JOIN, KEEP, Mapping o IntervalMatch.",
+  "example": "Compara cuatro casos y revisa cómo cambia la relación entre los datos."
+ },
+ "3.4": {
+  "what": "Una recarga puede terminar sin errores y aun así producir datos incorrectos. Los controles deben decidir si el QVD está listo para publicarse.",
+  "decision": "Comprueba registros, claves e importes antes del STORE. Si un control falla, evita la publicación y confirma cómo recibe ese estado el planificador."
+ },
+ "3.6": {
+  "what": "Preceding LOAD y RESIDENT permiten transformar datos, pero trabajan de forma distinta: uno encadena cargas y el otro parte de una tabla que ya está en memoria.",
+  "decision": "Compara ambos scripts con los mismos datos. Usa RESIDENT cuando necesites trabajar con una tabla intermedia u ordenar registros."
+ },
+ "4.2": {
+  "what": "Una condición de cálculo evita mostrar un objeto antes de que exista el contexto necesario. Pero si la expresión es lenta, seguirá siéndolo cuando se cumpla esa condición."
+ },
+ "4.3": {
+  "what": "Un campo con millones de valores distintos o con más precisión de la necesaria puede aumentar el tamaño del modelo. Revisa si todo ese detalle se usa realmente.",
+  "decision": "Revisa cuántos valores diferentes hay, qué precisión necesitas y qué campos no se utilizan. Mide la memoria antes y después de cambiar el modelo."
+ },
+ "4.5": {
+  "decision": "Comprueba cuánto cuesta calcular la medida en el objeto y cuánto costaría prepararla en la carga. Si la regla cambia con las selecciones, no la precalcules como si fuera fija."
+ },
+ "5.1": {
+  "what": "Con nombres y carpetas consistentes, otro desarrollador puede entender el proyecto sin tener que adivinar qué hace cada archivo QVS o cada tabla.",
+  "decision": "Define cómo se nombran tablas, campos, conexiones y variables. Usa esa misma convención en todos los ambientes y deja evidencia de los cambios."
+ },
+ "5.3": {
+  "what": "Que una recarga termine bien no basta para publicar una aplicación. También hay que comprobar los datos, los permisos y las pruebas funcionales."
+ },
+ "5.4": {
+  "what": "Cuando cambias una regla de negocio, necesitas saber qué cambió, qué pruebas se hicieron, quién lo aprobó y cómo volver a la versión anterior.",
+  "decision": "Guarda el cambio en control de versiones, adjunta las pruebas y define cómo revertirlo antes de publicarlo."
+ },
+ "5.5": {
+  "what": "Dar acceso a una aplicación no significa que cada persona vea solo las filas autorizadas. Para restringir datos por usuario, Qlik dispone de Section Access, que exige pruebas con identidades reales.",
+  "decision": "Separa los permisos para abrir la app de la reducción de datos por fila. Prueba Section Access con cada perfil autorizado, según uses Qlik Cloud o Qlik Sense on Windows."
+ },
+ "5.6": {
+  "what": "Una recarga reciente no garantiza que los datos del ERP también sean recientes. Puede que la app haya leído un archivo desactualizado.",
+  "decision": "Revisa la hora de la recarga, la última actualización del origen, el corte publicado y el horario acordado. Así puedes distinguir un atraso de un día sin movimientos."
+ },
+ "6.4": {
+  "what": "La misma hoja no tiene por qué mostrar todo al mismo tiempo en escritorio y móvil. Lo importante es que la información principal siempre sea fácil de encontrar."
+ },
+ "6.6": {
+  "what": "Para comparar las ventas de dos meses, primero hay que saber qué períodos y filtros se aplican a cada cifra. Este ejercicio se centra en esa comparación, no en revisar facturas una por una.",
+  "risk": "Si los KPI usan meses distintos sin indicarlo, una variación puede parecer buena aunque la comparación sea incorrecta.",
+  "decision": "Indica el año y el mes de cada medida, calcula el cambio y compara con el presupuesto para decidir dónde investigar."
+ }
+};
+for(const [id,changes] of Object.entries(editorialV28)){
+ const [moduleIndex,conceptIndex]=id.split('.').map(x=>Number(x)-1);
+ const entry=course.modules[moduleIndex]?.concepts?.[conceptIndex];
+ if(entry)Object.assign(entry,changes);
+}
+
 const names=["Arquitectura","Modelo asociativo","Scripts de carga","Rendimiento","Estándares","Visualización"];
 const icons=["database","network","terminal","gauge","shield","chart"];
 const caseInfo=[
