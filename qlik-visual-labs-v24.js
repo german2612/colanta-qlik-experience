@@ -80,10 +80,12 @@ function chartChoice(scene,mode,index){
  const wrong=index===0?pie(scene.centers):
  index===1?pie(months.map(x=>({name:x.name,value:x.sales}))):
  bars(months.map(x=>({name:x.name,value:x.sales})));
- const correct=index===0?bars(scene.centers):plot(months,index===2);
- const risk=panel(false,q.bad+" · no responde bien la pregunta",wrong,
+ const correct=index===0?'<div class="q28-rank-bars">'+bars(scene.centers)+'</div>':plot(months,index===2);
+ const riskTitle=["Gráfico circular: cuesta comparar centros","Gráfico circular: no muestra la evolución","Barras simples: mezclan dos medidas"][index];
+ const goodTitle=["Barras horizontales: comparación clara","Gráfico de líneas: evolución mensual","Gráfico combinado: ventas y margen"][index];
+ const risk=panel(false,riskTitle,wrong,
   ["Resulta difícil ordenar los centros de mayor a menor venta.","Los sectores no permiten seguir la tendencia de julio a diciembre.","Las ventas se miden en millones y el margen en porcentaje. Una escala única no sirve para ambos."][index]);
- const sol=panel(true,q.good+" · adecuado para el análisis",
+ const sol=panel(true,goodTitle,
   correct+'<div class="q24-properties">'+
   '<p><span>Dimensión</span><code>'+e(q.dimension)+'</code></p>'+
   '<p><span>Medida</span><code>'+e(q.measure)+'</code></p></div>',
