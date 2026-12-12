@@ -190,9 +190,10 @@
  function render(scene,mode,choice,helpers){
    const markup=original.render(scene,mode,choice,helpers);
    const intro=explain(scene);
-   const place=markup.indexOf('<div class="q21-modes"');
+   const cleanHeader=markup.replace(/(<header class="q21-head">[\s\S]*?)<p>[\s\S]*?<\/p>(<\/header>)/,"$1$2");
+   const place=cleanHeader.indexOf('<div class="q21-modes"');
    if(place<0)throw new Error("No encontramos las opciones del ejercicio.");
-   let result=markup.slice(0,place)+intro+markup.slice(place);
+   let result=cleanHeader.slice(0,place)+intro+cleanHeader.slice(place);
    const start=result.indexOf('<div class="q21-content">');
    const end=result.lastIndexOf('</section>');
    if(start<0||end<=start)throw new Error("No encontramos el área del ejercicio.");
