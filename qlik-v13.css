@@ -187,3 +187,47 @@
  .qs-tech-assumption{display:block;padding:14px 17px}
  .qs-tech-assumption strong{max-width:none;margin-bottom:6px}
 }
+
+/* v19: optional technical assumptions — hidden unless explicitly opened. */
+.qs-concept-unified details.qs-tech-assumption{
+  display:block;
+  padding:0;
+  margin:0;
+  background:#f5faf6;
+  border-bottom:1px solid #e0eee4;
+}
+.qs-concept-unified details.qs-tech-assumption>summary{
+  display:flex;
+  align-items:center;
+  width:100%;
+  min-height:35px;
+  padding:9px 24px;
+  color:#56816a;
+  font-size:10px;
+  letter-spacing:.15px;
+  font-weight:750;
+  cursor:pointer;
+  list-style:none;
+  user-select:none;
+}
+.qs-concept-unified details.qs-tech-assumption>summary::-webkit-details-marker{display:none;}
+.qs-concept-unified details.qs-tech-assumption>summary::after{
+  content:"+";
+  font-size:15px;
+  margin-left:auto;
+  color:#57856b;
+}
+.qs-concept-unified details.qs-tech-assumption[open]>summary::after{content:"−";}
+.qs-concept-unified details.qs-tech-assumption:not([open])>p{display:none;}
+.qs-concept-unified details.qs-tech-assumption>p{
+  margin:0;
+  max-width:none;
+  padding:0 24px 12px;
+  font-size:11px;
+  line-height:1.6;
+  color:#5e7c67;
+}
+@media(max-width:650px){
+ .qs-concept-unified details.qs-tech-assumption>summary{padding:8px 14px;}
+ .qs-concept-unified details.qs-tech-assumption>p{padding:0 14px 12px;}
+}
