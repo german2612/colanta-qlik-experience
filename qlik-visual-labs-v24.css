@@ -1,0 +1,123 @@
+/* Qlik Studio Colanta v24 — Qlik-native learning labs */
+.q24-lab{min-width:0;background:#fff;overflow:hidden;border:1px solid #e1ebe4;border-radius:9px}
+.q24-header{display:flex;align-items:flex-start;gap:16px;padding:24px 26px;color:#fff;background:linear-gradient(118deg,#163d32,#256548)}
+.q24-header>span{display:grid;place-items:center;flex:none;width:39px;height:39px;border:1px solid #a9dabb72;border-radius:9px;background:#ffffff18;font-size:12px;font-weight:850}
+.q24-header>div{min-width:0}
+.q24-header small{display:block;color:#b8dfc8;letter-spacing:.9px;font-size:9px;font-weight:850;margin:1px 0 8px}
+.q24-header h3{font:850 clamp(19px,2.4vw,27px)/1.3 Manrope,Arial,sans-serif;color:#fff;margin:0;letter-spacing:-.4px}
+.q24-header p{font-size:11px;line-height:1.7;color:#d0e8d8;margin:9px 0 0}
+.q24-explainer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;background:#f5f9f6;padding:15px 21px;border-bottom:1px solid #deebe2}
+.q24-explainer>div{border:1px solid #dae7de;border-radius:7px;background:#fff;padding:13px 14px;min-width:0}
+.q24-explainer>div:nth-child(2){border-color:#e7daca;background:#fffcf7}
+.q24-explainer>div:nth-child(3){border-color:#b4dac3;background:#f3faf5}
+.q24-explainer small{display:block;font-size:9px;letter-spacing:.5px;color:#367650;font-weight:900}
+.q24-explainer>div:nth-child(2) small{color:#98633d}
+.q24-explainer p{color:#42624e;font-size:11px;line-height:1.75;margin:9px 0 0}
+.q24-modebar{display:flex;align-items:center;gap:4px;flex-wrap:wrap;border-bottom:1px solid #e0ebe2;background:#f8fbf8;padding:11px 21px}
+.q24-modebar button{cursor:pointer;border:1px solid transparent;border-radius:5px;background:#e7f2e9;color:#49765b;padding:10px 15px;font:800 11px Manrope,Arial,sans-serif}
+.q24-modebar button.selected{background:#167c52;border-color:#167c52;color:#fff}
+.q24-modebar button:hover:not(.selected){background:#d8ecdf}
+.q24-content{background:#fbfdfb;padding:clamp(14px,2.4vw,26px);min-width:0}
+.q24-controls{min-width:0;margin:0 0 18px}
+.q24-control-label{color:#376d4c;font-size:10px;font-weight:850;line-height:1.5;margin:10px 0 9px}
+.q24-buttons{display:flex;flex-wrap:wrap;gap:7px}
+.q24-choice{border:1px solid #d5e5d9;border-radius:6px;background:#f3faf5;color:#4e7359;cursor:pointer;min-height:38px;padding:9px 13px;font:800 11px/1.45 Manrope,Arial,sans-serif;max-width:100%;text-align:center}
+.q24-choice.selected{background:#188057;color:white;border-color:#188057}
+.q24-choice:hover:not(.selected){background:#e3f2e8;border-color:#94c7a6}
+.q24-lab button:focus-visible{outline:3px solid #83cda2;outline-offset:3px}
+.q24-panels{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.q24-panels.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.q24-panel{background:#fff;border:1px solid #e2e9e3;border-top:3px solid #c38b66;border-radius:8px;padding:clamp(14px,2vw,23px);min-width:0}
+.q24-panel.good{border-top-color:#1e905e;background:linear-gradient(135deg,#f9fdf9,#fff)}
+.q24-panel>header{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 14px}
+.q24-panel>header span{color:#9c643c;background:#f9ede4;border-radius:4px;padding:5px 7px;font-size:9px;font-weight:900;letter-spacing:.4px}
+.q24-panel.good>header span{color:#217449;background:#def3e6}
+.q24-panel>header h4{font-size:clamp(12px,1.5vw,15px);color:#2b5941;line-height:1.4;font-weight:850;margin:0}
+.q24-info{font-size:11px;color:#647d6a;line-height:1.75;margin:0 0 15px}
+.q24-stat{border:1px solid #e1ede4;background:#fff;border-radius:7px;padding:12px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.q24-stat small{font-size:10px;line-height:1.5;color:#718979}
+.q24-stat b{font-size:clamp(14px,1.6vw,20px);font-weight:900;color:#1b6c47;line-height:1.2;overflow-wrap:anywhere}
+.q24-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:16px}
+.q24-code{min-width:0;background:#142e2d;border-radius:6px;padding:11px 13px;margin:10px 0 15px}
+.q24-code>span{display:block;font-size:9px;color:#8bc79f;font-weight:850;letter-spacing:.4px;margin-bottom:7px}
+.q24-code>code{font-family:Consolas,'Cascadia Code',monospace;color:#e6f2e9;font-size:11px;line-height:1.65;overflow-wrap:anywhere;white-space:normal}
+.q24-outcome{border-left:3px solid #d39b73;background:#fff6ed;padding:13px 16px;margin-top:11px}
+.q24-outcome.okay{border-left-color:#28945c;background:#f2faf4}
+.q24-outcome.pending{border-left-color:#cfa35f;background:#fcf7ed}
+.q24-outcome b{font-size:12px;color:#375b40}
+.q24-outcome p{color:#58715c;font-size:11px;line-height:1.75;margin:8px 0 0}
+.q24-source{background:#fff;border:1px solid #dde9e1;padding:14px 16px;border-radius:8px;margin-bottom:18px}
+.q24-subhead{font-size:10px;color:#3c7755;font-weight:850;margin-bottom:11px}
+.q24-invoices{display:grid;gap:4px}
+.q24-invoice-head,.q24-invoice-row{display:grid;grid-template-columns:minmax(70px,1fr) minmax(68px,.8fr) minmax(125px,1.2fr) minmax(90px,1fr);align-items:center;gap:6px;padding:9px 11px;min-width:0}
+.q24-invoice-head{color:#6a8976;font-size:9px;font-weight:850;border-bottom:1px solid #d9e8dc}
+.q24-invoice-row{border:1px solid #e4eee6;border-radius:5px;cursor:pointer;text-align:left;background:#fff;color:#456b52;font-size:11px;line-height:1.35}
+.q24-invoice-row:nth-child(odd){background:#fafdfa}
+.q24-invoice-row.selected{border-color:#53b47a;background:#eafaef;box-shadow:inset 3px 0 #20865a}
+.q24-invoice-row .found{color:#2d8053;font-weight:750}
+.q24-invoice-row .missing{color:#bd7541;font-weight:850}
+.q24-source>p{font-size:10px;line-height:1.7;color:#708878;margin:12px 0 0}
+.q24-split{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));margin:12px 0}
+.q24-split span{padding:10px;background:#eff7f1;border-radius:6px;color:#638570;font-size:10px;line-height:1.5}
+.q24-split b{color:#1a7b4f;font-size:16px;margin-right:4px}
+.q24-bars{display:grid;gap:15px;margin:18px 0 23px}
+.q24-bar{display:grid;grid-template-columns:minmax(72px,95px) minmax(0,1fr) 54px;align-items:center;gap:8px;font-size:10px;min-width:0}
+.q24-bar>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#547960;font-weight:700}
+.q24-bar>b{color:#2d7650;text-align:right;font-size:11px}
+.q24-bar>div{background:#eff4f0;border-radius:4px;height:18px;overflow:hidden}
+.q24-bar i{display:block;height:100%;border-radius:4px}
+.q24-bar .category0,.q24-legend .category0,.q24-pie-area .category0{background:#1d9066}
+.q24-bar .category1,.q24-legend .category1,.q24-pie-area .category1{background:#77b89c}
+.q24-bar .category2,.q24-legend .category2,.q24-pie-area .category2{background:#d0ad70}
+.q24-bar .category3,.q24-legend .category3,.q24-pie-area .category3{background:#7eabd0}
+.q24-bar .below,.q24-legend .below{background:#bb493d}
+.q24-bar .above,.q24-legend .above{background:#1c855f}
+.q24-legend{display:flex;gap:9px;flex-wrap:wrap;padding:6px 0 14px}
+.q24-legend>span{font-size:10px;color:#567760;display:flex;align-items:center;gap:6px}
+.q24-legend i,.q24-pie-area i{display:inline-block;width:11px;height:11px;border-radius:3px}
+.q24-properties{display:grid;gap:8px;background:#f2f8f4;border:1px solid #e0eee4;border-radius:7px;padding:13px;margin-top:15px}
+.q24-properties p{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;margin:0;font-size:10px;line-height:1.55}
+.q24-properties span{color:#658575;white-space:nowrap}
+.q24-properties code{color:#2e6845;font-family:Consolas,monospace;text-align:right;overflow-wrap:anywhere}
+.q24-pie-area{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:10px 0}
+.q24-pie{width:min(180px,45%);aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 5px #fff,inset 0 0 0 3px #fff}
+.q24-pie-area>div:last-child{flex:1 1 140px}
+.q24-pie-area p{display:flex;align-items:center;gap:8px;margin:7px 0;font-size:10px;color:#597566;min-width:0}
+.q24-pie-area p>span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.q24-pie-area p>b{color:#2d7050}
+.q24-plot{display:block;width:100%;height:auto;max-height:270px}
+.q24-plot text{font-size:11px;font-family:Manrope,Arial,sans-serif;fill:#799281}
+.q24-svg-sales{fill:none;stroke:#1b8f64;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}
+.q24-svg-point{fill:#1b8f64;stroke:white;stroke-width:2}
+.q24-svg-bar{fill:#60af8c}
+.q24-svg-margin{fill:none;stroke:#bd874f;stroke-width:3;stroke-linejoin:round}
+.q24-svg-margin-point{fill:#bd874f;stroke:white;stroke-width:2}
+.q24-dual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.q24-state-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:15px 0}
+.q24-state-cards>div{background:#f1f8f3;border:1px solid #dbeadf;border-radius:7px;padding:15px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.q24-state-cards small{color:#66866e;font-size:10px;line-height:1.4}
+.q24-state-cards b{color:#226b48;font-size:clamp(18px,2vw,27px)}
+.q24-state-cards span{color:#62816a;font-size:10px}
+.q24-state-cards code{color:#305f43;font:10px/1.6 Consolas,monospace;overflow-wrap:anywhere}
+.q24-delta{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;border-left:3px solid #249465;background:#eaf8ef;padding:15px;margin:12px 0}
+.q24-delta span{color:#477e5d;font-size:11px}
+.q24-delta b{color:#166d44;font-size:19px}
+@media(max-width:1150px){.q24-explainer{grid-template-columns:1fr}.q24-panels.two{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .q24-header{padding:18px 13px;gap:10px}
+ .q24-header>span{width:33px;height:33px}
+ .q24-header h3{font-size:19px}
+ .q24-explainer{padding:11px}
+ .q24-explainer>div{padding:12px}
+ .q24-content{padding:12px 10px}
+ .q24-modebar{padding:10px}
+ .q24-modebar button{padding:9px 11px}
+ .q24-dual{grid-template-columns:1fr;gap:3px}
+ .q24-stats,.q24-state-cards{grid-template-columns:1fr}
+ .q24-invoice-head,.q24-invoice-row{grid-template-columns:55px 55px minmax(92px,1fr) 74px;gap:4px;padding:9px 4px;font-size:9px}
+ .q24-source{padding:10px 7px}
+ .q24-bar{grid-template-columns:70px minmax(0,1fr) 48px;gap:6px}
+ .q24-choice{padding:8px 10px}
+ .q24-pie{width:min(150px,45%)}
+}
+@media(prefers-reduced-motion:reduce){.q24-lab *{transition:none!important}}
