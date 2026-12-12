@@ -54,7 +54,9 @@ test('CT-08, CT-09, CT-10: ejemplos y enlaces específicos heredados',()=>{
 test('UX-01/03/05: controles, ayuda única y estilos v29',()=>{
  const css=read('qlik-ux-v27.css'),script=read('qlik-guided-v8.js'),html=read('index.html');
  assert.match(css,/q29-learning-note/);assert.match(css,/font-size:13px/);
- assert.match(script,/Los ejercicios muestran comportamientos de Qlik Sense/);
+ assert.doesNotMatch(script,/Los ejercicios muestran comportamientos de Qlik Sense/);
+ assert.match(script,/Seis decisiones/);
+ assert.match(html,/qlik-home-v31\.css\?v=31\.0\.0/);
  assert.match(html,/v=30\.0/);
 });
 test('EV-01: banco de 60 preguntas sin cambios de estructura',()=>{
