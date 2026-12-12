@@ -76,10 +76,10 @@ const invoice=[
 ];
 function watermark(n,mode){
  const cutoff=["2026-12-09","2026-12-10","2026-12-11"][n];const bad=invoice.filter(x=>x[1]>=cutoff),good=invoice.filter(x=>x[2]>=cutoff);
- return pair(mode,stats([["Fecha usada","FechaFactura"],["Filas recuperadas",bad.length]])+tab(["Factura","Fecha comercial"],bad.map(x=>x.slice(0,2)))+note("La fecha comercial puede omitir correcciones. La inclusión del límite genera posibles relecturas; es necesario resolver duplicados por clave y versión."),
+ return pair(mode,stats([["Fecha usada","FechaFactura"],["Filas recuperadas",bad.length]])+tab(["Factura","Fecha comercial"],bad.map(x=>x.slice(0,2)))+note("Si filtras por FechaFactura, puedes dejar por fuera cambios recientes de facturas antiguas. Al incluir el último corte, evita duplicar documentos ya procesados."),
  stats([["Watermark de modificación",cutoff],["Filas recuperadas",good.length]])+tab(["Factura","Fecha modificación","Tipo"],good.map(x=>[x[0],x[2],x[3]]))+
  code("Filtro lógico del ERP","WHERE FechaModificacion >= '"+cutoff+"'")+
- note("Con límites inclusivos, vuelve a procesarse la frontera para evitar pérdidas; consolida por clave, guarda el nuevo corte solo después del éxito y controla zonas horarias."));
+ note("Vuelve a consultar el límite del último corte y actualiza cada factura por su clave. Guarda el nuevo corte solo después de una recarga correcta y revisa las zonas horarias."));
 }
 const stages=[
  {sales:"A",products:"A",status:"A aprobado",can:true},
@@ -92,16 +92,16 @@ function dependency(n,mode){
  tab(["Tarea","Corte","Resultado"],[["Extracción ventas",d.sales,"Correcta"],["Transformación productos",d.products,n===1?"Falló":"Correcta"],["Consumidor",d.can?d.sales:"A completo",n===1?"Conservar A; B bloqueado":"Corte validado"]]),
  '<div class="q27-decision '+(d.can?'is-good':'is-blocked')+'" role="status">'+(d.can?'✓ Publicación permitida · Corte '+d.sales:'✕ Publicación bloqueada · Se conserva el corte A')+'</div>'+stats([["Diagnóstico",n===0?"Corte A consistente":n===1?"Cortes mezclados":"Corte B validado"],["Ventas",d.sales],["Productos",d.products],["Conjunto consumible",d.can?d.sales:"A completo"]])+
  tab(["Etapa","Condición","Decisión"],[["Ventas","Corte "+d.sales,"Validar"],["Productos","Corte "+d.products,n===1?"No validado":"Validar"],["Promoción",d.can?"Ambos controles aprobados":"Productos sin validar",d.can?"Promover":"Retener"]])+
- note("La política de promoción y las dependencias se configuran en las tareas y orquestación; un script aislado no publica transaccionalmente múltiples QVD."));
+ note("La decisión debe controlarse en las tareas de recarga. Un script aislado no garantiza que varios QVD se publiquen juntos como un único corte."));
 }
 function history(n,mode){
  const date=["2026-06-15","2026-07-15","2026-07-15","2027-02-15"][n];
  const ranges=n===2?[["Leches","2026-01-01","2026-07-20"],["Bebidas","2026-07-01","2026-12-31"]]:[["Leches","2026-01-01","2026-06-30"],["Bebidas","2026-07-01","2026-12-31"]];
  const active=ranges.filter(x=>date>=x[1]&&date<=x[2]);
  return pair(mode,tab(["Producto","Familia","Desde","Hasta"],ranges.map(x=>["P01",...x]))+
- note("Si se hace JOIN únicamente por ProductoID, las dos versiones coinciden con la misma venta."),
+ note("Si haces JOIN solo por ProductoID, una misma venta puede quedar relacionada con dos familias históricas."),
  stats([["Fecha factura",date],["Vigencias coincidentes",active.length],["Familia resultante",active.length===1?active[0][0]:active.length===0?"Sin cobertura":"Ambigua"]])+
- note(active.length===1?"La venta se asigna a la familia vigente. La familia actual es un atributo distinto para otros análisis.":"Se detectó una anomalía de vigencias. Se debe resolver antes de asignar la familia histórica.") );
+ note(active.length===1?"La venta queda asociada a la familia que tenía el producto en esa fecha. Conserva la familia actual por separado si también la necesitas.":"Esta fecha encuentra varias vigencias o no encuentra ninguna. Corrige el maestro antes de asignar la familia histórica.") );
 }
 const conversions=[
  ["2026-12-10","Date#(FechaTexto, 'YYYY-MM-DD')","10/12/2026","Fecha interpretada"],
@@ -111,17 +111,17 @@ const conversions=[
 ];
 function types(n,mode){
  const [raw,expr,result,meaning]=conversions[n];
- return pair(mode,stats([["Valor original",raw||"(vacío)"],["Riesgo","Tipo ambiguo"]])+note("Si un campo llega como texto, aplicar solo formato no garantiza interpretación numérica."),
+ return pair(mode,stats([["Valor original",raw||"(vacío)"],["Riesgo","Tipo ambiguo"]])+note("Cambiar el formato no convierte automáticamente un texto en fecha o número. Primero debes interpretar el dato."),
  code("Conversión Qlik propuesta",expr)+stats([["Resultado didáctico",result],["Interpretación",meaning]])+
- note("Las máscaras deben validarse según el formato del origen. Valores inválidos requieren recuento y revisión, no coerción silenciosa."));
+ note("Comprueba que la máscara corresponda al formato del archivo. Cuenta y revisa los valores que no se puedan interpretar; no los conviertas silenciosamente."));
 }
 function checks(n,mode){
  const problems=[0,2,12][n],status=problems?"No publicable":"Validado";return pair(mode,
  stats([["Filas recibidas","12.000"],["Hallazgos",String(problems)],["Estado técnico","Script ejecutable"]])+
- note("La ejecución sin excepción y TRACE no prueban que el conjunto sea aceptable."),
+ note("Que el script termine y escriba un TRACE no significa que los datos hayan pasado los controles."),
  stats([["Validación",status],["Nuevo STORE",problems?"Bloqueado":"Habilitado"],["Dependientes",problems?"Retenidos":"Pueden ejecutarse"]])+
  tab(["Control","Resultado"],[["Unicidad ClienteID",n===1?"2 duplicados":"Correcto"],["Conciliación",n===2?"12 faltantes":"Correcto"],["Resultado operativo",problems?"Registrar fallo no publicable":"Registro conforme"]])+
- note("La señal de error a la tarea depende de la configuración real Qlik Cloud/Windows. Debe probarse en un entorno Qlik, no inventarse aquí."));
+ note("Prueba en tu entorno Qlik cómo se informa el fallo al planificador. El comportamiento puede variar entre Cloud y Windows."));
 }
 function performance(n,mode){
  const data=[
@@ -141,9 +141,9 @@ const qa=[
 function acceptance(n,mode){
  const d=qa[n];return pair(mode,
  stats([["Solicitud",d[0]],["Riesgo","Publicar desde DEV"]])+
- note("La versión puede funcionar técnicamente, pero eso no equivale a una aceptación funcional y de seguridad."),
+ note("Que la aplicación recargue sin errores no significa que esté lista para producción. También debe pasar las pruebas funcionales y de acceso."),
  tab(["Evidencia","Resultado"],[["Conciliación",d[1]],["Prueba de permisos",d[2]],["Aprobación",d[3]]])+
- stats([["Decisión",d[4]]])+note("Registrar responsable, versión, evidencia y reversión antes de PROD. Los controles críticos no deben omitirse por presión de calendario."));
+ stats([["Decisión",d[4]]])+note("Antes de publicar, deja claro quién aprobó el cambio, qué se probó y cómo volver a la versión anterior si algo falla."));
 }
 function version(n,mode){
  const d=[
@@ -152,9 +152,9 @@ function version(n,mode){
  ["Presupuesto", "Cambiar calendario fiscal", "Validación y rollback documentados", "Aprobado con reversión"]
  ][n];
  return pair(mode,
- stats([["Cambio",d[0]],["Situación","Sin versionamiento"]])+note("Un TRACE con número de versión no conserva el diff, las pruebas ni el responsable."),
+ stats([["Cambio",d[0]],["Situación","Sin versionamiento"]])+note("Un TRACE con el número de versión no muestra qué cambió, quién lo aprobó ni qué pruebas se realizaron."),
  tab(["Entrega","Evidencia"],[["Regla modificada",d[1]],["Prueba",d[2]],["Resultado",d[3]]])+
- note("Mantener commit revisable, resultado de prueba, aprobación y procedimiento para volver a la versión anterior."));
+ note("Conserva el cambio en control de versiones, su prueba, la aprobación y los pasos para revertirlo."));
 }
 function freshness(n,mode){
  const d=[
@@ -164,7 +164,7 @@ function freshness(n,mode){
  ][n];return pair(mode,
  stats([["La app abre","Sí"],["Recarga",d[0]]])+note("El éxito de la recarga por sí solo no informa si la fuente está al día."),
  tab(["Señal","Valor"],[["Última modificación origen",d[1]],["Corte publicado",d[2]],["Diagnóstico",d[3]]])+
- note("Comparar con SLA y calendario operativo; un día sin ventas puede ser normal y no implica necesariamente fallo."));
+ note("Contrasta estas fechas con el horario de carga acordado. Un día sin ventas puede ser normal: no siempre indica un error."));
 }
 function responsive(n,mode){
  const device=["desktop","laptop","mobile"][n];
@@ -184,9 +184,9 @@ function responsive(n,mode){
   '<div class="q27-preview-body"><section class="q27-preview-trend"><div class="q27-preview-subtitle">Ventas mensuales · millones COP</div><div class="q27-trend-bars">'+bars+'</div></section>'+detail+'</div>'+
   (n===2?mobileDetail:'')+'<div class="q27-preview-foot">Mismos datos · distinto orden de lectura</div></div>';
  const recommendation=note(["Escritorio: indicadores, tendencia y familias permanecen visibles en áreas diferenciadas.","Portátil: el detalle pasa debajo de la tendencia, sin perder ninguna medida.","Móvil: ventas y tendencia primero; presupuesto y detalle accesibles bajo demanda."][n]);
- const risk=note("Una hoja saturada compite por atención: demasiados KPI y objetos sin prioridad.")+tab(["Elemento","Riesgo"],[["12 KPI","Sin jerarquía"],["5 gráficos","Compiten"],["Tabla de facturas","Detalle siempre visible"]]);
+ const risk=note("Si todos los KPI y gráficos tienen el mismo protagonismo, cuesta identificar qué requiere atención.")+tab(["Elemento","Riesgo"],[["12 KPI","Sin jerarquía"],["5 gráficos","Compiten"],["Tabla de facturas","Detalle siempre visible"]]);
  return pair(mode,risk,'<div class="q27-responsive-stage">'+sheet+'</div>'+recommendation+
-  note("Maqueta didáctica HTML/CSS. Comprueba el comportamiento real en una hoja Qlik Sense."));
+  note("Esta maqueta muestra una forma de organizar la información. Comprueba después cómo se adapta una hoja real de Qlik Sense."));
 }
 
 const handlers={watermark,dependency,history,types,checks,performance,acceptance,version,freshness,responsive};
