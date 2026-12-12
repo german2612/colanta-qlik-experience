@@ -164,7 +164,7 @@ const operations=[
  {name:"Mapping",before:"LEFT JOIN (FactVentas)\nLOAD ProductoID, NombreProducto\nRESIDENT Productos;",after:"MapaProducto:\nMAPPING LOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;\n\nFactVentas:\nLOAD\n    FacturaID,\n    ProductoID,\n    ApplyMap('MapaProducto', ProductoID, 'Sin clasificar') AS NombreProducto\nRESIDENT FactRaw;",result:"Trae el nombre del producto desde ProductoID sin unir el maestro completo a las ventas. Comprueba que el mapa tenga una descripción por producto."},
  {name:"KEEP",before:"INNER JOIN (FactVentas)\nLOAD ProductoID\nRESIDENT Productos;",after:"INNER KEEP (FactVentas)\nLOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;",result:"KEEP deja las tablas separadas y reduce los registros según sus claves comunes. Revisa qué filas se conservan en cada tabla."},
  {name:"JOIN",before:"// Intentar asociar cabecera y detalle\n// únicamente mediante dos campos similares.",after:"LEFT JOIN (LineasFactura)\nLOAD\n    FacturaID,\n    FechaFactura,\n    CentroID\nRESIDENT Cabeceras;",result:"Antes de unir, verifica que FacturaID sea único en Cabeceras. Si aparece repetido, una línea podría multiplicarse."},
- {name:"IntervalMatch",before:"LEFT JOIN (Facturas)\nLOAD\n    ProductoID,\n    Costo\nRESIDENT CostosHistoricos;",after:"IntervalMatch (FechaFactura, ProductoID)\nLOAD\n    VigDesde,\n    VigHasta,\n    ProductoID\nRESIDENT CostosHistoricos;",result:"Busca qué costo estaba vigente en la fecha de cada factura. Después incorpora Costo y comprueba que ninguna fecha tenga dos costos ni se quede sin uno."}
+ {"name":"IntervalMatch","before":"LEFT JOIN (Facturas)\nLOAD ProductoID,Costo RESIDENT CostosHistoricos;","after":"// Datos preparados: facturas y dos vigencias de P01.\nFacturas:\nLOAD FacturaID,ProductoID,\n     Date(Date#(FechaTexto,'YYYY-MM-DD')) AS FechaFactura\nINLINE [\nFacturaID,ProductoID,FechaTexto\nFV-101,P01,2026-06-15\nFV-102,P01,2026-07-15\n];\nCostosHistoricos:\nLOAD ProductoID,\n     Date(Date#(Inicio,'YYYY-MM-DD')) AS VigDesde,\n     Date(Date#(Fin,'YYYY-MM-DD')) AS VigHasta,\n     Costo\nINLINE [\nProductoID,Inicio,Fin,Costo\nP01,2026-01-01,2026-06-30,48\nP01,2026-07-01,2026-12-31,53\n];\n\n// 1. Relacionar fecha con intervalo y producto.\nVigenciasPorFactura:\nIntervalMatch (FechaFactura,ProductoID)\nLOAD VigDesde,VigHasta,ProductoID\nRESIDENT CostosHistoricos;\n\n// 2. Asociar el costo a la vigencia encontrada.\nLEFT JOIN (VigenciasPorFactura)\nLOAD ProductoID,VigDesde,VigHasta,Costo\nRESIDENT CostosHistoricos;\n\n// 3. Buscar solapes para el mismo producto y fecha.\nControlVigencias:\nLOAD FechaFactura,ProductoID,Count(*) AS Coincidencias\nRESIDENT VigenciasPorFactura\nGROUP BY FechaFactura,ProductoID;\nSolapes:\nLOAD FechaFactura,ProductoID\nRESIDENT ControlVigencias WHERE Coincidencias>1;\nLET vSolapes = NoOfRows('Solapes');\nDROP TABLE ControlVigencias,Solapes;\n\n// 4. Vincular el costo a cada factura y verificar cobertura.\nLET vAntes = NoOfRows('Facturas');\nLEFT JOIN (Facturas)\nLOAD FechaFactura,ProductoID,Costo\nRESIDENT VigenciasPorFactura;\nLET vDespues = NoOfRows('Facturas');\nSinCosto:\nLOAD FacturaID RESIDENT Facturas WHERE IsNull(Costo);\nLET vSinCosto = NoOfRows('SinCosto');\nDROP TABLE SinCosto,VigenciasPorFactura,CostosHistoricos;\n\nIF $(vSolapes)>0 OR $(vSinCosto)>0 OR $(vAntes)<>$(vDespues) THEN\n    Exit Error 'Vigencias inconsistentes: revisar costos';\nEND IF;\n// FV-101: costo 48; FV-102: costo 53.","result":"Comprueba que FV-101 recibe costo 48 y FV-102 recibe 53. Un solape o una fecha sin costo debe bloquearse."}
 ];
 function operationsLab(choice,mode){
  const x=operations[choice];
@@ -174,8 +174,19 @@ function operationsLab(choice,mode){
  "El detalle necesita datos de la cabecera. Primero comprueba que la clave de la cabecera sea única.",
  "El costo cambia con el tiempo. ¿Cómo encuentras el que estaba vigente cuando se emitió cada factura?"
  ][choice];
- return pair(mode,
-  pre("Enfoque por revisar",x.before)+note(question),
+ if(choice===3){
+  const example=table(["Factura","Fecha","Costo esperado","Situación"],[
+   ["FV-101","15 jun 2026","48","Una vigencia"],
+   ["FV-102","15 jul 2026","53","Una vigencia"],
+   ["Vigencias superpuestas","Misma fecha","Ambiguo","Bloquear"],
+   ["Fecha sin vigencia","Sin cobertura","Sin costo","Bloquear"]]);
+  const detail='<details class="q27-detail"><summary>Ver script completo de IntervalMatch</summary><div class="q27-detail-body">'+
+   pre("Asociación de costos y validación",x.after)+
+   note("Los intervalos son inclusivos y deben tener fechas numéricas. Verifica en tu versión de Qlik la instrucción de fallo de recarga.")+'</div></details>';
+  return pair(mode,pre("Riesgo: JOIN únicamente por producto",x.before)+note(question),
+   example+note(x.result)+detail);
+ }
+ return pair(mode,pre("Enfoque por revisar",x.before)+note(question),
   pre(x.name+" · ejemplo de implementación",x.after)+note(x.result));
 }
 
