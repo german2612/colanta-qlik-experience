@@ -1,0 +1,17 @@
+name: Regresión UX/UI Qlik Studio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ux-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Probar 36 fundamentos, 18 laboratorios y 60 preguntas
+        run: node --test tests/ux-regression.test.cjs
