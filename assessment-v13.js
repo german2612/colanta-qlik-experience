@@ -34,6 +34,16 @@
  }
  function setup(data){
    if(Array.isArray(data?.summary)&&data.summary.length===6)summary=data.summary;
+   if(Array.isArray(data?.attempts)){
+     const restored=new Set();
+     for(const entry of data.attempts){
+       const id=Number(entry.module_id);
+       if(!Number.isInteger(id)||id<0||id>5||restored.has(id))continue;
+       if(!Array.isArray(entry.criteria)||entry.criteria.length!==10||!entry.criteria.every(m=>m?.kind==="quiz-v14"))continue;
+       latest[id]={attempt:Number(entry.attempt_no),score:Number(entry.score),passed:Boolean(entry.passed),metrics:entry.criteria};
+       restored.add(id);
+     }
+   }
    if(!initialized){initialized=true;try{const active=storageKey(),user=active.split('colanta-exam-v14-reinicio-20261212-')[1];for(let i=localStorage.length-1;i>=0;i--){const old=localStorage.key(i);if(old&&old.startsWith('colanta-exam-')&&old.endsWith('-'+user)&&old!==active)localStorage.removeItem(old);}}catch(e){}restore();loadCatalog();}
    else refresh();
  }
@@ -52,7 +62,7 @@
        (!metric.passed?'<p class="q13-correct">Criterio recomendado: '+esc(correct)+'</p>':'')+
        '<small>'+esc(metric.explanation||"")+'</small></div><b>'+metric.earned+'/10</b></article>';
    }).join("");
-   return '<section class="q13-result" role="status"><div class="q13-result-head"><div><span>EVALUACIÓN REGISTRADA · INTENTO '+esc(last.attempt)+'</span><h3>'+(last.passed?'Evaluación aprobada':'Oportunidades de mejora')+'</h3><p>'+(last.passed?'Puedes continuar al próximo módulo.':'Revisa el detalle y vuelve a presentar cuando estés preparado.')+'</p></div><div class="q13-grade"><strong>'+last.score+'</strong><span>/100 puntos</span></div></div><div class="q13-feedback-list">'+details+'</div></section>';
+   return '<section class="q13-result" role="status"><div class="q13-result-head"><div><span>EVALUACIÓN REGISTRADA · INTENTO '+esc(last.attempt)+'</span><h3>'+(last.passed?'Evaluación aprobada':'Oportunidades de mejora')+'</h3><p>'+(last.passed?'Puedes continuar al siguiente módulo.':'Puedes continuar al siguiente módulo aunque no hayas aprobado. Revisa las respuestas incorrectas y sus explicaciones.')+'</p></div><div class="q13-grade"><strong>'+last.score+'</strong><span>/100 puntos</span></div></div><div class="q13-feedback-list">'+details+'</div></section>';
  }
  function render(i){
    i=Math.max(0,Math.min(5,Number(i)||0));
@@ -60,7 +70,7 @@
    const module=catalog[i],qs=questions(i),count=answered(i),best=summary[i]?.bestScore;
    return '<section class="q13" aria-label="Evaluación integral del módulo">'+
     '<header class="q13-head"><div><span>VERIFICAR · EXAMEN INTEGRAL · MÓDULO '+String(i+1).padStart(2,"0")+'/06</span><h2>'+esc(module.title)+'</h2><p>Demuestra tu criterio técnico con 10 preguntas sobre el módulo: escenarios de negocio, análisis de Qlik Script y decisiones de implementación. Las respuestas se califican y cada intento queda registrado.</p></div><div class="q13-best"><small>MEJOR RESULTADO</small><strong>'+(best===null||best===undefined?'—':best+'/100')+'</strong><small>'+Number(summary[i]?.attempts||0)+' intentos del examen nuevo</small></div></header>'+
-    '<div class="q13-overview"><div class="q13-overview-title"><span><b class="q13-count">'+count+'</b> de 10 respondidas</span><strong>Aprobación desde 80/100</strong></div><div class="q13-progress"><i style="width:'+(count*10)+'%"></i></div><p>Los casos requieren analizar el resultado y elegir la alternativa técnicamente mejor. No se muestran soluciones hasta enviar el intento.</p></div>'+
+    '<div class="q13-overview"><div class="q13-overview-title"><span><b class="q13-count">'+count+'</b> de 10 respondidas</span><strong>Aprobación desde 80/100</strong></div><div class="q13-progress"><i style="width:'+(count*10)+'%"></i></div><p>Las respuestas se explican después de enviar el intento. Puedes avanzar al siguiente módulo con la evaluación presentada, aunque tu nota sea inferior a 80.</p></div>'+
     '<div class="q13-questions">'+qs.map((q,j)=>{
       const selected=drafts[i][q.id];
       const opts=q.options.map((option,k)=>'<label class="q13-answer '+(selected===k?'is-selected':'')+'"><input type="radio" name="q13-'+i+'-'+q.id+'" value="'+k+'" data-q13-module="'+i+'" data-q13-question="'+esc(q.id)+'" '+(selected===k?'checked':'')+' '+(sending?'disabled':'')+'/><span class="q13-letter">'+String.fromCharCode(65+k)+'</span><span class="q13-option-text">'+esc(option)+'</span></label>').join("");

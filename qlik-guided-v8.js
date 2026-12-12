@@ -163,7 +163,13 @@ try{
  }
 }catch(e){}
 const store=()=>{try{localStorage.setItem(storageKey,JSON.stringify(state));}catch(e){}};
-const done=()=>state.completed.filter(Boolean).length;
+const adminAccess=window.ColantaCurrentUser?.role==="admin";
+const summaryForAccess=()=>window.ColantaEvaluation?.saved()||[];
+const wasAssessed=i=>Number(summaryForAccess()[i]?.attempts||0)>0;
+const passedAssessment=i=>Boolean(summaryForAccess()[i]?.passed);
+const canOpenModule=index=>adminAccess||Array.from({length:index},(_,i)=>i).every(wasAssessed);
+const done=()=>Array.from({length:6},(_,i)=>i).filter(wasAssessed).length;
+const nextPending=()=>Math.max(0,Array.from({length:6},(_,i)=>i).findIndex(i=>!wasAssessed(i)));
 const current=()=>caseInfo[state.unit];
 const unit=()=>course.modules[state.unit];
 function icon(key,size=20){
@@ -183,6 +189,7 @@ function icon(key,size=20){
  book:'<path d="M4 3h16v18H4a3 3 0 0 1 0-6h16M4 3v12"/>',
  file:'<path d="M5 3h10l4 4v14H5zM15 3v5h4M8 13h8m-8 4h6"/>',
  link:'<path d="M10 13a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l2-2"/>',
+ lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
  close:'<path d="m5 5 14 14M19 5 5 19"/>',
  layers:'<path d="m12 2 10 6-10 6L2 8l10-6Zm-10 11 10 6 10-6m-20 5 10 6 10-6"/>'
  };
@@ -209,8 +216,13 @@ if(preparationScreen){
 }else document.body.innerHTML=root;
 function sidebar(){
  const nav=document.getElementById("qs-modules");
- nav.innerHTML=names.map((n,i)=>`<button type="button" class="qs-nav ${!state.home&&state.unit===i?"is-active":""}" data-a="jump" data-v="${i}" ${!state.home&&state.unit===i?'aria-current="step"':""}><span class="qs-nav-index">${state.completed[i]?icon("check",16):String(i+1).padStart(2,"0")}</span><span class="qs-nav-label"><b>${n}</b><small>${state.completed[i]?"Evaluación aprobada":i===state.unit&&!state.home?"En desarrollo":"Por explorar"}</small></span></button>`).join("");
- document.getElementById("qs-side-progress").innerHTML=`<span>EVOLUCIÓN DEL CASO</span><strong>${done()}/6</strong>`;
+ nav.innerHTML=names.map((n,i)=>{
+  const locked=!canOpenModule(i),assessed=wasAssessed(i),passed=passedAssessment(i);
+  const status=locked?"Bloqueado · evalúa el anterior":passed?"Evaluación aprobada":assessed?"Evaluación presentada":i===state.unit&&!state.home?"En desarrollo":"Disponible";
+  const caption=locked?`Módulo ${i+1} bloqueado. Presenta la evaluación del módulo anterior.`:`Ir al módulo ${i+1}: ${n}`;
+  return `<button type="button" class="qs-nav ${!state.home&&state.unit===i?"is-active":""} ${locked?"is-locked":""}" data-a="jump" data-v="${i}" ${locked?"disabled aria-disabled=\"true\"":""} aria-label="${escapeHtml(caption)}" ${!locked&&!state.home&&state.unit===i?'aria-current="step"':""}><span class="qs-nav-index">${locked?icon("lock",15):assessed?icon("check",16):String(i+1).padStart(2,"0")}</span><span class="qs-nav-label"><b>${n}</b><small>${status}</small></span></button>`;
+ }).join("");
+ document.getElementById("qs-side-progress").innerHTML=`<span>MÓDULOS EVALUADOS</span><strong>${done()}/6</strong>`;
  document.getElementById("qs-side-meter").style.width=(done()/6*100)+"%";
  document.getElementById("qs-breadcrumb").textContent=state.home?"Visión general":state.journey?"Resultado":names[state.unit];
 }
@@ -257,7 +269,7 @@ function visualFor(unitIndex,good=false){
 }
 function home(){
  const allDone=done()===6;
- const next=Math.max(0,state.completed.findIndex(v=>!v));
+ const next=nextPending();
  return `<div class="qs-scroll qs-home q31-home">
    <section class="q31-intro" aria-labelledby="q31-intro-title">
      <div class="q31-intro-copy">
@@ -275,7 +287,6 @@ function home(){
      <div class="q31-case q32-live-case" aria-label="Ejemplo interactivo de cómo una relación incorrecta entre datos puede aumentar el presupuesto mostrado">
        <div class="q31-case-head">
          <span class="q31-case-label"><i aria-hidden="true"></i> UNA IDEA EN ACCIÓN</span>
-         <span class="q31-case-pill"><span class="q32-live-indicator" aria-hidden="true"></span> INTERACTIVO</span>
        </div>
        <div class="q31-case-title">El mismo presupuesto.<br>Dos resultados.</div>
        <div class="q32-engine" aria-hidden="true">
@@ -303,7 +314,12 @@ function home(){
    </section>
    <section class="q31-route" aria-labelledby="q31-route-title">
      <div class="q31-route-head"><div><span class="q31-route-overline">TU RECORRIDO EN QLIK SENSE</span><h2 id="q31-route-title">Seis retos. Un estándar de calidad.</h2></div><span class="q31-route-hint">Selecciona un módulo para explorar</span></div>
-     <div class="q31-module-grid">${caseInfo.map((p,i)=>`<button type="button" class="q31-module ${state.completed[i]?"is-done":""}" data-a="jump" data-v="${i}" aria-label="Abrir módulo ${i+1}: ${escapeHtml(names[i])}"><span class="q31-module-top"><span class="q31-module-index">${String(i+1).padStart(2,"0")}</span><span class="q31-module-icon">${icon(icons[i],18)}</span></span><strong>${escapeHtml(names[i])}</strong><small>${escapeHtml(p.short)}</small><span class="q31-module-foot">${state.completed[i]?"Completado":"Explorar módulo"} ${icon(state.completed[i]?"check":"arrow",15)}</span></button>`).join("")}</div>
+     <div class="q31-module-grid">${caseInfo.map((p,i)=>{
+       const locked=!canOpenModule(i),assessed=wasAssessed(i),passed=passedAssessment(i);
+       const stateLabel=locked?"Bloqueado":passed?"Aprobado":assessed?"Evaluado":"Explorar módulo";
+       const help=locked?`Disponible al presentar la evaluación del módulo ${i}.`:`Abrir módulo ${i+1}: ${names[i]}`;
+       return `<button type="button" class="q31-module ${assessed?"is-done":""} ${locked?"is-locked":""}" data-a="jump" data-v="${i}" ${locked?'disabled aria-disabled="true"':""} aria-label="${escapeHtml(help)}" title="${escapeHtml(help)}"><span class="q31-module-top"><span class="q31-module-index">${String(i+1).padStart(2,"0")}</span><span class="q31-module-icon">${locked?icon("lock",16):icon(icons[i],18)}</span></span><strong>${escapeHtml(names[i])}</strong><small>${escapeHtml(locked?"Presenta la evaluación anterior para continuar.":p.short)}</small><span class="q31-module-foot">${stateLabel} ${locked?icon("lock",13):icon(assessed?"check":"arrow",15)}</span></button>`;
+     }).join("")}</div>
    </section>
  </div>`;
 }
@@ -488,20 +504,21 @@ function understand(){
  ${actionRow(btn("forward",`Ir a Verificar · examen integral ${icon("arrow",18)}`,"","qs-primary"))}`;
 }
 function qualityPassed(){return Boolean(window.ColantaEvaluation?.isPassed(state.unit));}
+function mayAdvance(){return adminAccess||wasAssessed(state.unit);}
+function advanceLabel(){return adminAccess&&!wasAssessed(state.unit)?"Continuar · acceso instructor":!wasAssessed(state.unit)?"Presenta la evaluación para continuar":qualityPassed()?"Evaluación aprobada · continuar":"Evaluación presentada · continuar";}
 function verify(){
- const passed=qualityPassed();
  return `${stepHeader()}
  <div class="ce-stage">${window.ColantaEvaluation?.render(state.unit)||"<p>La evaluación no está disponible.</p>"}</div>
- ${actionRow(`<button type="button" data-a="advance" class="qs-primary qs-qa-advance" ${passed?"":"disabled"}>${passed?"Evaluación aprobada · continuar":"Aprueba la evaluación para continuar"} ${icon("arrow",18)}</button>`)}`;
+ ${actionRow(`<button type="button" data-a="advance" class="qs-primary qs-qa-advance" ${mayAdvance()?"":"disabled"}>${advanceLabel()} ${icon("arrow",18)}</button>`)}`;
 }
 function lesson(){
  const screens=[detect,understand,verify];
- return `<div class="qs-scroll qs-lesson${state.unit===5&&state.step===0?" qs-observa-ventas":""}">${screens[state.step]() }
+ return `<div class="qs-scroll qs-lesson${state.step===0?" qs-module-intro":""}${state.unit===5&&state.step===0?" qs-observa-ventas":""}">${screens[state.step]() }
  <footer class="qs-lesson-footer"><button type="button" data-a="reset">Reiniciar recorrido</button></footer></div>`;
 }
 function resultScreen(){
- return `<div class="qs-scroll qs-result"><span class="qs-kicker">RESULTADO / EVOLUCIÓN DE LA APLICACIÓN</span><div class="qs-result-hero"><div><h1>De seis problemas<br>a seis criterios comprobables.</h1><p>El recorrido consolida los criterios aprendidos y evaluados sobre arquitectura, modelo, scripts, rendimiento, gobierno y experiencia de análisis.</p><div class="qs-result-actions">${btn("jump","Volver a una práctica",0,"qs-secondary")}${btn("home","Ir a la vista general",0,"qs-soft")}</div></div><div class="qs-result-score"><strong>${done()}/6</strong><span>MÓDULOS APROBADOS</span></div></div>
- <div class="qs-result-grid">${caseInfo.map((v,i)=>`<button type="button" data-a="jump" data-v="${i}" class="${state.completed[i]?"complete":""}"><span>${icon(icons[i],24)}</span><strong>${names[i]}</strong><p>${escapeHtml(v.success)}</p><small>${state.completed[i]?"✓ Evaluación aprobada":"Revisar esta práctica"} ${icon("arrow",15)}</small></button>`).join("")}</div>
+ return `<div class="qs-scroll qs-result"><span class="qs-kicker">RESULTADO / EVOLUCIÓN DE LA APLICACIÓN</span><div class="qs-result-hero"><div><h1>De seis problemas<br>a seis criterios comprobables.</h1><p>El recorrido consolida los criterios aprendidos y evaluados sobre arquitectura, modelo, scripts, rendimiento, gobierno y experiencia de análisis.</p><div class="qs-result-actions">${btn("jump","Volver a una práctica",0,"qs-secondary")}${btn("home","Ir a la vista general",0,"qs-soft")}</div></div><div class="qs-result-score"><strong>${done()}/6</strong><span>MÓDULOS EVALUADOS</span></div></div>
+ <div class="qs-result-grid">${caseInfo.map((v,i)=>`<button type="button" data-a="jump" data-v="${i}" class="${wasAssessed(i)?"complete":""}" ${canOpenModule(i)?"":'disabled aria-disabled="true"'}><span>${icon(canOpenModule(i)?icons[i]:"lock",24)}</span><strong>${names[i]}</strong><p>${escapeHtml(v.success)}</p><small>${passedAssessment(i)?"✓ Evaluación aprobada":wasAssessed(i)?"✓ Evaluación presentada":canOpenModule(i)?"Revisar esta práctica":"Pendiente · evalúa el módulo anterior"} ${icon(canOpenModule(i)?"arrow":"lock",15)}</small></button>`).join("")}</div>
  <div class="qs-result-dashboard"><span class="qs-kicker">EJEMPLO DE VISTA COMERCIAL CON BUENAS PRÁCTICAS</span>${dashboard(true,true)}</div>
  </div>`;
 }
@@ -552,10 +569,10 @@ function render(newView=false){
        workspace.innerHTML=window.ColantaEvaluation?.render(state.unit)||"";
        const advance=frame.querySelector('[data-a="advance"]');
        if(advance){
-         advance.disabled=!qualityPassed();
-         advance.innerHTML=(qualityPassed()?"Evaluación aprobada · continuar":"Aprueba la evaluación para continuar")+" "+icon("arrow",18);
+         advance.disabled=!mayAdvance();
+         advance.innerHTML=advanceLabel()+" "+icon("arrow",18);
        }
-       restoreFocus();store();return;
+       sidebar();restoreFocus();store();return;
      }
    }
    if(state.journey){
@@ -574,7 +591,9 @@ function render(newView=false){
  store();
 }
 function navigate(index){
- state.unit=Math.max(0,Math.min(5,Number(index)||0));
+ const requested=Math.max(0,Math.min(5,Number(index)||0));
+ if(!canOpenModule(requested))return;
+ state.unit=requested;
  state.home=false;state.journey=false;state.step=0;state.error="";state.library=false;
  state.selectedConcept=([0,4,0,0,1,0][state.unit]||0);state.techMode=String(window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept)?.variant||"").startsWith("audit26")?"compare":"risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";
  render(true);
@@ -647,8 +666,8 @@ document.addEventListener("click",event=>{
    return;
  }
  case "advance":
-   if(state.step!==2||!qualityPassed())return;
-   state.completed[state.unit]=true;
+   if(state.step!==2||!mayAdvance())return;
+   state.completed[state.unit]=wasAssessed(state.unit);
    if(state.unit===5){state.journey=true;state.home=false;render(true);}
    else navigate(state.unit+1);
    return;
@@ -665,8 +684,8 @@ document.addEventListener("keydown",event=>{
 window.COLANTA_RENDER=()=>render(false);
 window.COLANTA_SYNC_ASSESSMENTS=(summary)=>{
  if(!Array.isArray(summary)||summary.length!==6)return;
- // A legacy single-case assessment cannot certify the new 10-question examination.
- state.completed=state.completed.map((wasComplete,i)=>Boolean(wasComplete&&summary[i]?.passed));
+ // The sequential unlock depends on a submitted full exam, not on its grade.
+ state.completed=summary.map(item=>Number(item?.attempts||0)>0);
  store();
  render(false);
 };

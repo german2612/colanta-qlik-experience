@@ -1,0 +1,161 @@
+/* v34 · Una sola identidad visual para la portada y la entrada a cada módulo.
+   Los cambios no afectan Qlik Embed, el contenido técnico ni el portal de ingreso. */
+
+/* La portada utiliza filas reales, nunca espacios comprimidos o elementos flotantes. */
+.q31-home .q32-live-case{
+  display:grid!important; grid-template-rows:auto auto minmax(65px,1fr) auto auto auto;
+  align-content:stretch!important; align-items:stretch; justify-content:stretch;
+  row-gap:clamp(5px,.85vh,9px)!important; min-height:0; overflow:hidden;
+  padding:clamp(12px,1.5vw,20px)!important;
+}
+.q32-live-case .q31-case-head{min-height:14px;align-self:center}
+.q32-live-case .q31-case-title{font-size:clamp(17px,1.65vw,24px);margin:0;line-height:1.15}
+.q32-live-case .q32-engine{height:100%;min-height:65px;max-height:none;flex:none}
+.q32-live-case .q31-case-values{min-height:86px;align-items:stretch;flex:none;overflow:visible}
+.q32-live-case .q31-case-values>div:not(.q31-case-arrow){
+  display:flex;flex-direction:column;justify-content:center;gap:4px;
+  min-width:0;min-height:82px;overflow:visible;
+}
+.q32-live-case .q31-case-values strong{font-size:clamp(15px,1.42vw,22px);margin:0;line-height:1.14}
+.q32-live-case .q31-case-values small{font-size:clamp(8px,.68vw,10px);line-height:1.35}
+.q32-live-case .q31-case-values span{line-height:1.35}
+.q32-live-case .q32-status{display:block;position:static;min-height:0;margin:0;padding:0 1px;line-height:1.4;font-size:clamp(9.5px,.77vw,11px);align-self:center;overflow-wrap:break-word}
+.q32-live-case .q31-case-footer{display:flex;position:static;min-height:37px;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:9px;padding:7px 0 0;margin:0;border-top:1px solid #ffffff2c}
+.q32-live-case .q31-case-footer>.q33-footer-guide{font-size:clamp(9px,.73vw,11px);line-height:1.4;white-space:normal}
+.q32-live-case .q32-toggle{min-height:33px;padding:6px 11px;flex:0 0 auto}
+.q32-live-case .q31-case-footer>*{position:relative;z-index:2}
+@media(min-width:851px) and (max-height:800px){
+ .q31-home .q32-live-case{row-gap:4px!important;padding:10px 12px!important}
+ .q32-live-case .q31-case-title{font-size:clamp(15px,1.35vw,20px)}
+ .q32-live-case .q32-engine{min-height:57px}
+ .q32-live-case .q31-case-values{min-height:74px}
+ .q32-live-case .q31-case-values>div:not(.q31-case-arrow){min-height:74px;padding:7px 9px}
+ .q32-live-case .q32-status{font-size:9.5px;line-height:1.34}
+ .q32-live-case .q31-case-footer{min-height:31px;padding-top:4px}
+ .q32-live-case .q32-toggle{min-height:28px}
+}
+@media(max-width:850px){
+ .q31-home .q32-live-case{grid-template-rows:auto auto 112px auto auto auto;row-gap:9px!important;padding:16px!important}
+ .q32-live-case .q32-engine{min-height:112px}
+ .q32-live-case .q31-case-values{min-height:90px}
+}
+@media(max-width:550px){
+ .q32-live-case .q31-case-footer{flex-wrap:wrap}
+ .q32-live-case .q31-case-footer>.q33-footer-guide{width:100%;max-width:none}
+ .q32-live-case .q32-toggle{width:100%}
+}
+
+/* Bloqueo gradual: visible, comprensible y sin falsa apariencia de selección. */
+.qs-app button.qs-nav.is-locked,.qs-app button.q31-module.is-locked,.qs-result-grid button:disabled{
+ cursor:not-allowed;opacity:1;
+}
+.qs-app button.qs-nav.is-locked{background:#ffffff07;border-color:#ffffff10;color:#9bbba9}
+.qs-app button.qs-nav.is-locked .qs-nav-index{color:#b2cabc;border-color:#567969;background:#ffffff0a}
+.qs-app button.qs-nav.is-locked .qs-nav-label b{color:#aec9ba}
+.qs-app button.qs-nav.is-locked .qs-nav-label small{color:#91b6a2}
+.qs-app button.qs-nav.is-locked:hover{background:#ffffff07}
+.qs-app button.q31-module.is-locked{background:#f2f6f3;border:1px dashed #c6d8ca;box-shadow:none}
+.qs-app button.q31-module.is-locked .q31-module-icon{background:#e3ebe5;color:#779681;border-color:#d5e2d8;box-shadow:none}
+.qs-app button.q31-module.is-locked .q31-module-index,.qs-app button.q31-module.is-locked .q31-module-foot{color:#7e9a87}
+.qs-app button.q31-module.is-locked>strong{color:#647d6d}
+.qs-app button.q31-module.is-locked>small{color:#819587;font-size:10px;overflow:visible;white-space:normal;line-height:1.25}
+.qs-app button.q31-module.is-locked:hover{transform:none;box-shadow:none;border-color:#c6d8ca}
+.qs-app button.q31-module.is-locked::before{display:none}
+.qs-app .qs-nav:disabled:focus,.qs-app .q31-module:disabled:focus{outline:none}
+.qs-result-grid button:disabled{background:#f3f7f4;border-style:dashed}
+.qs-result-grid button:disabled:hover{background:#f3f7f4;border-color:#dce8dc}
+
+/* Panel de bienvenida de los módulos 01–05: lectura editorial + animación contextual. */
+.qs-module-intro:not(.qs-observa-ventas) .qs-lesson-title{
+ position:relative;isolation:isolate;overflow:hidden;
+ background:radial-gradient(ellipse at 88% 10%,#3b97734a 0%,transparent 36%),linear-gradient(123deg,#10382f 0%,#15543d 70%,#226348 100%);
+ border:1px solid #2a775c;border-radius:17px;padding:clamp(16px,2.5vh,27px) clamp(20px,2.5vw,33px);
+ box-shadow:0 16px 34px #194e311d;margin-bottom:clamp(14px,2vh,23px);
+ animation:q34-entrance .55s ease both;
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-lesson-title::after{
+ content:"";position:absolute;inset:-60% -7% -120% auto;width:45%;border-radius:50%;
+ border:1px solid #98e2bd24;box-shadow:0 0 0 36px #98e2bd0b,0 0 0 79px #98e2bd09;
+ pointer-events:none;animation:q34-halo 9s ease-in-out infinite alternate;z-index:-1;
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-lesson-overline{color:#b3e7ca}
+.qs-module-intro:not(.qs-observa-ventas) .qs-lesson-category{color:#9cdeb8;border-left-color:#ffffff45}
+.qs-module-intro:not(.qs-observa-ventas) .qs-lesson-title h1{color:#fff;letter-spacing:-1.45px;margin:10px 0 8px;font-size:clamp(25px,2.55vw,39px);line-height:1.2}
+.qs-module-intro:not(.qs-observa-ventas) .qs-lesson-title p{color:#cee8d7;font-size:clamp(12px,.98vw,14px)}
+.qs-module-intro .qs-journey-steps{gap:10px}
+.qs-module-intro .qs-journey-steps>div{background:#ffffff9e;border:1px solid #dce8de;border-top:3px solid #bed7c7;border-radius:9px;padding:9px 12px;transition:border-color .2s,box-shadow .2s}
+.qs-module-intro .qs-journey-steps>div.is-current{background:#eaf6ed;border-top-color:#188556;border-color:#a9d8b4;box-shadow:0 5px 12px #1f794b0c}
+.qs-module-intro .qs-journey-steps>div.is-previous{border-top-color:#55a474}
+.qs-module-intro:not(.qs-observa-ventas) .qs-presentation{align-items:stretch;gap:clamp(17px,2.5vw,30px)}
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-copy{
+ position:relative;min-width:0;padding:clamp(18px,2.1vw,28px);
+ background:radial-gradient(ellipse at 90% -5%,#d8eddf9c 0%,transparent 43%),#fff;
+ border:1px solid #d9e9de;border-radius:16px;box-shadow:0 10px 26px #1c503415;
+ animation:q34-entrance .65s ease .1s both;
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-copy .qs-section-n{font-size:10px;letter-spacing:1.4px;color:#218663}
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-copy h2{font-size:clamp(24px,2.3vw,36px);line-height:1.2;color:#174d3e;margin:15px 0}
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-copy>p{font-size:clamp(12px,1vw,14px);line-height:1.66;color:#506f5f}
+.qs-module-intro:not(.qs-observa-ventas) .qs-question{
+ margin-top:clamp(18px,2.1vh,27px);border:1px solid #cfe3d2;border-left:4px solid #218663;
+ border-radius:10px;background:#ecf7ef;padding:clamp(12px,1.5vw,19px);
+ box-shadow:inset 0 1px 0 #ffffffaa;
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-question strong{font-size:clamp(13px,1.01vw,15px);line-height:1.52;color:#205c42}
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-visual{
+ min-width:0;border-radius:16px;animation:q34-entrance .68s ease .2s both;
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-visual>.qs-visual,
+.qs-module-intro:not(.qs-observa-ventas) .qs-present-visual>.qs-dashboard{
+ border:1px solid #d1e3d5;border-radius:16px;overflow:hidden;
+ box-shadow:0 16px 36px #124c321c;
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-visual-top{background:linear-gradient(116deg,#123d32,#1d6548);padding:clamp(14px,1.6vw,20px)}
+.qs-module-intro:not(.qs-observa-ventas) .qs-flow-node,
+.qs-module-intro:not(.qs-observa-ventas) .qs-budget-evidence>div,
+.qs-module-intro:not(.qs-observa-ventas) .qs-definition>div,
+.qs-module-intro:not(.qs-observa-ventas) .qs-perf-bars>div,
+.qs-module-intro:not(.qs-observa-ventas) .qs-metric{
+ border-radius:9px;transition:transform .2s,border-color .2s,box-shadow .2s,background .2s;
+}
+@media(hover:hover){
+ .qs-module-intro:not(.qs-observa-ventas) .qs-flow-node:hover,
+ .qs-module-intro:not(.qs-observa-ventas) .qs-budget-evidence>div:hover,
+ .qs-module-intro:not(.qs-observa-ventas) .qs-definition>div:hover,
+ .qs-module-intro:not(.qs-observa-ventas) .qs-perf-bars>div:hover,
+ .qs-module-intro:not(.qs-observa-ventas) .qs-metric:hover{
+   transform:translateY(-2px);box-shadow:0 9px 19px #144b3118;
+   border-color:#92c7a1;
+ }
+}
+.qs-module-intro:not(.qs-observa-ventas) .qs-transaction tbody tr{transition:background .17s}
+.qs-module-intro:not(.qs-observa-ventas) .qs-transaction tbody tr:hover{background:#edf6ef}
+.qs-module-intro:not(.qs-observa-ventas) .qs-flow-arrow{color:#27915c}
+.qs-module-intro:not(.qs-observa-ventas) .qs-visual-bottom{border-top:1px solid #dce9e0}
+.qs-module-intro.qs-observa-ventas .qs-lesson-title{
+ border-radius:9px;box-shadow:inset 3px 0 0 #218663;
+ background:linear-gradient(95deg,#eff8f2 0%,transparent 80%);
+}
+.qs-module-intro.qs-observa-ventas .qs-question{border-radius:0 10px 10px 0}
+.qs-module-intro .qs-lesson-actions .qs-primary{box-shadow:0 5px 12px #14623b1f}
+@keyframes q34-entrance{from{opacity:0;filter:blur(5px);transform:translateY(9px)}to{opacity:1;filter:blur(0);transform:translateY(0)}}
+@keyframes q34-halo{from{transform:scale(.92) translateY(-5px)}to{transform:scale(1.13) translateY(6px)}}
+@media(max-width:960px){
+ .qs-module-intro:not(.qs-observa-ventas) .qs-presentation{grid-template-columns:1fr}
+ .qs-module-intro:not(.qs-observa-ventas) .qs-present-copy{padding:18px}
+}
+@media(max-width:600px){
+ .qs-module-intro:not(.qs-observa-ventas) .qs-lesson-title{padding:15px;border-radius:12px}
+ .qs-module-intro:not(.qs-observa-ventas) .qs-lesson-title h1{font-size:27px}
+ .qs-module-intro .qs-journey-steps{gap:5px}
+ .qs-module-intro .qs-journey-steps>div{padding:7px 5px}
+ .qs-module-intro:not(.qs-observa-ventas) .qs-present-copy{padding:16px;border-radius:12px}
+ .qs-module-intro:not(.qs-observa-ventas) .qs-present-copy h2{font-size:27px}
+}
+@media(prefers-reduced-motion:reduce){
+ .qs-module-intro .qs-lesson-title,.qs-module-intro .qs-present-copy,.qs-module-intro .qs-present-visual,
+ .qs-module-intro .qs-lesson-title::after{animation:none!important;filter:none!important;transform:none!important;opacity:1!important}
+ .qs-module-intro .qs-flow-node,.qs-module-intro .qs-budget-evidence>div,.qs-module-intro .qs-definition>div,
+ .qs-module-intro .qs-perf-bars>div,.qs-module-intro .qs-metric{transition:none!important}
+ .qs-module-intro .qs-flow-node:hover,.qs-module-intro .qs-metric:hover{transform:none!important}
+}
