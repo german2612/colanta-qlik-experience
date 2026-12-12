@@ -306,7 +306,69 @@
         '<form id="ce-add-user" class="ce-add-user"><h3>Registrar participante</h3><div><label>Correo o usuario<input name="username" autocomplete="off" autocapitalize="none" required minlength="3" maxlength="64" placeholder="correo@colanta.com.co"/></label>'+
         '<label>Nombre<input name="displayName" required maxlength="120"/></label>'+
         '<label>Contraseña inicial<input name="password" type="password" required minlength="10" autocomplete="new-password"/></label></div>'+
-        '<button type="submit">Crear participante</button><p id="ce-add-feedback" role="status"></p></form>';
+        '<button type="submit">Crear participante</button><p id="ce-add-feedback" role="status"></p></form>'+
+        '<form id="ce-bulk-users" class="ce-add-user ce-bulk-users"><h3>Importar participantes desde CSV</h3>'+
+        '<p>Archivo con columnas Nombre y Correo. Las cuentas existentes conservan su historial y sus contraseñas.</p>'+
+        '<div><label>Archivo CSV<input name="file" type="file" accept=".csv,text/csv" required /></label>'+
+        '<label>Contraseña inicial común<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required /></label></div>'+
+        '<button type="submit">Crear cuentas del archivo</button><p id="ce-bulk-feedback" role="status" aria-live="polite"></p></form>';
+      // Parse comma/semicolon-separated CSV with quoted names and UTF-8 BOM.
+      function parseUsersCsv(source){
+        const text=String(source||'').replace(/^\uFEFF/,'');
+        const first=text.split(/\r?\n/).find(x=>x.trim())||'';
+        const sep=first.includes(';')?';':',';
+        const table=[];let row=[],field='',quoted=false;
+        for(let i=0;i<text.length;i++){
+          const c=text[i];
+          if(c==='"'){
+            if(quoted&&text[i+1]==='"'){field+='"';i++;}
+            else quoted=!quoted;
+          }else if(c===sep&&!quoted){row.push(field.trim());field='';}
+          else if((c==='\n'||c==='\r')&&!quoted){
+            if(c==='\r'&&text[i+1]==='\n')i++;
+            row.push(field.trim());field='';
+            if(row.some(x=>x!==''))table.push(row);
+            row=[];
+          }else{field+=c;}
+        }
+        row.push(field.trim());if(row.some(x=>x!==''))table.push(row);
+        if(table.length<2)return [];
+        const head=table[0].map(x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''));
+        const n=head.findIndex(x=>/^(nombre|name)$/.test(x));
+        const e=head.findIndex(x=>/^(correo|correo electronico|email|e-mail)$/.test(x));
+        if(n<0||e<0)throw new Error('El CSV necesita las columnas Nombre y Correo.');
+        const users=table.slice(1).map(row=>({
+          displayName:String(row[n]||'').replace(/\s+/g,' ').trim(),
+          username:String(row[e]||'').trim().toLowerCase()
+        })).filter(u=>u.displayName||u.username);
+        if(!users.length||users.length>50)throw new Error('Se permiten entre 1 y 50 usuarios por importación.');
+        return users;
+      }
+      content.querySelector('#ce-bulk-users').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const file=form.querySelector('input[name="file"]').files?.[0];
+        const password=form.querySelector('input[name="password"]').value;
+        const msg=form.querySelector('#ce-bulk-feedback');
+        const button=form.querySelector('button[type="submit"]');
+        if(!file||!password)return;
+        button.disabled=true;
+        msg.textContent='Registrando participantes...';
+        try{
+          if(file.size>60000)throw new Error('El archivo CSV supera el límite permitido.');
+          const users=parseUsersCsv(await file.text());
+          const response=await fetch('/api/admin/bulk-users',{
+            method:'POST',credentials:'same-origin',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({users,password})
+          });
+          const result=await response.json();
+          if(!response.ok)throw new Error(result.error||'No fue posible registrar los participantes.');
+          msg.textContent='Importación finalizada: '+result.created+' nuevos, '+result.skipped+' ya registrados. Vuelve a abrir Participantes para verlos.';
+          form.reset();
+        }catch(err){msg.textContent=err.message||'Error al importar participantes.';}
+        finally{button.disabled=false;}
+      });
       content.querySelector('#ce-add-user').addEventListener('submit',async event=>{
         event.preventDefault();
         const form=event.currentTarget,raw=new FormData(form),msg=form.querySelector('#ce-add-feedback');
