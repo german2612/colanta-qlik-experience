@@ -5,6 +5,13 @@ on:
     paths:
       - "tests/audit-cross-cutting-36.cjs"
       - ".github/workflows/audit-cross-cutting-36.yml"
+      - "qlik-guided-v8.js"
+      - "qlik-remediation-v26.js"
+      - "qlik-remediation-v26-1.js"
+      - "qlik-dar-v25.js"
+      - "qlik-ux-v27.css"
+      - "auth-gate.js"
+      - "index.html"
   workflow_dispatch:
 permissions:
   contents: read
