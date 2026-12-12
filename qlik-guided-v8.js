@@ -191,9 +191,9 @@ function technicalData(){
   badge:c.audit?.status==="conservado"?"Ejemplo auditado":"Caso técnico revisado",
   assumption:c.audit?.assumption||"",
   references:[["Documentación oficial Qlik","https://help.qlik.com/en-US/cloud-services/"]],
-  risk:{files:[{name:"Actual_"+fileType,code:c.before||"// Patrón a revisar"}],findings:[{file:0,line:1,title:"Revisión de código",detail:c.codeRisk||c.risk}]},
+  risk:{files:[{name:"Actual_"+fileType,code:c.before||"// Patrón a revisar"}],findings:[{file:0,line:c.codeRiskLine||1,title:"Revisión de código",detail:c.codeRisk||c.risk}]},
   solution:{files:[{name:"Corregido_"+fileType,label:"Propuesta",code:c.after||"// Consultar la documentación"}],
-   phases:[{file:0,line:1,title:"Cambio propuesto",why:c.techWhy||c.decision}],
+   phases:[{file:0,line:c.codeFixLine||1,title:"Cambio propuesto",why:c.techWhy||c.decision}],
    checks:[c.validation],
    metrics:[],
    conclusion:c.decision}
