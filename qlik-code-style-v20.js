@@ -24,6 +24,11 @@
    if(buf.trim())out.push(buf.trim());
    return out;
  }
+ function normalizeAlias(text){
+   // Do not touch keywords contained in string literals or [field names].
+   return String(text).split(/('(?:''|[^'])*'|"(?:\"\"|[^"])*"|\[[^\]]*\])/g)
+      .map((part,index)=>index%2?part:part.replace(/\bAS\b/gi,"AS")).join("");
+ }
  function cutSource(text){
    const s=String(text||"");let depth=0,bracket=0,quote="";
    for(let i=0;i<s.length;i++){
@@ -74,7 +79,7 @@
          const [fields,clause]=cutSource(rest);
          const semi=/;\s*$/.test(fields);
          const parts=topLevelSplit(semi?fields.replace(/;\s*$/,""):fields);
-         for(const item of parts)emit("    "+item.replace(/\s+as\s+/gi," AS "),origin);
+         for(const item of parts)emit("    "+normalizeAlias(item),origin);
          if(semi&&out.length)out[out.length-1].text+=";";
          if(clause){emit(clause,origin);fieldMode=false;}
          if(/;\s*$/.test(rest)){fieldMode=false;blank();}
@@ -85,7 +90,7 @@
        const [fields,clause]=cutSource(trimmed);
        const semi=/;\s*$/.test(fields);
        const parts=topLevelSplit(semi?fields.replace(/;\s*$/,""):fields);
-       for(const item of parts)emit("    "+item.replace(/\s+as\s+/gi," AS "),origin);
+       for(const item of parts)emit("    "+normalizeAlias(item),origin);
        if(semi&&out.length)out[out.length-1].text+=";";
        if(clause){emit(clause,origin);fieldMode=false;}
        if(semi){fieldMode=false;blank();}
@@ -101,6 +106,13 @@
    const compact=[],remap={};
    for(const record of out){
      if(record.text===""&&(!compact.length||compact[compact.length-1].text===""))continue;
+     if(record.text&&compact.length&&/;\s*$/.test(compact[compact.length-1].text)){
+       compact.push({text:"",origin:null});
+     }
+     if(record.text&&/^\s*\[(?:lib:|\\)/i.test(record.text)
+         &&compact.length&&/\bINTO\s*$/i.test(compact[compact.length-1].text)){
+       record.text="    "+record.text.trim();
+     }
      compact.push(record);
      if(record.origin&&!remap[record.origin])remap[record.origin]=compact.length;
    }
