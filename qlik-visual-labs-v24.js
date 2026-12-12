@@ -45,10 +45,20 @@ function bars(items,kind="values",threshold=80){
  }).join("")+'</div>';
 }
 function pie(items){
+ const palette=["#228e62","#63b08e","#9ccbb0","#d8c6a1","#83a9bc","#b3a0c8"];
  const vals=items.map(x=>x.value??x.sales),total=vals.reduce((a,b)=>a+b,0);
- let offset=0;const segments=vals.map((n,i)=>{const a=offset;offset+=n/total*100;return ["#228e62","#63b08e","#9ccbb0","#d8c6a1","#83a9bc","#b3a0c8"][i%6]+" "+a.toFixed(2)+"% "+offset.toFixed(2)+"%";}).join(", ");
- return '<div class="q24-pie-area"><div class="q24-pie" style="background:conic-gradient('+segments+')"></div><div>'+items.map((x,i)=>'<p><i class="category'+i%4+'"></i><span>'+e(x.name)+'</span><b>'+f(vals[i])+' M</b></p>').join("")+'</div></div>';
+ let offset=0;
+ const segments=vals.map((n,i)=>{
+   const start=offset;offset+=total>0?n/total*100:0;
+   return palette[i%palette.length]+" "+start.toFixed(2)+"% "+offset.toFixed(2)+"%";
+ }).join(", ");
+ const legend=items.map((x,i)=>'<div class="q24-pie-key-row" role="listitem"><i aria-hidden="true" style="background:'+palette[i%palette.length]+'"></i><span>'+e(x.name)+'</span><strong>'+f(vals[i])+' M</strong></div>').join("");
+ return '<figure class="q24-pie-area" aria-label="Distribución de ventas en gráfico circular">'+
+   '<div class="q24-pie-visual"><div class="q24-pie" role="img" aria-label="Gráfico circular de '+items.length+' segmentos" style="background:conic-gradient('+segments+')"></div>'+
+   '<span class="q24-pie-unit">VENTAS · MILLONES COP</span></div>'+
+   '<div class="q24-pie-key" role="list">'+legend+'</div></figure>';
 }
+
 function plot(months,combo){
  // Each measure has its own scale; the sales series ranges around 390–447 million.
  const w=560,h=248,left=52,right=515,base=190,top=38;

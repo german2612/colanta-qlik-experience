@@ -286,3 +286,32 @@
 .qs-technical-workbench:not(.q24-lab):not(.q26-lab) .qs-code-copy{font-size:13px}
 @container qlik-old-lab (min-width:840px){.q24-panels.two{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @container qlik-lab (min-width:900px){.q26-pair.is-compare{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* v28.4 — circular: leyenda alineada a su gráfico, sin cifras en el extremo de la pantalla. */
+.q24-panel{container-type:inline-size;container-name:qlik-visual-panel}
+.q24-pie-area{
+  box-sizing:border-box;display:grid;
+  grid-template-columns:minmax(150px,220px) minmax(190px,1fr);
+  align-items:center;gap:clamp(18px,2vw,30px);
+  width:min(100%,720px);max-width:720px;
+  margin:16px auto 9px;padding:clamp(16px,1.6vw,23px);
+  border:1px solid #dce8df;border-radius:14px;
+  background:linear-gradient(135deg,#f7fbf8,#fff);
+}
+.q24-pie-visual{min-width:0;display:grid;justify-items:center;gap:13px}
+.q24-pie-visual .q24-pie{box-sizing:border-box;width:min(100%,225px);max-width:225px;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 5px #fff,inset 0 0 0 2px #fff}
+.q24-pie-unit{font-size:11px;font-weight:750;letter-spacing:.25px;color:#53755f;text-align:center}
+.q24-pie-area>.q24-pie-key{flex:none;width:100%;min-width:0;display:grid;align-content:center}
+.q24-pie-key-row{display:grid;grid-template-columns:12px minmax(0,1fr) max-content;gap:11px;align-items:center;min-height:36px;padding:5px 0;border-bottom:1px solid #e5eee8;color:#365e48}
+.q24-pie-key-row:last-child{border-bottom:0}
+.q24-pie-key-row i{width:12px;height:12px;border-radius:3px}
+.q24-pie-key-row span{font-size:13px;line-height:1.4;min-width:0;overflow-wrap:anywhere}
+.q24-pie-key-row strong{font-size:13px;font-weight:750;line-height:1.4;color:#205d42;white-space:nowrap;font-variant-numeric:tabular-nums}
+@container qlik-visual-panel (max-width:545px){
+ .q24-pie-area{width:min(100%,400px);grid-template-columns:1fr;gap:15px;padding:15px}
+ .q24-pie-visual .q24-pie{width:min(100%,190px)}
+ .q24-pie-unit{font-size:10px}
+ .q24-pie-key{max-width:360px;margin-inline:auto}
+}
+@media(max-width:650px){.q24-pie-area{padding:14px}.q24-pie-key-row{min-height:37px}}
