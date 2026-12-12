@@ -7,11 +7,17 @@
  if(!previous)throw Error("Qlik visual lessons must load first.");
  const e=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const f=v=>new Intl.NumberFormat("es-CO",{maximumFractionDigits:1}).format(v);
- const kpi=(label,value,detail,alert)=>'<div class="q25-object q25-kpi'+(alert?" alert":"")+'"><small>'+e(label)+'</small><strong>'+e(value)+'</strong><span>'+e(detail)+'</span></div>';
+ const kpi=(label,value,detail,alert,highlight)=>'<div class="q25-object q25-kpi'+(alert?" alert":"")+(highlight?" q25-focus-target":"")+'"><small>'+e(label)+'</small><strong>'+e(value)+'</strong><span>'+e(detail)+'</span></div>';
  const block=(title,unit,inside,cls)=>'<section class="q25-object q25-chart '+(cls||"")+'"><div class="q25-title"><strong>'+e(title)+'</strong>'+(unit?'<small>'+e(unit)+'</small>':"")+'</div>'+inside+'</section>';
  const bars=(rows)=>'<div class="q25-bars">'+rows.map(([name,value,max,suffix],i)=>
    '<div class="q25-bar"><span>'+e(name)+'</span><div><i class="'+(i===0?"warn":"")+'" style="width:'+Math.max(2,100*value/max).toFixed(1)+'%"></i></div><b>'+f(value)+e(suffix)+'</b></div>').join("")+'</div>';
- function overloaded(d){
+ function overloaded(d,focus){
+   const focusIndex=Math.max(0,Math.min(2,Number(focus)||0));
+   const labels=[
+     ["Resumen","Localiza las cifras de ventas, presupuesto y cumplimiento entre todos los objetos."],
+     ["Análisis","Localiza el gráfico de cumplimiento por familia entre los demás objetos."],
+     ["Detalle","Localiza la tabla de facturas dentro de la misma hoja."],
+   ];
    const months=[["Jul",268],["Ago",294],["Sep",310],["Oct",329],["Nov",337],["Dic",352]];
    const points=months.map(([_,v],i)=>[20+i*62,86-(v-240)*.53]);
    const trend='<svg class="q25-trend" viewBox="0 0 360 116" role="img" aria-label="Ventas mensuales de julio a diciembre, entre 268 y 352 millones">'+
@@ -30,17 +36,18 @@
      '<div class="q25-sheet-top"><div class="q25-qlik-icon" aria-hidden="true">Q</div>'+
        '<div><strong>Seguimiento comercial</strong><small>Hoja única · Occidente · Jul–dic 2026</small></div>'+
        '<span class="q25-sheet-meta">Datos de práctica</span></div>'+
-     '<div class="q25-filters">'+filter+'</div>'+
+     '<div class="q25-filters">'+filter+'</div>'+ 
+     '<div class="q25-focus-banner"><strong>Estás buscando: '+e(labels[focusIndex][0])+'</strong><span>'+e(labels[focusIndex][1])+'</span></div>'+ 
      '<div class="q25-grid">'+
-       kpi("Ventas netas","$1.890 M","Acumulado del semestre")+
-       kpi("Presupuesto","$2.450 M","Meta del semestre")+
-       kpi("Cumplimiento","77 %","Por debajo de la meta",true)+
-       kpi("Margen","18,6 %","Rentabilidad")+
+       kpi("Ventas netas","$1.890 M","Acumulado del semestre",false,focusIndex===0)+
+       kpi("Presupuesto","$2.450 M","Meta del semestre",false,focusIndex===0)+
+       kpi("Cumplimiento","77 %","Por debajo de la meta",true,focusIndex===0)+
+       kpi("Margen","18,6 %","Rentabilidad",false,focusIndex===0)+
        block("Ventas por mes","M COP",trend,"span-6")+
-       block("Cumplimiento por familia","% ",bars((d.groups||[]).map(x=>[x.name,x.ratio,100," %"])),"span-6")+
+       block("Cumplimiento por familia","% ",bars((d.groups||[]).map(x=>[x.name,x.ratio,100," %"])),"span-6"+(focusIndex===1?" q25-focus-target":""))+
        block("Ventas por familia","M COP",bars([["Leches",820,820," M"],["Quesos",630,820," M"],["Yogures",440,820," M"]]),"span-6")+
        block("Clientes con más ventas","",'<div class="q25-clients">'+clients+'</div>',"span-6")+
-       block("Últimas facturas","detalle abierto",'<table class="q25-table"><thead><tr><th>Factura</th><th>Familia</th><th>Venta</th></tr></thead><tbody>'+invoices+'</tbody></table>',"span-8")+
+       block("Últimas facturas","detalle abierto",'<table class="q25-table"><thead><tr><th>Factura</th><th>Familia</th><th>Venta</th></tr></thead><tbody>'+invoices+'</tbody></table>',"span-8"+(focusIndex===2?" q25-focus-target":""))+
        block("Devoluciones","mes",'<div class="q25-returns"><b>$54 M</b><div><i></i></div><small>Incluido junto al resumen y al detalle</small></div>',"span-4")+
      '</div></div>';
  }
@@ -71,9 +78,9 @@
  function render(scene,mode,choice,helpers){
    const html=previous.render(scene,mode,choice,helpers);
    if(scene?.variant!=="dar")return html;
-   let revised=replaceDiv(html,'<div class="q22-overload">',overloaded(scene.dar));
+   let revised=replaceDiv(html,'<div class="q22-overload">',overloaded(scene.dar,choice));
    revised=replaceDiv(revised,'<div class="q22-dar-kpis">',focusedSummary());
    return revised;
  }
- window.QLIK_VISUAL_LABS_V21={...previous,render,version:"25.1"};
+ window.QLIK_VISUAL_LABS_V21={...previous,render,version:"25.2"};
 })();
