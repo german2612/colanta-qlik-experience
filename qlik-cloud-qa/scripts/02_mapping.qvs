@@ -1,0 +1,27 @@
+// QA02 · ApplyMap: agregar el atributo sin unir físicamente el maestro.
+QA02_MapProductos:
+MAPPING LOAD * INLINE [
+ProductoID,Producto
+P01,Queso
+P02,Leche
+];
+QA02_Raw:
+LOAD * INLINE [
+FacturaID,ProductoID,VentaNeta
+F01,P01,120
+F02,P02,80
+F03,P99,30
+];
+QA02_Facturas:
+NoConcatenate LOAD FacturaID,ProductoID,VentaNeta,
+  ApplyMap('QA02_MapProductos',ProductoID,'SIN MAESTRO') AS Producto
+RESIDENT QA02_Raw;
+LET vQA02_Filas=NoOfRows('QA02_Facturas');
+QA02_NoEncontrados:
+LOAD FacturaID RESIDENT QA02_Facturas WHERE Producto='SIN MAESTRO';
+LET vQA02_Faltantes=NoOfRows('QA02_NoEncontrados');
+IF $(vQA02_Filas) <> 3 OR $(vQA02_Faltantes) <> 1 THEN
+  Exit Error 'QA02: cardinalidad o mapeo incorrecto';
+END IF;
+TRACE QA02_OK: 3 facturas, 1 sin maestro;
+DROP TABLE QA02_NoEncontrados,QA02_Raw;

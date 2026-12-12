@@ -1,0 +1,39 @@
+// QA03 · IntervalMatch extendido: costo vigente con conservación de facturas.
+QA03_Facturas:
+LOAD FacturaID,ProductoID,Date#(FechaTexto,'YYYY-MM-DD') AS FechaFactura
+INLINE [
+FacturaID,ProductoID,FechaTexto
+FJUN,P01,2026-06-15
+FJUL,P01,2026-07-15
+];
+QA03_Costos:
+LOAD ProductoID,Date#(InicioTexto,'YYYY-MM-DD') AS VigDesde,
+  Date#(FinTexto,'YYYY-MM-DD') AS VigHasta,Costo
+INLINE [
+ProductoID,InicioTexto,FinTexto,Costo
+P01,2026-01-01,2026-06-30,48
+P01,2026-07-01,2026-12-31,53
+];
+QA03_Vigencias:
+IntervalMatch (FechaFactura,ProductoID)
+LOAD VigDesde,VigHasta,ProductoID
+RESIDENT QA03_Costos;
+LEFT JOIN (QA03_Vigencias)
+LOAD ProductoID,VigDesde,VigHasta,Costo RESIDENT QA03_Costos;
+LET vQA03_Antes=NoOfRows('QA03_Facturas');
+LEFT JOIN (QA03_Facturas)
+LOAD FechaFactura,ProductoID,Costo RESIDENT QA03_Vigencias;
+LET vQA03_Despues=NoOfRows('QA03_Facturas');
+QA03_SinCosto:
+LOAD FacturaID RESIDENT QA03_Facturas WHERE IsNull(Costo);
+LET vQA03_SinCosto=NoOfRows('QA03_SinCosto');
+QA03_Resumen:
+LOAD Count(FacturaID) AS Filas,Sum(Costo) AS TotalCosto
+RESIDENT QA03_Facturas;
+LET vQA03_TotalCosto=Peek('TotalCosto',0,'QA03_Resumen');
+IF $(vQA03_Antes) <> 2 OR $(vQA03_Despues) <> 2 OR
+   $(vQA03_SinCosto) <> 0 OR $(vQA03_TotalCosto) <> 101 THEN
+  Exit Error 'QA03: vigencia ausente, duplicada o costo incorrecto';
+END IF;
+TRACE QA03_OK: 2 facturas, costo total 101;
+DROP TABLE QA03_SinCosto,QA03_Resumen,QA03_Vigencias,QA03_Costos;

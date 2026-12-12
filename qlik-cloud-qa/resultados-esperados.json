@@ -1,0 +1,31 @@
+{
+  "tenant": "https://preventagpstrategy.us.qlikcloud.com",
+  "estado": "PREPARADO, NO EJECUTADO EN TENANT",
+  "space_sugerido": "QA - Qlik Studio Colanta",
+  "app_sugerida": "QA Qlik Studio Colanta - scripts",
+  "tests": [
+    {
+      "id": "QA01",
+      "expected": "Recarga correcta; 2 filas, total 200"
+    },
+    {
+      "id": "QA02",
+      "expected": "Recarga correcta; 3 facturas, 1 sin maestro"
+    },
+    {
+      "id": "QA03",
+      "expected": "Recarga correcta; 2 facturas, costo total 101"
+    },
+    {
+      "id": "QA04",
+      "expected": "Recarga correcta; 3 facturas vigentes, total 410"
+    },
+    {
+      "id": "QA05",
+      "expected": "Recarga fallida intencional; app aparte"
+    }
+  ],
+  "datos": "100% INLINE",
+  "conexiones": "Ninguna",
+  "qvd_store": false
+}

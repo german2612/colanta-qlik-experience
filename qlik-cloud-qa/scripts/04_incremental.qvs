@@ -1,0 +1,43 @@
+// QA04 · Última versión y anulación, enteramente en memoria.
+QA04_Historico:
+LOAD * INLINE [
+FacturaID,VentaNeta,Estado
+F01,100,ACTIVA
+F02,200,ACTIVA
+];
+QA04_Novedades:
+LOAD * INLINE [
+FacturaID,VentaNeta,Estado,Version
+F02,230,ACTIVA,2
+F02,240,ACTIVA,3
+F03,300,ANULADA,1
+F04,70,ACTIVA,1
+];
+QA04_UltimaVersion:
+LOAD FacturaID,Max(Version) AS Version
+RESIDENT QA04_Novedades GROUP BY FacturaID;
+LEFT JOIN (QA04_UltimaVersion)
+LOAD FacturaID,Version,VentaNeta,Estado
+RESIDENT QA04_Novedades;
+QA04_MapActualizadas:
+MAPPING LOAD FacturaID,1 RESIDENT QA04_UltimaVersion;
+QA04_Consolidadas:
+NoConcatenate LOAD FacturaID,VentaNeta,Estado
+RESIDENT QA04_Historico
+WHERE ApplyMap('QA04_MapActualizadas',FacturaID,0)=0;
+CONCATENATE (QA04_Consolidadas)
+LOAD FacturaID,VentaNeta,Estado RESIDENT QA04_UltimaVersion;
+QA04_Activas:
+NoConcatenate LOAD FacturaID,VentaNeta
+RESIDENT QA04_Consolidadas WHERE Estado='ACTIVA';
+QA04_Resumen:
+LOAD Count(FacturaID) AS Filas,Sum(VentaNeta) AS Total
+RESIDENT QA04_Activas;
+LET vQA04_Filas=Peek('Filas',0,'QA04_Resumen');
+LET vQA04_Total=Peek('Total',0,'QA04_Resumen');
+IF $(vQA04_Filas) <> 3 OR $(vQA04_Total) <> 410 THEN
+  Exit Error 'QA04: versiones, anulación o total incorrectos';
+END IF;
+TRACE QA04_OK: F01=100, F02=240, F04=70, F03 anulada;
+DROP TABLE QA04_Historico,QA04_Novedades,QA04_UltimaVersion;
+DROP TABLE QA04_Consolidadas,QA04_Resumen;

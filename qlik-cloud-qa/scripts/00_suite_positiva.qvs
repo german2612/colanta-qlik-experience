@@ -1,0 +1,137 @@
+// ==== 01_smoke_inline.qvs ====
+// QA01 · Carga INLINE y validación de importes. Sin conexiones externas.
+SET ErrorMode=1;
+QA01_Ventas:
+LOAD * INLINE [
+FacturaID,Centro,VentaNeta
+FV101,Bogota,120
+FV102,Costa,80
+];
+QA01_Resumen:
+LOAD Count(FacturaID) AS Filas, Sum(VentaNeta) AS Total
+RESIDENT QA01_Ventas;
+LET vQA01_Filas=Peek('Filas',0,'QA01_Resumen');
+LET vQA01_Total=Peek('Total',0,'QA01_Resumen');
+IF $(vQA01_Filas) <> 2 OR $(vQA01_Total) <> 200 THEN
+  Exit Error 'QA01: suma o cantidad inesperada';
+END IF;
+TRACE QA01_OK: 2 facturas y 200 en ventas;
+DROP TABLE QA01_Resumen;
+
+
+// ==== 02_mapping.qvs ====
+// QA02 · ApplyMap: agregar el atributo sin unir físicamente el maestro.
+QA02_MapProductos:
+MAPPING LOAD * INLINE [
+ProductoID,Producto
+P01,Queso
+P02,Leche
+];
+QA02_Raw:
+LOAD * INLINE [
+FacturaID,ProductoID,VentaNeta
+F01,P01,120
+F02,P02,80
+F03,P99,30
+];
+QA02_Facturas:
+NoConcatenate LOAD FacturaID,ProductoID,VentaNeta,
+  ApplyMap('QA02_MapProductos',ProductoID,'SIN MAESTRO') AS Producto
+RESIDENT QA02_Raw;
+LET vQA02_Filas=NoOfRows('QA02_Facturas');
+QA02_NoEncontrados:
+LOAD FacturaID RESIDENT QA02_Facturas WHERE Producto='SIN MAESTRO';
+LET vQA02_Faltantes=NoOfRows('QA02_NoEncontrados');
+IF $(vQA02_Filas) <> 3 OR $(vQA02_Faltantes) <> 1 THEN
+  Exit Error 'QA02: cardinalidad o mapeo incorrecto';
+END IF;
+TRACE QA02_OK: 3 facturas, 1 sin maestro;
+DROP TABLE QA02_NoEncontrados,QA02_Raw;
+
+
+// ==== 03_intervalmatch.qvs ====
+// QA03 · IntervalMatch extendido: costo vigente con conservación de facturas.
+QA03_Facturas:
+LOAD FacturaID,ProductoID,Date#(FechaTexto,'YYYY-MM-DD') AS FechaFactura
+INLINE [
+FacturaID,ProductoID,FechaTexto
+FJUN,P01,2026-06-15
+FJUL,P01,2026-07-15
+];
+QA03_Costos:
+LOAD ProductoID,Date#(InicioTexto,'YYYY-MM-DD') AS VigDesde,
+  Date#(FinTexto,'YYYY-MM-DD') AS VigHasta,Costo
+INLINE [
+ProductoID,InicioTexto,FinTexto,Costo
+P01,2026-01-01,2026-06-30,48
+P01,2026-07-01,2026-12-31,53
+];
+QA03_Vigencias:
+IntervalMatch (FechaFactura,ProductoID)
+LOAD VigDesde,VigHasta,ProductoID
+RESIDENT QA03_Costos;
+LEFT JOIN (QA03_Vigencias)
+LOAD ProductoID,VigDesde,VigHasta,Costo RESIDENT QA03_Costos;
+LET vQA03_Antes=NoOfRows('QA03_Facturas');
+LEFT JOIN (QA03_Facturas)
+LOAD FechaFactura,ProductoID,Costo RESIDENT QA03_Vigencias;
+LET vQA03_Despues=NoOfRows('QA03_Facturas');
+QA03_SinCosto:
+LOAD FacturaID RESIDENT QA03_Facturas WHERE IsNull(Costo);
+LET vQA03_SinCosto=NoOfRows('QA03_SinCosto');
+QA03_Resumen:
+LOAD Count(FacturaID) AS Filas,Sum(Costo) AS TotalCosto
+RESIDENT QA03_Facturas;
+LET vQA03_TotalCosto=Peek('TotalCosto',0,'QA03_Resumen');
+IF $(vQA03_Antes) <> 2 OR $(vQA03_Despues) <> 2 OR
+   $(vQA03_SinCosto) <> 0 OR $(vQA03_TotalCosto) <> 101 THEN
+  Exit Error 'QA03: vigencia ausente, duplicada o costo incorrecto';
+END IF;
+TRACE QA03_OK: 2 facturas, costo total 101;
+DROP TABLE QA03_SinCosto,QA03_Resumen,QA03_Vigencias,QA03_Costos;
+
+
+// ==== 04_incremental.qvs ====
+// QA04 · Última versión y anulación, enteramente en memoria.
+QA04_Historico:
+LOAD * INLINE [
+FacturaID,VentaNeta,Estado
+F01,100,ACTIVA
+F02,200,ACTIVA
+];
+QA04_Novedades:
+LOAD * INLINE [
+FacturaID,VentaNeta,Estado,Version
+F02,230,ACTIVA,2
+F02,240,ACTIVA,3
+F03,300,ANULADA,1
+F04,70,ACTIVA,1
+];
+QA04_UltimaVersion:
+LOAD FacturaID,Max(Version) AS Version
+RESIDENT QA04_Novedades GROUP BY FacturaID;
+LEFT JOIN (QA04_UltimaVersion)
+LOAD FacturaID,Version,VentaNeta,Estado
+RESIDENT QA04_Novedades;
+QA04_MapActualizadas:
+MAPPING LOAD FacturaID,1 RESIDENT QA04_UltimaVersion;
+QA04_Consolidadas:
+NoConcatenate LOAD FacturaID,VentaNeta,Estado
+RESIDENT QA04_Historico
+WHERE ApplyMap('QA04_MapActualizadas',FacturaID,0)=0;
+CONCATENATE (QA04_Consolidadas)
+LOAD FacturaID,VentaNeta,Estado RESIDENT QA04_UltimaVersion;
+QA04_Activas:
+NoConcatenate LOAD FacturaID,VentaNeta
+RESIDENT QA04_Consolidadas WHERE Estado='ACTIVA';
+QA04_Resumen:
+LOAD Count(FacturaID) AS Filas,Sum(VentaNeta) AS Total
+RESIDENT QA04_Activas;
+LET vQA04_Filas=Peek('Filas',0,'QA04_Resumen');
+LET vQA04_Total=Peek('Total',0,'QA04_Resumen');
+IF $(vQA04_Filas) <> 3 OR $(vQA04_Total) <> 410 THEN
+  Exit Error 'QA04: versiones, anulación o total incorrectos';
+END IF;
+TRACE QA04_OK: F01=100, F02=240, F04=70, F03 anulada;
+DROP TABLE QA04_Historico,QA04_Novedades,QA04_UltimaVersion;
+DROP TABLE QA04_Consolidadas,QA04_Resumen;

@@ -1,0 +1,18 @@
+// QA01 · Carga INLINE y validación de importes. Sin conexiones externas.
+SET ErrorMode=1;
+QA01_Ventas:
+LOAD * INLINE [
+FacturaID,Centro,VentaNeta
+FV101,Bogota,120
+FV102,Costa,80
+];
+QA01_Resumen:
+LOAD Count(FacturaID) AS Filas, Sum(VentaNeta) AS Total
+RESIDENT QA01_Ventas;
+LET vQA01_Filas=Peek('Filas',0,'QA01_Resumen');
+LET vQA01_Total=Peek('Total',0,'QA01_Resumen');
+IF $(vQA01_Filas) <> 2 OR $(vQA01_Total) <> 200 THEN
+  Exit Error 'QA01: suma o cantidad inesperada';
+END IF;
+TRACE QA01_OK: 2 facturas y 200 en ventas;
+DROP TABLE QA01_Resumen;
