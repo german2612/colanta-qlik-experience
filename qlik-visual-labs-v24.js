@@ -37,7 +37,7 @@ function integrity(scene,mode,index){
   pair(mode,risk,solution);
 }
 function bars(items,kind="values",threshold=80){
- const max=Math.max(1,...items.map(x=>x.value??x.rate));
+ const max=kind==="values"?Math.max(1,...items.map(x=>x.value??x.rate)):100;
  return '<div class="q24-bars">'+items.map((x,i)=>{
  const v=x.value??x.rate,pct=Math.max(1,Math.min(100,v/max*100));
  const className=kind==="semantic"?(v<threshold?"below":"above"):"category"+i%4;
