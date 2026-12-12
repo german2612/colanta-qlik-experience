@@ -1,5 +1,16 @@
 # Qlik Studio · Colanta
 
+## Rediseño del ejercicio DAR · versión 25.1 (12/12/2026)
+
+Se corrigió **Visualización → 05. DAR: navegar según necesidad**. En Riesgos, la antigua cuadrícula de títulos vacíos fue sustituida por una hoja comercial con datos sintéticos, filtros, cuatro KPI, tendencia de ventas, cumplimiento y ventas por familia, clientes, devoluciones y tabla de facturas. Todos los objetos tienen cifras y contenido visible, para mostrar realmente cómo una hoja sobrecargada dificulta encontrar la causa de un incumplimiento.
+
+En Propuesta, la opción **Resumen** prioriza solo ventas netas, presupuesto y cumplimiento, con una pregunta que lleva a **Análisis** por familia. La opción **Detalle** conserva la tabla de facturas del caso. Los controles **Riesgos, Propuesta, Comparar**, y **Resumen, Análisis, Detalle** siguen funcionando igual.
+
+Los datos del ejemplo corresponden al período **julio–diciembre de 2026**: las ventas mensuales de 268, 294, 310, 329, 337 y 352 millones suman $1.890 millones, utilizados en el KPI de ventas del semestre. El presupuesto de práctica es de $2.450 millones (cumplimiento aproximado del 77 %). Las cifras son didácticas y no proceden del ERP real.
+
+La vista utiliza `qlik-dar-v25.js` y `qlik-dar-v25.css`, cargados después de los componentes visuales anteriores para no cambiar los otros 35 fundamentos. No se modificaron exámenes, resultados, usuarios ni tablas de Neon. El punto de recuperación de la versión 20.0 continúa disponible.
+
+
 ## Fundamentos centrados en capacidades nativas de Qlik Sense · versión 24.0 (12/12/2026)
 
 Se reemplazaron cuatro ejercicios de **Comprender** y se revisaron siete descripciones conceptuales para eliminar ejemplos que duplicaban funcionalidades nativas o no representaban correctamente a Qlik Sense.
