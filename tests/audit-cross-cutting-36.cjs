@@ -71,12 +71,14 @@ async function main(){
       if(data.componentHeight>1500)alerts.push({id,size,issue:'Laboratorio alto',detail:data.componentHeight});
       if(data.clippedText.length)alerts.push({id,size,issue:'Texto oculto sin solución visible',detail:data.clippedText});
       if(data.imagesWithoutName)alerts.push({id,size,issue:'SVG sin nombre accesible',detail:data.imagesWithoutName});
-      if(viewport.width===1366&&['3.1','6.1','6.2','6.3','6.4','6.5','6.6'].includes(id)){
-        await page.locator(selector).screenshot({path:path.join(out,id.replace('.','-')+'-desktop.png'),timeout:30000});
-      }
-      if(viewport.width===390&&['2.4','3.1','6.1','6.5','6.6'].includes(id)){
-        await page.locator(selector).screenshot({path:path.join(out,id.replace('.','-')+'-mobile.png'),timeout:30000});
-      }
+      const mostChanged=['3.1','3.2','3.3','3.4','3.6','4.5','5.5','6.1','6.2','6.4','6.5','6.6'];
+      const screenshot=(viewport.width===1366&&mostChanged.includes(id))?'portatil':
+        (viewport.width===390&&['2.4','3.1','3.4','3.6','4.5','6.1','6.4','6.5','6.6'].includes(id))?'movil':
+        (viewport.width===768&&['3.2','3.3','5.5','6.4'].includes(id))?'tableta':
+        (viewport.width===1920&&['6.1','6.6'].includes(id))?'proyector':null;
+      if(screenshot)await page.locator(selector).screenshot({
+        path:path.join(out,id.replace('.','-')+'-'+screenshot+'.png'),timeout:30000
+      });
     }
   }
   const report={viewport:size,cases:viewportRows.length,overflowCases:viewportRows.filter(x=>x.pageOverflow>4||x.labOverflow>4).map(x=>x.id),
