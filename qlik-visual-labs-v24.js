@@ -99,18 +99,19 @@ function plot(months,combo){
 
 function chartChoice(scene,mode,index){
  const q=scene.questions[index],months=scene.months;
- const wrong=index===0?pie(scene.centers):
+ const native=window.COLANTA_QLIK_NATIVE_LABS;
+ const wrong=native?native.chart("risk",index):index===0?pie(scene.centers):
  index===1?pie(months.map(x=>({name:x.name,value:x.sales}))):
  bars(months.map(x=>({name:x.name,value:x.sales})));
- const correct=index===0?'<div class="q28-rank-bars">'+bars(scene.centers)+'</div>':plot(months,index===2);
- const riskTitle=["Gráfico circular: cuesta comparar centros","Gráfico circular: no muestra la evolución","Barras simples: mezclan dos medidas"][index];
- const goodTitle=["Barras horizontales: comparación clara","Gráfico de líneas: evolución mensual","Gráfico combinado: ventas y margen"][index];
+ const correct=native?native.chart("good",index):index===0?'<div class="q28-rank-bars">'+bars(scene.centers)+'</div>':plot(months,index===2);
+ const riskTitle=["Gráfico circular: cuesta comparar centros","Gráfico circular: no muestra la evolución","Barras simples: falta el margen"][index];
+ const goodTitle=["Barras ordenadas por ventas","Gráfico de líneas: evolución mensual","Gráfico combinado: ventas y margen"][index];
  const risk=panel(false,riskTitle,wrong,
-  ["Resulta difícil ordenar los centros de mayor a menor venta.","Los sectores no permiten seguir la tendencia de julio a diciembre.","Las ventas se miden en millones y el margen en porcentaje. Una escala única no sirve para ambos."][index]);
+  ["Resulta difícil ordenar los centros de mayor a menor venta.","Los sectores no permiten seguir la tendencia de julio a diciembre.","Las barras muestran las ventas, pero no permiten consultar el margen de cada mes."][index]);
  const sol=panel(true,goodTitle,
   correct+'<div class="q24-properties">'+
-  '<p><span>Dimensión</span><code>'+e(q.dimension)+'</code></p>'+
-  '<p><span>Medida</span><code>'+e(q.measure)+'</code></p></div>',
+  '<p><span>Dimensión</span><code>'+e(native&&index?'MesNum':q.dimension)+'</code></p>'+
+  '<p><span>Medida</span><code>'+e(native&&index===2?"Sum(VentaNeta) y 100*Sum(MargenValor)/Sum(VentaNeta)":q.measure)+'</code></p></div>',
   ["Las barras permiten ordenar y comparar los centros.","La línea permite reconocer aumentos y caídas de las ventas mensuales.","El gráfico combinado distingue las unidades de ventas y margen; verifica las escalas en sus propiedades."][index]);
  return controls("Selecciona la pregunta comercial",scene.questions.map((x,i)=>button(x.label,i,index)))+pair(mode,risk,sol);
 }
@@ -118,6 +119,12 @@ function alternate(scene,mode,index){
  const a=Math.floor(index/4)%4,b=index%4,centers=scene.centers,ca=centers[a],cb=centers[b],difference=ca.sales-cb.sales;
  const opts='<div class="q24-dual">'+controls("Filtro del estado Grupo_A",centers.map((x,i)=>button(x.name,i*4+b,index)))+
  controls("Filtro del estado Grupo_B",centers.map((x,i)=>button(x.name,a*4+i,index)))+'</div>';
+ const native=window.COLANTA_QLIK_NATIVE_LABS;
+ if(native){
+  const kpi=(n,label)=>'<div><strong>'+e(label)+' · '+e(centers[n].name)+'</strong>'+native.chart('centers',n,164)+'</div>';
+  return opts+pair(mode,panel(false,'Ambos indicadores siguen al grupo A',native.row(kpi(a,'A'),kpi(a,'B')),'Cambia B y observa que el segundo indicador sigue mostrando A.'),
+   panel(true,'Comparación independiente',native.row(kpi(a,'A'),kpi(b,'B'))+code('Expresión con estados alternos · A',scene.expressions[0])+code('Expresión con estados alternos · B',scene.expressions[1]),'Los botones eligen KPI de Qlik por centro. Las expresiones muestran cómo reproducir esta comparación con estados alternos.'));
+ }
  const risk=panel(false,"Dos KPI que dependen de la selección global",
  '<div class="q24-state-cards"><div><small>KPI 1</small><b>'+f(ca.sales)+' M</b><span>'+e(ca.name)+'</span></div>'+
  '<div><small>KPI 2</small><b>'+f(ca.sales)+' M</b><span>'+e(ca.name)+'</span></div></div>'+
@@ -132,6 +139,13 @@ function alternate(scene,mode,index){
  return opts+pair(mode,risk,good);
 }
 function colored(scene,mode,index){
+ const native=window.COLANTA_QLIK_NATIVE_LABS;
+ if(native){
+  const levels=[90,100],t=levels[index];
+  return controls('Elige el umbral de alerta comercial',levels.map((x,i)=>button('Menor que '+x+' %',i,index)))+
+  pair(mode,panel(false,'Colores por dimensión',native.chart('colors',0),'Cada color identifica un centro. ¿Cuáles están por debajo del objetivo?'),
+  panel(true,'Color por expresión',native.chart('colors',1+index)+code('Color por expresión','If(100*Sum(VentaNeta)/Sum(Presupuesto)<'+t+', RGB(187,73,61), RGB(28,133,95))'),'Rojo por debajo del '+t+' %. Verde desde el '+t+' %.'));
+ }
  const t=scene.thresholds[index];
  const before=panel(false,"Colores por dimensión",
  bars(scene.centers,"dimension",t)+

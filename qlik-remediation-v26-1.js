@@ -247,6 +247,12 @@ function responsive(n,mode){
   '<li>Prueba la hoja desde un móvil real: legibilidad, filtros, orden y acceso al detalle.</li></ol>'+
   '<p class="q29-official-help"><a href="https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Sheets/changing-sheet-layout.htm" target="_blank" rel="noopener noreferrer">Documentación oficial: configurar el diseño de la hoja Qlik Cloud</a></p>'+
   '</div></details>';
+ const native=window.COLANTA_QLIK_NATIVE_LABS;
+ if(native){
+  const trend=native.chart('summary',2,285),families=native.chart('analysis',0,285);
+  const content=n===0?native.metrics()+native.row(trend,families):n===1?native.metrics()+trend+families:native.chart('summary',0,142)+trend+'<details><summary>Ver cumplimiento y detalle</summary>'+native.chart('summary',1,142)+families+'</details>';
+  return pair(mode,risk,'<div style="width:100%;max-width:'+ [1280,780,370][n]+'px;margin:auto;min-width:0">'+content+'</div>'+note(['Escritorio · compara tendencia y familias.','Portátil · revisa la tendencia antes del detalle.','Móvil · despliega el detalle cuando lo necesites.'][n])+guide);
+ }
  return pair(mode,risk,'<div class="q27-responsive-stage">'+sheet+'</div>'+recommendation+guide);
 }
 

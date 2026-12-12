@@ -135,6 +135,12 @@
    if(kind==="dar"){
      const d=scene.dar;const current=Math.min(choice,2);const tabs=["Resumen","Análisis","Detalle"];
      const opts='<div class="q22-control-question">Recorre las tres vistas del análisis</div><div class="q22-options">'+tabs.map((x,i)=>selected(x,i,current)).join("")+'</div>';
+     const n=window.COLANTA_QLIK_NATIVE_LABS;
+     if(n){
+       const crowded=n.row(n.chart('analysis',0,220),n.chart('summary',2,220),n.chart('budget',1,220),n.chart('detail',0,220));
+       const detail=[()=>n.chart('budget',0),()=>n.chart('analysis',0),()=>n.chart('detail',0,410)][current]();
+       return opts+show(mode,panel('Todo mezclado en una hoja',crowded,false,'¿Dónde empezarías para revisar las ventas?'),panel(tabs[current],detail,true,['Identifica un centro por debajo de la meta.','Compara las ventas por familia.','Verifica los valores por familia y centro.'][current]));
+     }
      const before=panel("Todo mezclado en una hoja",
        '<div class="q22-overload">'+["Ventas","Presupuesto","Cumplimiento","Familias","Clientes","Facturas","Productos","Devoluciones","Detalle","Variación"].map(x=>'<span>'+escape(x)+'</span>').join("")+'</div>',false,
        "Hay información, pero encontrar la causa requiere recorrer demasiados objetos.");

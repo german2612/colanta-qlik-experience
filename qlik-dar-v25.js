@@ -77,7 +77,7 @@
  }
  function render(scene,mode,choice,helpers){
    const html=previous.render(scene,mode,choice,helpers);
-   if(scene?.variant!=="dar")return html;
+   if(window.COLANTA_QLIK_NATIVE_LABS||scene?.variant!=="dar")return html;
    const crowded=overloaded(scene.dar,choice);
    const narrow=window.matchMedia?.('(max-width:650px)')?.matches||false;
    const risk=narrow?'<details class="q29-dar-collapsible"><summary>Explorar hoja sobrecargada · mostrar todos los objetos</summary>'+crowded+'</details>':crowded;

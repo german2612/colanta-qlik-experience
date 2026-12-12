@@ -240,6 +240,12 @@ const months=[9,10,11,12];
 const monthLabels=["octubre","noviembre","diciembre"];
 function temporal(choice,mode){
  const ci=Math.floor(choice/3),mi=choice%3+1,r=salesByCenter[ci];
+ const native=window.COLANTA_QLIK_NATIVE_LABS;
+ if(native){
+  const exp=(month,field)=>"Sum({1<Centro={'"+r.name+"'}, MesNum={"+month+"}>} "+field+")";
+  const expressions='<details class="q27-detail"><summary>Ver expresiones para Qlik Sense</summary>'+pre('Mes anterior',exp(months[mi-1],'VentaNeta'))+pre('Mes actual',exp(months[mi],'VentaNeta'))+pre('Presupuesto',exp(months[mi],'Presupuesto'))+'</details>';
+  return pair(mode,'',native.chart('months',choice)+note('Compara las ventas de '+r.name+' de '+monthLabels[mi-1]+' con el mes anterior y con su presupuesto. El conjunto {1} fija el escenario de los botones.')+expressions);
+ }
  const current=r.sales[mi],old=r.sales[mi-1],budget=r.budget[mi];
  const variation=current-old,pct=old?variation/old*100:0;
  // Expresiones de gráfico Qlik (no script de carga): incluir Centro hace que

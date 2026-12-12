@@ -216,6 +216,7 @@ function salesDataset(){
  return sales.filter(r=>(state.edits.region==="Todos"||surfaces[r.region]===state.edits.region)&&(state.edits.family==="Todas"||groups[r.family]===state.edits.family));
 }
 function dashboard(guided=false,overview=false){
+ if(window.COLANTA_QLIK_NATIVE_LABS)return window.COLANTA_QLIK_NATIVE_LABS.dashboard(guided);
  const all=salesDataset();
  const sum=all.reduce((t,r)=>({value:t.value+r.value,budget:t.budget+r.budget}),{value:0,budget:0});
  const byRegion=surfaces.map((name,i)=>{
@@ -429,7 +430,7 @@ function updatedConceptLibrary(){
  <section class="qs-understand-card qs-understand-card--example" aria-labelledby="qs-understand-heading-example">
  ${codeWorkshop()}
  </section>
- ${window.COLANTA_QLIK_NATIVE_LABS?.render(state.unit,state.selectedConcept)||""}
+
  ${officialDocs()}
  </article>
  </div>`;

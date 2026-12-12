@@ -18,21 +18,18 @@ function init(){
 
  document.head.appendChild(tag);
 }
-function render(module,foundation){
- const key=(Number(module)+1)+"."+(Number(foundation)+1),c=catalog[key];
- if(!c)return "";
- const sheetUrl=host+"/sense/app/"+c.app+"/sheet/"+c.sheet+"/state/analysis";
- const oauth=/^[\w.~-]{8,200}$/.test(window.COLANTA_QLIK_EMBED_CONFIG?.clientId||"");
- if(oauth)init();
- const linked=c.objects.map((obj,i)=>oauth?
-   '<div class="q30-object"><qlik-embed ui="analytics/chart" app-id="'+c.app+'" object-id="'+obj+'"></qlik-embed></div>':
-   '<a class="q30-open-object" target="_blank" rel="noopener noreferrer" href="'+e(sheetUrl)+'">Abrir gráfico Qlik '+(i+1)+' ↗</a>').join("");
- const others=(c.others||[]).map(([name,id])=>'<a href="'+e(host+"/sense/app/"+c.app+"/sheet/"+id+"/state/analysis")+'" target="_blank" rel="noopener noreferrer">Abrir '+e(name)+' ↗</a>').join("");
- return '<section class="q30-native-card" aria-label="Laboratorio nativo Qlik Cloud">'+
-  '<div class="q30-native-top"><span class="q30-native-icon" aria-hidden="true">Q</span><div>'+
-  '<span class="q30-native-eyebrow">LABORATORIO REAL · QLIK CLOUD</span><h3>'+e(c.title)+'</h3><p>'+e(c.description)+'</p></div></div>'+
-  (oauth?'<div class="q30-embed-grid">'+linked+'</div>':'<p class="q30-embed-note">La conexión integrada está pendiente para esta sesión. Los enlaces externos requieren acceso propio a Qlik Cloud.</p><div class="q30-links">'+linked+'</div>')+
-  '<div class="q30-actions"><a href="'+e(sheetUrl)+'" target="_blank" rel="noopener noreferrer">Abrir hoja Qlik completa ↗</a>'+others+'</div></section>';
+const sources={"risk":["bee23ea0-7a66-4b18-b372-f3600057c21a","55a0b933-81fb-49e0-a239-52e397a9774e","f492d199-095d-4c9a-8a2f-4d4cff85daa6"],"good":["95b3d21e-f4cd-4627-bf37-256b65f9f568","fa3f50cb-2ce0-44f7-90d7-0ccae8806b1f","a147e0b7-06c5-4055-a3ba-a8101ed9a400"],"colors":["7fb71ca0-a159-4810-bbe1-798c203aee50","4253fb1e-a781-4a51-84e2-442d9d04b802","ad2b364c-08b9-483f-8392-994828225af5"],"centers":["5011ce02-6f42-48ae-a7ed-372049857070","4fb5108c-5fdb-49e9-8b98-0e818efba4c7","139fc5da-102d-4279-842b-cf03839b8e43","8ebefbe6-e1a7-4e73-820c-f67104a242da"],"months":["3e6dcfc7-f2ea-4242-81c9-af68ad658aa2","058b56e7-4cfd-4701-970c-706459408718","95781f55-ad19-4ce2-ad6a-f2218bc32a44","120fd831-2e20-47e5-a213-4ceee04c33c3","21d4e90e-4061-4d50-a874-582ed1956d85","b3d28c50-dd78-40dc-8e09-ba68ee467a58","7d77dea1-c480-49de-9c4e-b0d1de5ee83b","51e41763-f8a1-4c15-88b4-a751bae60160","a040416f-92b3-495f-88d2-7b03424e16a6","3d159023-d658-447e-85ad-b64b9359ff95","a123d0ba-d25c-40b1-b71f-7886094e3f10","78fa4aed-9588-44e6-92a9-7caf86c3f0cf"],"summary":["c249a733-2aa3-461e-b160-cee7644fb72d","c7f87c08-d564-460b-af07-bd91b34f2b44","8342b67b-df82-4939-aea1-0f038dc4ce75","b3ae1642-88b1-448c-a841-a194f4dc8179"],"analysis":["6fff8633-4cef-480b-9a0d-88ed256759e5","47503402-b3e5-4ee6-bcef-1a3284d60098","50f20b6b-9d71-4eb9-bea8-a75d3ab57826","698c714a-1bbe-4c24-b642-570ce8e3a87b"],"detail":["ae69edce-cab8-469b-9f7e-191039f9380d","dbda943c-28db-4ea9-9a1a-6ba7ec1a5dfd","8866fb01-569e-4449-87d4-9580cd80be69"],"budget":["afcd6b7d-69b0-4a63-9768-8e4f06bbb120","b96d1cf2-dd3f-4902-a4cb-f813401bcf86","ac2838de-2993-4c5f-903b-d3d0fb6019c2","b3d461a0-bcfb-4623-8186-62aa9efacc0c"]};
+function chart(group,index,height=344){
+ const id=sources[group]?.[index];
+ if(!id)throw Error('Objeto de Qlik sin configurar');
+ if(!window.COLANTA_QLIK_EMBED_CONFIG?.clientId)return '<p role="status">Este gráfico requiere una sesión de participante vinculada a Qlik.</p>';
+ init();
+ return '<div style="min-width:0;width:100%;height:'+height+'px;max-width:100%;background:white;overflow:hidden;border-radius:10px"><qlik-embed style="display:block;width:100%;height:100%" ui="analytics/chart" app-id="'+catalog['6.1'].app+'" object-id="'+id+'"></qlik-embed></div>';
 }
-window.COLANTA_QLIK_NATIVE_LABS={render,init,catalog};
+const row=(...views)=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;min-width:0">'+views.join('')+'</div>';
+const metrics=()=>row(chart('summary',0,152),chart('summary',1,152));
+function dashboard(guided){
+ return '<div class="qs-dashboard '+(guided?'qs-dashboard-good':'qs-dashboard-bad')+'">'+metrics()+chart(guided?'budget':'analysis',guided?0:2)+'</div>';
+}
+window.COLANTA_QLIK_NATIVE_LABS={init,catalog,chart,row,metrics,dashboard};
 })();
