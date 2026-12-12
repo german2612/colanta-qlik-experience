@@ -4,6 +4,21 @@ export default async function handler(req,res){
  try{
   const admin=await requireUser(req,res,true);if(!admin)return;
   const db=sql();
+  if(req.method==='GET'&&req.query?.check==='qlik'){
+    const {qlikSession}=await import('../../lib/qlik-session.js');
+    const rows=await db.query("select app_user_id,qlik_user_id from qlik_participant_links where verified_at is not null order by app_user_id limit 2");
+    const results=[];
+    for(const row of rows){
+      const [code,body]=await qlikSession({headers:{origin:'https://colanta-qlik-experience-k1eq.vercel.app','x-qlik-session':'1'},query:{qlik:'token'}},null,{id:row.app_user_id,role:'participant'},db,(_,code,data)=>[code,data]);
+      if(!body?.access_token){results.push({code,ok:false});continue}
+      const read=async path=>fetch('https://preventagpstrategy.us.qlikcloud.com/api/v1/'+path,{headers:{Authorization:'Bearer '+body.access_token},redirect:'error',signal:AbortSignal.timeout(5000)});
+      const who=await read('users/me');
+      const match=who.ok&&(await who.json()).id===row.qlik_user_id;
+      const apps=match?await Promise.all(['8fe6a5cd-7fe0-41fb-83b3-4cde35911413','1c1c8f46-dd6b-46a8-b2fa-4ca6a554c881'].map(async id=>(await read('apps/'+id)).status)):[];
+      results.push({code,match,apps});
+    }
+    return json(res,200,{results});
+  }
   if(req.method==='GET'){
     const users=await db.query('SELECT id,username,display_name,role,is_active,created_at,last_login_at FROM app_users ORDER BY created_at');
     return json(res,200,{users});
