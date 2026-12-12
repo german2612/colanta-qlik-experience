@@ -76,7 +76,7 @@ const linkData=[
 function link(choice,mode){
  const keys=[["P01","C01","2026-12-10"],["P02","C01","2026-12-10"]];
  const old=table(["Hecho","ProductoID","CentroID","Fecha","Importe"],linkData.map((r,i)=>[i<2?"Ventas":"Devoluciones",...r.slice(1)]))+
- note("Tres nombres compartidos entre hechos provocan asociaciones múltiples. Si se hace JOIN por producto-centro-fecha, la cantidad de filas dependerá de sus coincidencias.");
+ note("Si ventas y devoluciones comparten varios campos, revisa cómo los asocia Qlik. Un JOIN puede duplicar importes si no respetas las claves y el nivel de detalle.");
  const script=[
  "%LinkKey = Hash128(ProductoID, CentroID, Fecha)",
  "FactVentas: %LinkKey, FacturaID, VentaNeta",
@@ -84,12 +84,12 @@ function link(choice,mode){
  "LinkDimensiones: %LinkKey, ProductoID, CentroID, Fecha"
  ].join("\n");
  const newData=choice===2?
- note("Alternativa: una tabla de hechos concatenada con TipoMovimiento y medidas normalizadas. Evaluar si es más simple cuando los granos y atributos son compatibles.")+
+ note("También puedes concatenar los movimientos e identificar cada tipo con TipoMovimiento. Evalúa esta opción si ventas y devoluciones tienen el mismo nivel de detalle.")+
  table(["TipoMovimiento","Documento","Importe"],[["VENTA","FV-01","120.000"],["VENTA","FV-02","180.000"],["DEVOLUCIÓN","NC-01","-20.000"]]):
  stats([["FactVentas","2 registros"],["FactDevoluciones","1 registro"],["LinkDimensiones","2 claves distintas"],["Neto conciliado","$280.000"]])+
  table(["%LinkKey","ProductoID","CentroID","Fecha"],keys.map((x,i)=>["K"+(i+1),...x]))+
  pre("Esquema conceptual Qlik (no script ejecutable)",script)+
- note("Ambos hechos guardan únicamente %LinkKey como campo asociativo común con la tabla de enlace. No deben conservar además los tres campos compartidos duplicando rutas.");
+ note("Las dos tablas de hechos se conectan a la tabla de enlace mediante %LinkKey. Evita dejar otros campos compartidos que creen rutas de asociación adicionales.");
  return pair(mode,old,newData);
 }
 function associative(choice,mode){
@@ -106,33 +106,47 @@ function associative(choice,mode){
  table(["Centro","Familia","Producto","Venta"],tx)+note("Antes de interpretar una exclusión, revisa qué combinaciones de valores existen realmente."),
  stats([["Selección",selected.join(" / ")],["Registros asociados",String(match.length)],["Venta asociada","$"+fmt(match.reduce((n,r)=>n+r[3],0))+" mil"]])+
  table(["Estado","Valores"],[["Seleccionado",selected.join(" / ")],["Posibles",possible.join(", ")||"Ninguno"],["Excluidos del resultado",excluded.join(", ")||"Ninguno"]])+
- note(choice===1?"No hay ventas de Quesos para Bogotá en este conjunto. No implica que se hayan perdido registros.":choice===3?"P99 requiere verificar si existe en hechos o en el catálogo; ninguna fila ilustrativa contiene ese código.":"Los estados dependen de las filas del modelo y las selecciones. Qlik no elimina datos por mostrarlos excluidos."));
+ note(choice===1?"En estos datos, Bogotá no tiene ventas de Quesos. Que esa combinación esté excluida no significa que se hayan borrado registros.":choice===3?"P99 requiere verificar si existe en hechos o en el catálogo; ninguna fila ilustrativa contiene ese código.":"Qlik muestra qué valores están asociados a tu selección. Un valor excluido no desaparece de la tabla por ese motivo."));
 }
 const qvs=[
- ["00_Parametros.qvs","SET vAmbiente = 'QA';\nSET vLibQVD = 'QVD_QA';","Selecciona parámetros aprobados para DEV, QA o PROD. Evita rutas hardcodeadas en reglas de negocio."],
- ["01_Conexion.qvs","LIB CONNECT TO 'ERP_LECTURA_QA';","La conexión se administra por entorno y con permisos; nunca incluyas contraseñas en QVS."],
- ["02_Extraccion.qvs","FacturasRaw:\nSQL SELECT\n    FacturaID,\n    FechaModificacion,\n    Importe,\n    Estado\nFROM dbo.Facturas;","La extracción registra el corte y campos necesarios; la consulta SQL depende de la conexión activa."],
- ["03_Transformacion.qvs","FactVentas:\nNoConcatenate LOAD\n    FacturaID,\n    FechaModificacion,\n    Importe AS VentaNeta\nRESIDENT FacturasRaw\nWHERE Estado = 'ACTIVA';\n\nDROP TABLE FacturasRaw;","La regla de negocio vive en un único archivo y se comparte entre entornos."],
- ["04_Controles.qvs","LET vFilas = NoOfRows('FactVentas');\nTRACE Filas para revisión: $(vFilas);\n// Validar claves e importes antes de STORE.","TRACE no sustituye una prueba de integridad. Define el resultado de no publicación para la tarea."],
- ["05_Publicacion.qvs","STORE FactVentas INTO\n    [lib://QVD_QA/FactVentas.qvd] (qvd);\n\nDROP TABLE FactVentas;","Publica solo un conjunto que pasó los controles; la promoción de cortes depende de la orquestación."]
+ ["00_Parametros.qvs","SET vAmbiente = 'QA';\nSET vLibQVD = 'QVD_QA';","Define el ambiente y las rutas en un único lugar. Así no tienes que editar las reglas al pasar de DEV a QA o PROD."],
+ ["01_Conexion.qvs","LIB CONNECT TO 'ERP_LECTURA_QA';","Usa una conexión autorizada para cada ambiente. No guardes contraseñas dentro del archivo QVS."],
+ ["02_Extraccion.qvs","FacturasRaw:\nSQL SELECT\n    FacturaID,\n    FechaModificacion,\n    Importe,\n    Estado\nFROM dbo.Facturas;","Consulta los campos que realmente necesitas y deja claro de dónde provienen. El corte debe controlarse en la carga."],
+ ["03_Transformacion.qvs","FactVentas:\nNoConcatenate LOAD\n    FacturaID,\n    FechaModificacion,\n    Importe AS VentaNeta\nRESIDENT FacturasRaw\nWHERE Estado = 'ACTIVA';\n\nDROP TABLE FacturasRaw;","Aquí se aplican las reglas de ventas. Mantenerlas separadas evita repetir el mismo cambio en varias aplicaciones."],
+ ["04_Controles.qvs","LET vFilas = NoOfRows('FactVentas');\nTRACE Filas para revisión: $(vFilas);\n// Validar claves e importes antes de STORE.","Este archivo comprueba la calidad antes de publicar. Un TRACE informa, pero no sustituye un control que bloquee datos incorrectos."],
+ ["05_Publicacion.qvs","STORE FactVentas INTO\n    [lib://QVD_QA/FactVentas.qvd] (qvd);\n\nDROP TABLE FactVentas;","Guarda el QVD solo cuando haya pasado los controles. La tarea de recarga debe coordinar cuándo se publica el corte."]
 ];
 function modular(choice,mode){
  const item=qvs[choice];
  const main=qvs.map(x=>"$(Must_Include=lib://Scripts_Colanta/"+x[0]+");").join("\n");
- return pair(mode,
- pre("Carga monolítica · ejemplo de riesgo","// Conexión, variables, extracción y reglas\n// agrupadas en un único script de cientos de líneas.\nLIB CONNECT TO 'ERP_PRODUCCION';\n// Modificar el entorno obliga a editar reglas.")+
- note("Un mismo cambio debe repetirse en varias aplicaciones; conexiones y lógica de negocio se mezclan."),
- stats([["Archivo seleccionado",item[0]],["Responsabilidad",item[2]]])+pre(item[0],item[1])+pre("Script principal (estructura didáctica)",main)+note("Must_Include requiere que los archivos existan en una conexión válida para la edición de Qlik. La ruta exacta y las conexiones son ilustrativas."));
+ const overview='<div class="q28-qvs-overview"><div><span>ARCHIVO SELECCIONADO</span><h4>'+esc(item[0])+'</h4></div><div><span>PARA QUÉ SIRVE</span><p>'+esc(item[2])+'</p></div></div>';
+ const extras='<details class="q27-detail q28-qvs-main"><summary>Ver cómo se conectan los 6 archivos QVS</summary><div class="q27-detail-body">'+
+ pre("Script principal · orden de inclusión",main)+
+ note("El script principal incluye los archivos en orden. Las rutas y conexiones son ilustrativas: adáptalas a tu entorno Qlik.")+'</div></details>';
+ const before=pre("Script monolítico · ejemplo de riesgo","// Conexiones, reglas y publicación en un solo script.\nLIB CONNECT TO 'ERP_PRODUCCION';\n// Cambiar el ambiente obliga a editar código de negocio.")+
+  note("Con todas las reglas en un solo archivo, cuesta reutilizarlas y cambiar de ambiente sin cometer errores.");
+ return pair(mode,before,overview+pre(item[0],item[1])+extras);
 }
+
 const operations=[
- {name:"Mapping",before:"LEFT JOIN (FactVentas)\nLOAD ProductoID, NombreProducto\nRESIDENT Productos;",after:"MapaProducto:\nMAPPING LOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;\n\nFactVentas:\nLOAD\n    FacturaID,\n    ProductoID,\n    ApplyMap('MapaProducto', ProductoID, 'Sin clasificar') AS NombreProducto\nRESIDENT FactRaw;",result:"Se agrega un atributo por búsqueda exacta sin unir físicamente el maestro. Se asume una clave única."},
- {name:"KEEP",before:"INNER JOIN (FactVentas)\nLOAD ProductoID\nRESIDENT Productos;",after:"INNER KEEP (FactVentas)\nLOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;",result:"Se restringen registros asociados sin fusionar físicamente las dos tablas; la semántica exacta de KEEP debe revisarse según el modelo."},
- {name:"JOIN",before:"// Intentar asociar cabecera y detalle\n// únicamente mediante dos campos similares.",after:"LEFT JOIN (LineasFactura)\nLOAD\n    FacturaID,\n    FechaFactura,\n    CentroID\nRESIDENT Cabeceras;",result:"Si FacturaID es único en Cabeceras, las líneas conservan su grano. Si no es único, JOIN puede multiplicarlas."},
- {name:"IntervalMatch",before:"LEFT JOIN (Facturas)\nLOAD\n    ProductoID,\n    Costo\nRESIDENT CostosHistoricos;",after:"IntervalMatch (FechaFactura, ProductoID)\nLOAD\n    VigDesde,\n    VigHasta,\n    ProductoID\nRESIDENT CostosHistoricos;",result:"Relaciona fecha con rangos vigentes; después se necesita asociar Costo y comprobar intervalos solapados y huecos."}
+ {name:"Mapping",before:"LEFT JOIN (FactVentas)\nLOAD ProductoID, NombreProducto\nRESIDENT Productos;",after:"MapaProducto:\nMAPPING LOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;\n\nFactVentas:\nLOAD\n    FacturaID,\n    ProductoID,\n    ApplyMap('MapaProducto', ProductoID, 'Sin clasificar') AS NombreProducto\nRESIDENT FactRaw;",result:"Trae el nombre del producto desde ProductoID sin unir el maestro completo a las ventas. Comprueba que el mapa tenga una descripción por producto."},
+ {name:"KEEP",before:"INNER JOIN (FactVentas)\nLOAD ProductoID\nRESIDENT Productos;",after:"INNER KEEP (FactVentas)\nLOAD\n    ProductoID,\n    NombreProducto\nRESIDENT Productos;",result:"KEEP deja las tablas separadas y reduce los registros según sus claves comunes. Revisa qué filas se conservan en cada tabla."},
+ {name:"JOIN",before:"// Intentar asociar cabecera y detalle\n// únicamente mediante dos campos similares.",after:"LEFT JOIN (LineasFactura)\nLOAD\n    FacturaID,\n    FechaFactura,\n    CentroID\nRESIDENT Cabeceras;",result:"Antes de unir, verifica que FacturaID sea único en Cabeceras. Si aparece repetido, una línea podría multiplicarse."},
+ {name:"IntervalMatch",before:"LEFT JOIN (Facturas)\nLOAD\n    ProductoID,\n    Costo\nRESIDENT CostosHistoricos;",after:"IntervalMatch (FechaFactura, ProductoID)\nLOAD\n    VigDesde,\n    VigHasta,\n    ProductoID\nRESIDENT CostosHistoricos;",result:"Busca qué costo estaba vigente en la fecha de cada factura. Después incorpora Costo y comprueba que ninguna fecha tenga dos costos ni se quede sin uno."}
 ];
 function operationsLab(choice,mode){
- const x=operations[choice];return pair(mode,pre("Operación que exige revisión",x.before)+note("Una combinación física no es equivalente a una búsqueda, a una reducción de conjuntos ni a una unión temporal."),pre(x.name+" · patrón orientativo",x.after)+note(x.result));
+ const x=operations[choice];
+ const question=[
+ "Solo necesitas el nombre del producto. ¿Realmente hace falta unir toda la tabla maestra?",
+ "Quieres conservar las tablas separadas, pero limitar las filas a las claves que tienen en común.",
+ "El detalle necesita datos de la cabecera. Primero comprueba que la clave de la cabecera sea única.",
+ "El costo cambia con el tiempo. ¿Cómo encuentras el que estaba vigente cuando se emitió cada factura?"
+ ][choice];
+ return pair(mode,
+  pre("Enfoque por revisar",x.before)+note(question),
+  pre(x.name+" · ejemplo de implementación",x.after)+note(x.result));
 }
+
 function resident(choice,mode){
  const input=table(["ID","FechaTexto","ImporteTexto"],[["F01","2026-10-01","120.00"],["F02","2026-10-02","80.00"]]);
  const preceding="Movimientos:\nLOAD\n    FacturaID,\n    Date(FechaInterpretada) AS Fecha,\n    ValorInterpretado AS Importe\nLOAD\n    FacturaID,\n    Date#(FechaTexto,'YYYY-MM-DD') AS FechaInterpretada,\n    Num#(ImporteTexto,'0.00','.',',') AS ValorInterpretado\nFROM [lib://Datos/Movimientos.csv]\n(txt, utf8, embedded labels, delimiter is ',');";
@@ -147,12 +161,12 @@ function tradeoff(choice,mode){
  ["Cardinalidad elevada","Se materializa una clasificación distinta para muchísimas combinaciones","Revisar granularidad","El precálculo puede aumentar RAM y tiempo de recarga."]
  ][choice];
  const old=pre("Expresión calculada en objeto (conceptual)","=Aggr(\n    Sum(VentaNeta),\n    ClienteID,\n    Periodo\n)")+
- note("Aggr aquí ilustra agregación por grupos; no equivale por sí sola a una clasificación. La necesidad concreta debe definir la expresión final.");
+ note("Aggr permite hacer cálculos por grupos, pero no clasifica clientes por sí solo. La regla depende de la pregunta comercial.");
  const revised=stats([["Condición",data[0]],["Criterio",data[2]]])+
  note(data[1]+" — "+data[3])+
  pre("Preclasificación de ejemplo en script","ClientesClasificados:\nLOAD\n    ClienteID,\n    If(VentaPeriodo >= 1000000, 'Alto', 'Regular') AS Segmento\nRESIDENT VentaClientePeriodo;")+
  table(["Dimensión","En objeto","En script"],[["Recarga","Menos preparación","Más transformación"],["Memoria","Depende de Aggr y modelo","Puede aumentar"],["Selecciones","Adapta el resultado","Solo si la clasificación es estable"],["Latencia","Medir por objeto","Medir por objeto"]])+
- note("No se presentan segundos ni porcentajes de mejora ficticios. Los resultados definitivos requieren benchmark real.");
+ note("No asignamos tiempos de mejora inventados. Para decidir, mide las dos opciones con el mismo volumen de datos y selecciones.");
  return pair(mode,old,revised);
 }
 const standards=[
