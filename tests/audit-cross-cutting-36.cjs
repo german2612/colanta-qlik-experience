@@ -7,7 +7,7 @@ const site='https://colanta-qlik-experience-k1eq.vercel.app/';
 const names=['Arquitectura','Modelo asociativo','Scripts de carga','Rendimiento','Estándares','Visualización'];
 const scores=names.map((name,moduleId)=>({moduleId,attempts:0,bestScore:null,passed:false,name}));
 const catalog={version:'v14',modules:names.map((title,i)=>({title,questions:Array.from({length:10},(_,j)=>({id:'p'+i+'_'+j,topic:'Auditoría de interfaz',stem:'Selecciona una respuesta.',options:['A','B','C','D']}))}))};
-const viewports=[{width:1366,height:768},{width:768,height:1024},{width:390,height:844}];
+const viewports=[{width:1920,height:1080},{width:1440,height:900},{width:1366,height:768},{width:1024,height:768},{width:768,height:1024},{width:390,height:844},{width:360,height:800}];
 const all=[],errors=[],alerts=[];
 const selector=".qs-understand-card--example";
 async function routeMock(page){
