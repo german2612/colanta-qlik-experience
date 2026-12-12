@@ -37,7 +37,7 @@ add(2,1,"Fechas, números y ausencias",
 "Interpretar un texto como fecha o número no equivale a darle formato. Los registros vacíos tampoco equivalen necesariamente a cero.",
 "Aplicar Date() o Num() sin interpretar previamente una cadena puede producir campos nulos o resultados inesperados.",
 "Usar Date#, Timestamp# y Num# para interpretar según máscara, y Date/Num para presentación; controlar rechazos.",
-"Selecciona registros con tipos diferentes y revisa la conversión propuesta.","types",["Fecha de texto","Timestamp de texto","Número con coma","Importe sin informar"]);
+"Selecciona registros con tipos diferentes y revisa la conversión propuesta.","types",["Fecha de texto","Fecha y hora","Número con coma","Importe vacío","Nulo de origen","Importe inválido"]);
 add(2,3,"Controles y resultado de recarga",
 "Un control de calidad debe impedir publicar datos deficientes y comunicar el resultado a la tarea que orquesta consumidores.",
 "Un TRACE o evitar STORE no garantiza que el planificador interprete la ejecución como fallo.",
@@ -104,25 +104,79 @@ function history(n,mode){
  note(active.length===1?"La venta queda asociada a la familia que tenía el producto en esa fecha. Conserva la familia actual por separado si también la necesitas.":"Esta fecha encuentra varias vigencias o no encuentra ninguna. Corrige el maestro antes de asignar la familia histórica.") );
 }
 const conversions=[
- ["2026-12-10","Date#(FechaTexto, 'YYYY-MM-DD')","10/12/2026","Fecha interpretada"],
- ["2026-12-10 08:30:00","Timestamp#(FechaTexto, 'YYYY-MM-DD hh:mm:ss')","10/12/2026 08:30:00","Fecha-hora interpretada"],
- ["1.234,50","Num#(ValorTexto, '#.##0,00', ',', '.')","1234,5","Importe numérico"],
- ["","If(Len(Trim(ValorTexto))=0, Null(), Num#(...))","Null()","Ausencia conservada"]
+ [
+  "2026-12-10",
+  "Date(Date#(FechaTexto,'YYYY-MM-DD'),'DD/MM/YYYY')",
+  "10/12/2026",
+  "Interpreta la fecha y después aplica el formato de visualización."
+ ],
+ [
+  "2026-12-10 08:30:00",
+  "Timestamp(Timestamp#(FechaTexto,'YYYY-MM-DD hh:mm:ss'),'DD/MM/YYYY hh:mm:ss')",
+  "10/12/2026 08:30:00",
+  "Interpreta fecha y hora sin confundirlas con una cadena de texto."
+ ],
+ [
+  "1.234,50",
+  "Num#(ValorTexto,'#.##0,00',',','.')",
+  "1234,5",
+  "El número se interpreta usando coma decimal y punto de miles."
+ ],
+ [
+  "",
+  "If(Len(Trim(ValorTexto))=0,Null(),Num#(ValorTexto,'#.##0,00',',','.'))",
+  "Null()",
+  "Un valor vacío no debe convertirse automáticamente en cero."
+ ],
+ [
+  null,
+  "If(IsNull(ValorTexto),Null(),Num#(ValorTexto,'#.##0,00',',','.'))",
+  "Null()",
+  "El nulo del origen conserva su significado: dato ausente."
+ ],
+ [
+  "abc-123",
+  "If(IsNull(Num#(ValorTexto,'#.##0,00',',','.')),'RECHAZAR','VALIDAR')",
+  "RECHAZAR",
+  "Si el importe no se interpreta, registra la fila para revisión."
+ ]
 ];
 function types(n,mode){
  const [raw,expr,result,meaning]=conversions[n];
- return pair(mode,stats([["Valor original",raw||"(vacío)"],["Riesgo","Tipo ambiguo"]])+note("Cambiar el formato no convierte automáticamente un texto en fecha o número. Primero debes interpretar el dato."),
- code("Conversión Qlik propuesta",expr)+stats([["Resultado didáctico",result],["Interpretación",meaning]])+
- note("Comprueba que la máscara corresponda al formato del archivo. Cuenta y revisa los valores que no se puedan interpretar; no los conviertas silenciosamente."));
+ const label=raw===null?"(nulo)":raw===""?"(vacío)":raw;
+ return pair(mode,stats([["Valor recibido",label],["Posible problema","El tipo no se interpreta automáticamente"]])+
+  note("Cambiar el formato de presentación no convierte una cadena en fecha o número."),
+  code("Expresión Qlik completa",expr)+stats([["Resultado esperado",result],["Interpretación",meaning]])+
+  note("Utiliza los nombres de campo reales de tu modelo; comprueba las máscaras y contabiliza los valores que no se puedan interpretar."));
 }
 function checks(n,mode){
- const problems=[0,2,12][n],status=problems?"No publicable":"Validado";return pair(mode,
- stats([["Filas recibidas","12.000"],["Hallazgos",String(problems)],["Estado técnico","Script ejecutable"]])+
- note("Que el script termine y escriba un TRACE no significa que los datos hayan pasado los controles."),
- stats([["Validación",status],["Nuevo STORE",problems?"Bloqueado":"Habilitado"],["Dependientes",problems?"Retenidos":"Pueden ejecutarse"]])+
- tab(["Control","Resultado"],[["Unicidad ClienteID",n===1?"2 duplicados":"Correcto"],["Conciliación",n===2?"12 faltantes":"Correcto"],["Resultado operativo",problems?"Registrar fallo no publicable":"Registro conforme"]])+
- note("Prueba en tu entorno Qlik cómo se informa el fallo al planificador. El comportamiento puede variar entre Cloud y Windows."));
+ const cases=[
+  {name:"Datos válidos",rows:"F01,120\nF02,80\nF03,60",duplicates:0,received:3,expected:3},
+  {name:"Factura duplicada",rows:"F01,120\nF02,80\nF02,60",duplicates:1,received:3,expected:3},
+  {name:"Faltan facturas",rows:"F01,120\nF02,80",duplicates:0,received:2,expected:3}
+ ];
+ const c=cases[n],fails=c.duplicates>0||c.received!==c.expected;
+ const script="FacturasPrueba:\nLOAD * INLINE [\nFacturaID,VentaNeta\n"+c.rows+"\n];\n\n"+
+ "ControlClaves:\nLOAD FacturaID, Count(FacturaID) AS Repeticiones\nRESIDENT FacturasPrueba GROUP BY FacturaID;\n"+
+ "Duplicados:\nLOAD FacturaID RESIDENT ControlClaves WHERE Repeticiones > 1;\n"+
+ "LET vDuplicados = NoOfRows('Duplicados');\nLET vFilas = NoOfRows('FacturasPrueba');\n"+
+ "LET vFilasEsperadas = 3; // Contrato del ejercicio\nDROP TABLE Duplicados, ControlClaves;\n\n"+
+ "IF $(vDuplicados) > 0 OR $(vFilas) <> $(vFilasEsperadas) THEN\n"+
+ "    TRACE Controles fallidos. No publicar QVD;\n"+
+ "    Exit Error 'Validación no superada';\n"+
+ "END IF;\n\n"+
+ "STORE FacturasPrueba INTO [lib://QVD_Ejercicio/FacturasPrueba.qvd] (qvd);\n";
+ const verdict='<div class="q27-decision '+(fails?'is-blocked':'is-good')+'" role="status">'+
+  (fails?'Publicación bloqueada':'Datos aprobados para publicar')+'</div>';
+ const result=verdict+stats([["Duplicados",String(c.duplicates)],["Filas recibidas",String(c.received)],["Filas esperadas",String(c.expected)]])+
+  tab(["Comprobación","Resultado"],[["FacturaID",c.duplicates?"Hay una clave repetida":"Claves únicas"],["Conciliación",c.received===c.expected?"Coincide":"Falta una factura"],["STORE",fails?"No se ejecuta":"Puede ejecutarse"]])+
+  '<details class="q27-detail"><summary>Ver script completo del escenario</summary><div class="q27-detail-body">'+
+  code("Controles y publicación · Qlik Cloud",script)+
+  note("El ejercicio requiere una conexión de carpeta QVD_Ejercicio. Exit Error marca el fallo en Qlik Cloud; valida el mecanismo correspondiente en tu versión de Qlik Sense on Windows. Exit Script detiene la ejecución pero no equivale a una recarga fallida.")+'</div></details>';
+ return pair(mode,stats([["Escenario",c.name],["Resultado sin validación","Podría publicar un QVD incorrecto"]])+
+  note("Que el script termine no demuestra que los datos sean correctos."),result);
 }
+
 function performance(n,mode){
  const data=[
  ["Sin selección","Condición false","No iniciar detalle","Evita cálculo innecesario al entrar."],
@@ -185,8 +239,15 @@ function responsive(n,mode){
   (n===2?mobileDetail:'')+'<div class="q27-preview-foot">Mismos datos · distinto orden de lectura</div></div>';
  const recommendation=note(["Escritorio: indicadores, tendencia y familias permanecen visibles en áreas diferenciadas.","Portátil: el detalle pasa debajo de la tendencia, sin perder ninguna medida.","Móvil: ventas y tendencia primero; presupuesto y detalle accesibles bajo demanda."][n]);
  const risk=note("Si todos los KPI y gráficos tienen el mismo protagonismo, cuesta identificar qué requiere atención.")+tab(["Elemento","Riesgo"],[["12 KPI","Sin jerarquía"],["5 gráficos","Compiten"],["Tabla de facturas","Detalle siempre visible"]]);
- return pair(mode,risk,'<div class="q27-responsive-stage">'+sheet+'</div>'+recommendation+
-  note("Esta maqueta muestra una forma de organizar la información. Comprueba después cómo se adapta una hoja real de Qlik Sense."));
+ const guide='<details class="q27-detail q29-native-guide"><summary>Cómo configurarlo dentro de Qlik Sense</summary><div class="q27-detail-body">'+
+  '<ol class="q29-step-list"><li>Abre la hoja en modo edición y entra en sus propiedades.</li>'+
+  '<li>En <strong>Sheet size</strong>, utiliza <strong>Responsive</strong> para que el tamaño se adapte.</li>'+
+  '<li>Revisa <strong>Grid spacing</strong> y prioriza KPI y tendencia en la zona principal.</li>'+
+  '<li>En <strong>Small screen layout</strong>, compara <strong>List view</strong> con <strong>Grid view</strong>. Grid view requiere una hoja responsive.</li>'+
+  '<li>Prueba la hoja desde un móvil real: legibilidad, filtros, orden y acceso al detalle.</li></ol>'+
+  '<p class="q29-official-help"><a href="https://help.qlik.com/en-US/cloud-services/Subsystems/Hub/Content/Sense_Hub/Sheets/changing-sheet-layout.htm" target="_blank" rel="noopener noreferrer">Documentación oficial: configurar el diseño de la hoja Qlik Cloud</a></p>'+
+  '</div></details>';
+ return pair(mode,risk,'<div class="q27-responsive-stage">'+sheet+'</div>'+recommendation+guide);
 }
 
 const handlers={watermark,dependency,history,types,checks,performance,acceptance,version,freshness,responsive};
