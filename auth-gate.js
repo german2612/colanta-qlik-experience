@@ -130,7 +130,7 @@
               <animateMotion dur="7.4s" begin="-3.1s" repeatCount="indefinite" path="M263 183 C337 189 356 241 408 199"/>
             </circle>
           </g>
-          <g class="ce-network-node ce-network-node--source" tabindex="0" role="group" aria-label="Fuentes: información del ERP, archivos y APIs">
+          <g class="ce-network-node ce-network-node--source" role="group" aria-label="Fuentes: información del ERP, archivos y APIs">
             <circle cx="208" cy="183" r="61" class="ce-node-halo"/>
             <circle cx="208" cy="183" r="52" class="ce-node-disc"/>
             <g transform="translate(190 162)" stroke="#dbf9dc" stroke-width="1.8" fill="none" stroke-linejoin="round">
@@ -139,7 +139,7 @@
             <text x="208" y="267" class="ce-node-name" text-anchor="middle">Fuentes</text>
             <text x="208" y="285" class="ce-node-caption" text-anchor="middle">ERP · ARCHIVOS · API</text>
           </g>
-          <g class="ce-network-node ce-network-node--model" tabindex="0" role="group" aria-label="Modelo asociativo: conecta los datos y establece relaciones">
+          <g class="ce-network-node ce-network-node--model" role="group" aria-label="Modelo asociativo: conecta los datos y establece relaciones">
             <circle cx="485" cy="183" r="110" fill="url(#ce-node-glow)"/>
             <circle cx="485" cy="183" r="91" class="ce-model-ring"/>
             <circle cx="485" cy="183" r="78" class="ce-model-disc"/>
@@ -151,7 +151,7 @@
             <text x="485" y="231" class="ce-model-label" text-anchor="middle">MODELO</text>
             <text x="485" y="312" class="ce-node-name" text-anchor="middle">Motor asociativo</text>
           </g>
-          <g class="ce-network-node ce-network-node--analytics" tabindex="0" role="group" aria-label="Analítica: información preparada para interpretar y tomar decisiones">
+          <g class="ce-network-node ce-network-node--analytics" role="group" aria-label="Analítica: información preparada para interpretar y tomar decisiones">
             <circle cx="763" cy="183" r="61" class="ce-node-halo"/>
             <circle cx="763" cy="183" r="52" class="ce-node-disc"/>
             <g transform="translate(745 159)" stroke="#e3fbe1" stroke-width="1.9" fill="none" stroke-linecap="round">
@@ -199,6 +199,7 @@
     document.title='Qlik Studio Colanta';
     document.body.className='ce-login-body';
     document.body.innerHTML=premiumLoginMarkup(info);
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){document.querySelectorAll('#ce-login-hero .ce-connection-dot').forEach(el=>el.remove());}
     const form=document.getElementById('ce-login-form');
     const pass=document.getElementById('ce-password');
     const toggle=document.getElementById('ce-toggle-password');
@@ -262,9 +263,23 @@
     const tools=document.querySelector('.qs-top-right');
     if(!tools)return;
     tools.insertAdjacentHTML('beforeend','<div class="ce-account"><span>'+esc(user.display_name||user.username)+'</span>'+
+      '<button type="button" id="ce-account-menu" aria-expanded="false" aria-controls="ce-account-actions" aria-haspopup="true">Cuenta ▾</button><div class="ce-account-actions" id="ce-account-actions">'+
       '<button type="button" id="ce-scores" title="Mis evaluaciones">Mis resultados</button>'+
       (user.role==='admin'?'<button type="button" id="ce-admin" title="Administrar participantes">Participantes</button>':'')+
-      '<button type="button" id="ce-logout" title="Cerrar sesión">Salir</button></div>');
+      '<button type="button" id="ce-logout" title="Cerrar sesión">Salir</button></div></div>');
+    const accountMenu=document.getElementById('ce-account-menu');
+    const account=document.querySelector('.ce-account');
+    accountMenu?.addEventListener('click',()=>{
+      const open=accountMenu.getAttribute('aria-expanded')!=='true';
+      accountMenu.setAttribute('aria-expanded',String(open));
+      account?.classList.toggle('is-open',open);
+    });
+    document.addEventListener('click',ev=>{
+      if(!account?.contains(ev.target)){account?.classList.remove('is-open');accountMenu?.setAttribute('aria-expanded','false');}
+    });
+    document.addEventListener('keydown',ev=>{
+      if(ev.key==='Escape'&&account?.classList.contains('is-open')){account.classList.remove('is-open');accountMenu?.setAttribute('aria-expanded','false');accountMenu?.focus();}
+    });
     document.getElementById('ce-scores').addEventListener('click',()=>showScores());
     document.getElementById('ce-logout').addEventListener('click',async()=>{
       try{await fetch('/api/auth/logout',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:'{}'});}catch{}
@@ -274,14 +289,47 @@
   }
   function modal(title,body){
     document.getElementById('ce-modal')?.remove();
+    const opener=document.activeElement;
+    const app=document.querySelector('.qs-app');
+    const originallyInert=app?.inert||false;
     const node=document.createElement('div');
     node.id='ce-modal';
     node.className='ce-modal-wrap';
-    node.innerHTML='<div class="ce-modal-surface" role="dialog" aria-modal="true" aria-label="'+esc(title)+'">'+
-      '<div class="ce-modal-top"><h2>'+esc(title)+'</h2><button type="button" id="ce-close-modal">✕</button></div><div class="ce-modal-content">'+body+'</div></div>';
+    node.innerHTML='<div class="ce-modal-surface" role="dialog" aria-modal="true" aria-labelledby="ce-modal-heading" tabindex="-1">'+
+      '<div class="ce-modal-top"><h2 id="ce-modal-heading">'+esc(title)+'</h2><button type="button" id="ce-close-modal" aria-label="Cerrar ventana">✕</button></div><div class="ce-modal-content">'+body+'</div></div>';
     document.body.appendChild(node);
-    node.querySelector('#ce-close-modal').addEventListener('click',()=>node.remove());
-    node.addEventListener('click',event=>{if(event.target===node)node.remove();});
+    if(app)app.inert=true;
+    const surface=node.querySelector('.ce-modal-surface');
+    const focusables=()=>Array.from(node.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])')).filter(el=>el.getClientRects().length>0&&!el.closest('[hidden]'));
+    function hasUnsaved(){
+      return !!node.querySelector('form input,form textarea,form select')&&
+        Array.from(node.querySelectorAll('form input,form textarea,form select')).some(el=>{
+          if(el.type==='file')return el.files?.length>0;
+          if(el.type==='checkbox'||el.type==='radio')return el.checked!==el.defaultChecked;
+          return el.value!==el.defaultValue;
+        });
+    }
+    function close(){
+      if(hasUnsaved()&&!window.confirm('Hay datos sin guardar. ¿Cerrar esta ventana?'))return;
+      document.removeEventListener('keydown',onKey,true);
+      node.remove();
+      if(app)app.inert=originallyInert;
+      if(opener?.isConnected&&typeof opener.focus==='function')opener.focus({preventScroll:true});
+    }
+    function onKey(ev){
+      if(!node.isConnected)return;
+      if(ev.key==='Escape'){ev.preventDefault();ev.stopPropagation();close();return;}
+      if(ev.key!=='Tab')return;
+      const xs=focusables();
+      if(!xs.length){ev.preventDefault();surface.focus();return;}
+      const first=xs[0],last=xs[xs.length-1],active=document.activeElement;
+      if(ev.shiftKey&&(active===first||!node.contains(active))){ev.preventDefault();last.focus();}
+      else if(!ev.shiftKey&&(active===last||!node.contains(active))){ev.preventDefault();first.focus();}
+    }
+    node.querySelector('#ce-close-modal').addEventListener('click',close);
+    node.addEventListener('click',ev=>{if(ev.target===node)close();});
+    document.addEventListener('keydown',onKey,true);
+    node.querySelector('#ce-close-modal').focus({preventScroll:true});
     return node;
   }
   function showScores(){
@@ -303,16 +351,17 @@
       const content=node.querySelector('.ce-modal-content');
       const best={};
       for(const entry of results){if(entry.module_id===null)continue;const k=entry.username;best[k]??={};best[k][entry.module_id]=Math.max(best[k][entry.module_id]||0,entry.score);}
-      content.innerHTML='<p class="ce-modal-desc">Usuarios registrados: '+users.length+'. Solo el administrador puede agregar participantes.</p>'+
+      content.innerHTML='<nav class="ce-admin-tabs" aria-label="Administración"><button type="button" class="is-active" aria-pressed="true" data-ce-panel="participants">Participantes</button><button type="button" aria-pressed="false" data-ce-panel="results">Evaluaciones</button><button type="button" aria-pressed="false" data-ce-panel="manage">Registrar e importar</button></nav>'+
+        '<section class="ce-admin-panel" data-ce-section="participants"><p class="ce-modal-desc">Usuarios registrados: '+users.length+'. Solo el administrador puede agregar participantes.</p>'+
         '<div class="ce-admin-table-wrap"><table class="ce-admin-table"><thead><tr><th>Usuario</th><th>Nombre</th><th>Perfil</th><th>Resultados</th></tr></thead><tbody>'+
         users.map(x=>'<tr><td>'+esc(x.username)+'</td><td>'+esc(x.display_name)+'</td><td>'+esc(x.role)+'</td><td>'+Object.keys(best[x.username]||{}).length+'/6 módulos</td></tr>').join('')+
-        '</tbody></table></div>'+
-        '<section class="ce-attempts"><h3>Intentos y respuestas registradas</h3><p>Puedes desplegar cada intento para revisar las respuestas y los criterios evaluados.</p>'+
+        '</tbody></table></div></section>'+
+        '<section class="ce-admin-panel" data-ce-section="results" hidden><section class="ce-attempts"><h3>Intentos y respuestas registradas</h3><p>Puedes desplegar cada intento para revisar las respuestas y los criterios evaluados.</p>'+
         (results.filter(x=>x.module_id!==null).length?results.filter(x=>x.module_id!==null).slice(0,100).map(x=>
         '<details class="ce-attempt"><summary><strong>'+esc(x.username)+'</strong><span>Módulo '+(Number(x.module_id)+1)+'</span><b>'+x.score+'/100</b><small>'+esc(new Date(x.submitted_at).toLocaleString('es-CO'))+'</small></summary>'+
         '<div><h4>Respuestas registradas</h4><pre>'+esc(JSON.stringify(x.answers||{},null,2))+'</pre>'+
         '<h4>Criterios de evaluación</h4><div class="ce-criteria">'+(Array.isArray(x.criteria)?x.criteria:[]).map(c=>'<p><span>'+(c.passed?'✓':'!')+'</span>'+esc(c.label)+' <b>'+c.earned+'/'+c.points+'</b></p>').join('')+'</div></div></details>').join(''):'<p>Todavía no hay evaluaciones enviadas.</p>')+
-        '</section>'+
+        '</section></section><section class="ce-admin-panel" data-ce-section="manage" hidden>'+
         '<form id="ce-add-user" class="ce-add-user"><h3>Registrar participante</h3><div><label>Correo o usuario<input name="username" autocomplete="off" autocapitalize="none" required minlength="3" maxlength="64" placeholder="correo@colanta.com.co"/></label>'+
         '<label>Nombre<input name="displayName" required maxlength="120"/></label>'+
         '<label>Contraseña inicial<input name="password" type="password" required minlength="10" autocomplete="new-password"/></label></div>'+
@@ -321,7 +370,12 @@
         '<p>Archivo con columnas Nombre y Correo. Las cuentas existentes conservan su historial y sus contraseñas.</p>'+
         '<div><label>Archivo CSV<input name="file" type="file" accept=".csv,text/csv" required /></label>'+
         '<label>Contraseña inicial común<input name="password" type="password" autocomplete="new-password" minlength="10" maxlength="128" required /></label></div>'+
-        '<button type="submit">Crear cuentas del archivo</button><p id="ce-bulk-feedback" role="status" aria-live="polite"></p></form>';
+        '<button type="submit">Crear cuentas del archivo</button><p id="ce-bulk-feedback" role="status" aria-live="polite"></p></form></section>';
+      content.querySelectorAll('[data-ce-panel]').forEach(btn=>btn.addEventListener('click',()=>{
+        const name=btn.dataset.cePanel;
+        content.querySelectorAll('[data-ce-panel]').forEach(b=>{const active=b.dataset.cePanel===name;b.classList.toggle('is-active',active);b.setAttribute('aria-pressed',String(active));});
+        content.querySelectorAll('[data-ce-section]').forEach(section=>{section.hidden=section.dataset.ceSection!==name;});
+      }));
       // Parse comma/semicolon-separated CSV with quoted names and UTF-8 BOM.
       function parseUsersCsv(source){
         const text=String(source||'').replace(/^\uFEFF/,'');

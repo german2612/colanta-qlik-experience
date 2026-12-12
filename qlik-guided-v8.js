@@ -17,7 +17,7 @@ const money=n=>"$"+new Intl.NumberFormat("es-CO",{maximumFractionDigits:0}).form
 const shortMoney=n=>"$"+(n/1e6).toFixed(1).replace(".",",")+" M";
 const percent=n=>(n*100).toFixed(1).replace(".",",")+" %";
 const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-const btn=(act,text,val="",cl="")=>`<button type="button" data-a="${act}" data-v="${escapeHtml(val)}" class="${cl}">${text}</button>`;
+const btn=(act,text,val="",cl="")=>{const pressed=act==="techMode"?String(state.techMode===val):act==="concept"?String(state.selectedConcept===Number(val)):null;return `<button type="button" data-a="${act}" data-v="${escapeHtml(val)}" class="${cl}"${pressed===null?"":` aria-pressed="${pressed}"`}>${text}</button>`;};
 const surfaces=["Norte","Antioquia","Occidente","Costa"];
 const groups=["Leches","Quesos","Yogures","Fermentados"];
 const products=[["Leche entera",0],["Queso campesino",1],["Yogur natural",2],["Kumis",3],["Leche deslactosada",0],["Queso doble crema",1],["Yogur griego",2],["Bebida fermentada",3]];
@@ -304,7 +304,7 @@ function updatedConceptLibrary(){
    <div class="qs-understand-section-copy"><h3 id="qs-understand-heading-foundations">Fundamentos</h3></div>
    <span class="qs-understand-section-count">06 temas</span>
  </header>
- <div class="qs-fundamentals-nav" role="tablist" aria-label="Fundamentos de ${escapeHtml(names[state.unit])}">
+ <div class="qs-fundamentals-nav" role="group" aria-label="Fundamentos de ${escapeHtml(names[state.unit])}">
  ${concepts.map((x,i)=>btn("concept",`<span class="qs-fundamental-num">${String(i+1).padStart(2,"0")}</span><span class="qs-fundamental-name">${escapeHtml(x.title)}</span><span class="qs-fundamental-indicator">${i===state.selectedConcept?"●":"↗"}</span>`,i,`qs-fundamental-button ${i===state.selectedConcept?"selected":""}`)).join("")}
  </div>
  <div class="qs-concept-lesson"><div class="qs-concept-path"><span>FUNDAMENTO ${String(state.selectedConcept+1).padStart(2,"0")} / 06</span><span>${escapeHtml(c.eyebrow)}</span></div>
@@ -415,7 +415,7 @@ function render(newView=false){
 function navigate(index){
  state.unit=Math.max(0,Math.min(5,Number(index)||0));
  state.home=false;state.journey=false;state.step=0;state.error="";state.library=false;
- state.selectedConcept=([0,4,0,0,1,0][state.unit]||0);state.techMode="risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";
+ state.selectedConcept=([0,4,0,0,1,0][state.unit]||0);state.techMode=String(window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept)?.variant||"").startsWith("audit26")?"compare":"risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";
  render(true);
 }
 function setStep(next){state.step=Math.max(0,Math.min(2,next));state.error="";state.library=false;render(true);}
@@ -446,7 +446,7 @@ document.addEventListener("click",event=>{
  case "region":state.edits.region=v;state.error="";break;
  case "family":state.edits.family=v;state.error="";break;
  case "library":state.library=!state.library;break;
- case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode="risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
+ case "concept":state.selectedConcept=Math.max(0,Math.min(5,Number(v)||0));state.techMode=String(window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept)?.variant||"").startsWith("audit26")?"compare":"risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";break;
  case "code":state.code=v;break;
  case "techMode":state.techMode=v;state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;break;
  case "visualPick":{

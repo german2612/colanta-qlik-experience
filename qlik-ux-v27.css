@@ -1,0 +1,78 @@
+/* Qlik Studio Colanta v27 — audited design-system alignment, additive layer. */
+:root{
+  --qs-muted:#50695e;--qs-text-secondary:#50695e;
+  --qs-ui-primary:#147d50;--qs-ui-primary-hover:#0e6341;
+  --qs-ui-focus:#2177a7;--qs-ui-border:#d9e7df;
+  --qs-ui-radius-control:9px;--qs-ui-radius-panel:12px;--qs-ui-radius-modal:14px;
+}
+.qs-app{font-size:14px}
+.qs-concept-explanation,.qs-concept-principles p,.qs-concept-application p{font-size:14px;line-height:1.65}
+.qs-concept-unified .qs-understand-section-copy p,
+.qs-concept-unified .qs-understand-section-copy>small{font-size:13px;color:#50695e}
+.qs-fundamental-name,.qs-nav-label b{font-size:13px}
+.qs-fundamental-button{min-height:62px}
+.qs-fundamental-button:focus-visible{outline:3px solid var(--qs-ui-focus);outline-offset:2px}
+.qs-topic-doc-card,.qs-topic-sources-content{font-size:13px}
+.qs-concept-unified .qs-understand-card--docs .qs-topic-sources-toggle{min-height:72px}
+.qs-concept-unified .qs-understand-section-kicker{font-size:11px}
+.q26-option:focus-visible,.q26-copy:focus-visible{outline:3px solid var(--qs-ui-focus);outline-offset:2px}
+.q13-option-text{font-size:14px;line-height:1.55}
+.q13-question h3{font-size:17px}
+.q13-overview p,.q13-question-top,.q13-overview-title strong,.q13-submit-row p{font-size:12px}
+.q13-submit{font-size:13px}
+.q13-code{font-size:13px;line-height:1.65}
+.q13-code-head span,.q13-code-head small{font-size:11px}
+.ce-account #ce-account-menu{display:none}
+.ce-account-actions{display:flex;align-items:center;gap:7px}
+.ce-account>span{font-size:12px;color:#3e6252}
+.ce-account button{font-size:12px;border-radius:var(--qs-ui-radius-control)}
+.ce-scores-list strong,.ce-scores-list b{font-size:13px}
+.ce-scores-list small{font-size:12px;color:#4d6558}
+.ce-modal-surface{border-radius:var(--qs-ui-radius-modal)}
+.ce-modal-top h2{font-size:21px}
+.ce-modal-desc,.ce-admin-table th,.ce-admin-table td,.ce-attempt summary{font-size:13px}
+.ce-add-user label,.ce-add-user button,.ce-bulk-users>p:not(#ce-bulk-feedback){font-size:13px}
+.ce-admin-panel[hidden]{display:none!important}
+.ce-admin-tabs{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 18px;padding-bottom:13px;border-bottom:1px solid #dbe7dd}
+.ce-admin-tabs button{border:1px solid #cdded2;background:#f4f8f4;color:#35674a;padding:10px 14px;border-radius:9px;font-weight:750;font-size:13px}
+.ce-admin-tabs button.is-active{background:#e4f2e7;color:#175d3b;border-color:#438e61}
+.ce-admin-tabs button:focus-visible{outline:3px solid var(--qs-ui-focus);outline-offset:2px}
+.ce-attempts{margin-top:0;border-top:0;padding-top:0}
+.ce-admin-panel{min-width:0}
+.ce-admin-table{min-width:580px}
+.ce-login-v12 .ce-input-shell input::placeholder{color:#546c5c}
+.ce-login-v12 .ce-access-intro{color:#506c57}
+.q22-wrap .q25-kpi small{font-size:12px;color:#47624e}
+.q22-wrap .q25-kpi>span{font-size:11px;color:#4e6757}
+.q22-wrap .q25-sheet-top small,.q22-wrap .q25-sheet-meta,
+.q22-wrap .q25-title small,.q22-wrap .q25-table th,
+.q22-wrap .q25-bar>span,.q22-wrap .q25-bar>b,
+.q22-wrap .q25-table td{font-size:11px}
+.q22-wrap .q25-title strong{font-size:13px}
+@media(max-width:760px){
+ body.ce-login-body{height:auto!important;max-height:none!important;min-height:100dvh!important;overflow-y:auto!important;overflow-x:hidden!important}
+ .ce-login-v12{height:auto!important;min-height:100dvh!important;max-height:none!important;grid-template-rows:auto auto!important}
+ .ce-login-v12 .ce-login-left.ce-hero,.ce-login-v12 .ce-login-right.ce-access-panel{min-height:0!important;height:auto!important;overflow:visible}
+ .ce-login-v12 .ce-hero-copy p{font-size:12px;line-height:1.5}
+}
+@media(min-width:761px) and (max-height:600px){
+ body.ce-login-body{height:auto!important;max-height:none!important;min-height:100dvh!important;overflow-y:auto!important}
+ .ce-login-v12{height:auto!important;min-height:600px!important;max-height:none!important}
+ .ce-login-v12 .ce-login-left.ce-hero,.ce-login-v12 .ce-login-right.ce-access-panel{min-height:600px!important;overflow:visible}
+}
+@media(max-width:650px){
+ .ce-account{position:relative;padding-left:5px}
+ .ce-account>span{max-width:85px;font-size:11px}
+ .ce-account #ce-account-menu{display:inline-flex;align-items:center;justify-content:center;padding:9px 12px;min-height:42px}
+ .ce-account-actions{display:none;position:absolute;right:0;top:calc(100% + 7px);width:max-content;min-width:175px;max-width:min(260px,90vw);background:#fff;border:1px solid #cddfd0;border-radius:12px;padding:8px;box-shadow:0 16px 40px #132e2338;z-index:30;flex-direction:column;align-items:stretch}
+ .ce-account.is-open .ce-account-actions{display:flex}
+ .ce-account-actions button,.ce-account #ce-scores{display:block;width:100%;min-height:42px;text-align:left;font-size:13px}
+ .ce-scores-list>div{grid-template-columns:25px minmax(0,1fr) 77px;gap:7px}
+ .ce-scores-list small{grid-column:2/-1;text-align:right}
+ .ce-admin-tabs{display:grid;grid-template-columns:1fr;gap:5px}
+ .ce-admin-tabs button{text-align:left}
+ .ce-modal-content{padding:15px}
+}
+@media(prefers-reduced-motion:reduce){
+ .ce-login-v12 .ce-network-node,.ce-login-v12 .ce-path,.ce-login-v12 .ce-connection-dot{animation:none!important;transition:none!important}
+}
