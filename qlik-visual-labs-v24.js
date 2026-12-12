@@ -60,29 +60,41 @@ function pie(items){
 }
 
 function plot(months,combo){
- // Each measure has its own scale; the sales series ranges around 390–447 million.
- const w=560,h=248,left=52,right=515,base=190,top=38;
- const salesMax=Math.ceil(Math.max(...months.map(x=>x.sales))*1.1/50)*50;
+ // Línea: ampliar la escala y comunicarlo. Barras: mantener el cero.
+ // El combinado utiliza dos ejes con unidades diferentes.
+ const width=560,height=248,left=52,right=507,top=41,base=190;
+ const values=months.map(x=>x.sales);
+ const rangeMin=combo?0:Math.floor((Math.min(...values)-10)/10)*10;
+ const rangeMax=combo?Math.ceil(Math.max(...values)*1.1/50)*50:Math.ceil((Math.max(...values)+10)/10)*10;
  const marginMax=Math.ceil(Math.max(...months.map(x=>x.margin))*1.15/5)*5;
- const coords=(arr,max)=>arr.map((v,i)=>[left+(right-left)/(arr.length-1)*i,base-(v/max)*(base-top)]);
- const sales=coords(months.map(x=>x.sales),salesMax);
- const margin=coords(months.map(x=>x.margin),marginMax);
- const ticks=months.map((m,i)=>'<text x="'+sales[i][0]+'" y="219" text-anchor="middle">'+e(m.name)+'</text>').join("");
- const horizontal=[0,0.5,1].map(ratio=>{
-  const y=base-ratio*(base-top),value=Math.round(salesMax*ratio);
-  return '<line x1="'+left+'" y1="'+y+'" x2="'+right+'" y2="'+y+'" stroke="#dbe9df" stroke-dasharray="4 4"/>'+
-   '<text x="'+(left-9)+'" y="'+(y+4)+'" text-anchor="end">'+f(value)+'</text>'+
-   (combo?'<text x="'+(right+6)+'" y="'+(y+4)+'">'+f(marginMax*ratio,1)+' %</text>':"");
+ const xAt=i=>left+(right-left)*i/(months.length-1);
+ const saleY=value=>base-((value-rangeMin)/(rangeMax-rangeMin))*(base-top);
+ const marginY=value=>base-(value/marginMax)*(base-top);
+ const sales=values.map((v,i)=>[xAt(i),saleY(v)]);
+ const margins=months.map((m,i)=>[xAt(i),marginY(m.margin)]);
+ const xLabels=months.map((m,i)=>'<text x="'+xAt(i)+'" y="219" text-anchor="middle">'+e(m.name)+'</text>').join("");
+ const ticks=(combo?[0,0.5,1]:[0,0.25,0.5,0.75,1]).map(t=>{
+  const y=base-t*(base-top);
+  const leftLabel=Math.round(rangeMin+t*(rangeMax-rangeMin));
+  return '<line x1="'+left+'" x2="'+right+'" y1="'+y+'" y2="'+y+'" stroke="#dbe7df" stroke-dasharray="4 5"/>'+
+   '<text x="'+(left-10)+'" y="'+(y+4)+'" text-anchor="end">'+leftLabel+'</text>'+
+   (combo?'<text x="551" y="'+(y+4)+'" text-anchor="end">'+f(marginMax*t,0)+' %</text>':'');
  }).join("");
- const rects=combo?sales.map(p=>'<rect x="'+(p[0]-14)+'" y="'+p[1]+'" width="28" height="'+(base-p[1])+'" rx="3" class="q24-svg-bar"/>').join(""):"";
- const salesLine=combo?"":'<polyline class="q24-svg-sales" points="'+sales.map(x=>x.join(",")).join(" ")+'"/>'+
-  sales.map(p=>'<circle class="q24-svg-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join("");
- const marginLine=combo?'<polyline class="q24-svg-margin" points="'+margin.map(x=>x.join(",")).join(" ")+'"/>'+
-  margin.map(p=>'<circle class="q24-svg-margin-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join(""):"";
- return '<svg class="q24-plot" viewBox="0 0 '+w+' '+h+'" role="img" aria-label="'+(combo?"Ventas por mes y margen porcentual, cada uno con su escala":"Ventas mensuales de julio a diciembre, millones de pesos")+'">'+
-  horizontal+rects+salesLine+marginLine+ticks+
-  '<text x="'+left+'" y="15">Ventas (millones COP)</text>'+
-  (combo?'<text x="'+(right+23)+'" y="15" text-anchor="end">Margen (%)</text>':"")+'</svg>';
+ const barsHtml=combo?sales.map(p=>'<rect x="'+(p[0]-13)+'" y="'+p[1]+'" width="26" height="'+(base-p[1])+'" rx="3" class="q24-svg-bar"/>').join(''):'';
+ const saleLine=combo?'':'<polyline class="q24-svg-sales" points="'+sales.map(p=>p.join(',')).join(' ')+'"/>'+
+  sales.map(p=>'<circle class="q24-svg-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join('');
+ const marginLine=combo?'<polyline class="q24-svg-margin" points="'+margins.map(p=>p.join(',')).join(' ')+'"/>'+
+  margins.map(p=>'<circle class="q24-svg-margin-point" cx="'+p[0]+'" cy="'+p[1]+'" r="4"/>').join(''):'';
+ const chart='<svg class="q24-plot" viewBox="0 0 '+width+' '+height+'" role="img" aria-label="'+
+  (combo?'Ventas en barras desde cero y margen en línea con eje derecho':'Evolución de ventas con eje vertical ampliado')+'">'+
+  ticks+barsHtml+saleLine+marginLine+xLabels+
+  '<text x="'+left+'" y="17">Ventas (millones COP)</text>'+
+  (combo?'<text x="550" y="17" text-anchor="end">Margen (%)</text>':'')+
+  '</svg>';
+ const caption=combo?
+  'Ventas en barras con escala desde cero; margen porcentual en el eje derecho.':
+  'Escala ampliada de '+rangeMin+' a '+rangeMax+' millones para distinguir los cambios entre meses.';
+ return '<figure class="q28-plot-figure">'+chart+'<figcaption>'+caption+'</figcaption></figure>';
 }
 
 function chartChoice(scene,mode,index){
