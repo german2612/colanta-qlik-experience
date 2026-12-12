@@ -15,18 +15,5 @@
         }
       ]
     }
-  ],
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "colanta-qlik-experience.vercel.app"
-        }
-      ],
-      "destination": "https://colanta-qlik-experience-k1eq.vercel.app/:path*",
-      "permanent": false
-    }
   ]
 }

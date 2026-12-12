@@ -1,4 +1,11 @@
 (function secureBootstrap(){
+  // Fallback Vercel temporal: el proyecto original carece de DATABASE_URL.
+  if (window.location.hostname === 'colanta-qlik-experience.vercel.app') {
+    const target = 'https://colanta-qlik-experience-k1eq.vercel.app' +
+      window.location.pathname + window.location.search + window.location.hash;
+    window.location.replace(target);
+    return;
+  }
   const scripts=[
     'curriculum-v5.js','studio-v6-content.js','qlik-tech-cases-v1.js',
     'qlik-script-examples-audit-v15.js','qlik-editorial-v19.js',

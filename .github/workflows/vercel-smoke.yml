@@ -1,4 +1,4 @@
-name: Diagnosticar Vercel Colanta
+name: Verificar Vercel Colanta
 on:
   push:
     branches: [main]
@@ -7,35 +7,47 @@ permissions:
   contents: read
 jobs:
   production-smoke:
+    name: Redirección segura y entorno Neon
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Comprobar los dos dominios de Vercel
+      - name: Validar página principal y redirección al entorno saludable
         shell: bash
         run: |
           set -euo pipefail
-          for host in colanta-qlik-experience.vercel.app colanta-qlik-experience-k1eq.vercel.app; do
-            echo "::group::Host: $host"
-            for uri in / /index.html /qlik-remediation-v26-1.js /api/health; do
-              echo "Comprobando https://$host$uri"
-              status=$(curl --silent --show-error --location --max-time 15 --dump-header /tmp/vercel-hdr -o /tmp/vercel-body --write-out '%{http_code}' "https://$host$uri" || true)
-              echo "HTTP=$status"
-              grep -Ei '^(server|content-type|x-vercel-error|x-vercel-id|x-matched-path|location):' /tmp/vercel-hdr | head -12 || true
-              head -c 350 /tmp/vercel-body | tr '\n' ' ' || true
-              echo
-            done
-            echo "::endgroup::"
-          done
-      - name: Validar interfaz y API del dominio principal
-        shell: bash
-        env:
-          APP_ORIGIN: https://colanta-qlik-experience.vercel.app
-        run: |
-          set -euo pipefail
-          curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/" -o /tmp/colanta-index.html
+          curl -fsSL --max-time 15 https://colanta-qlik-experience.vercel.app/ -o /tmp/colanta-index.html
           grep -q '<title>Qlik Studio Colanta</title>' /tmp/colanta-index.html
-          curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/qlik-remediation-v26-1.js" -o /tmp/colanta-lab.js
-          grep -q 'QLIK_REMEDIATION_V261' /tmp/colanta-lab.js
-          curl --fail --silent --show-error --location --max-time 15 "$APP_ORIGIN/api/health" -o /tmp/colanta-health.json
+          curl -fsSL --max-time 15 'https://colanta-qlik-experience.vercel.app/auth-gate.js?v=26.2' -o /tmp/colanta-auth-gate.js
+          node - <<'NODE'
+          const fs = require('fs'), vm = require('vm');
+          const src = fs.readFileSync('/tmp/colanta-auth-gate.js','utf8');
+          let redirected = null;
+          const location = {
+            hostname: 'colanta-qlik-experience.vercel.app',
+            pathname: '/',
+            search: '?origen=colanta',
+            hash: '',
+            replace(url) { redirected = url; }
+          };
+          vm.runInNewContext(src, { window: { location } });
+          const expected = 'https://colanta-qlik-experience-k1eq.vercel.app/?origen=colanta';
+          if (redirected !== expected) throw new Error('La redirección falló: '+redirected);
+          console.log('Redirección comprobada:',redirected);
+          NODE
+      - name: Validar frontend y conexión Neon
+        shell: bash
+        run: |
+          set -euo pipefail
+          APP=https://colanta-qlik-experience-k1eq.vercel.app
+          curl -fsSL --max-time 15 "$APP/" -o /tmp/colanta-ok-index.html
+          grep -q '<title>Qlik Studio Colanta</title>' /tmp/colanta-ok-index.html
+          curl -fsSL --max-time 15 "$APP/qlik-remediation-v26-1.js" -o /tmp/colanta-ok-lab.js
+          grep -q 'QLIK_REMEDIATION_V261' /tmp/colanta-ok-lab.js
+          curl -fsSL --max-time 15 "$APP/api/health" -o /tmp/colanta-health.json
           grep -Eq '"status"[[:space:]]*:[[:space:]]*"ready"' /tmp/colanta-health.json
-          echo "Qlik Studio Colanta verificado en Vercel."
+          code=$(curl -sS --max-time 15 -o /tmp/colanta-anon.json -w '%{http_code}' "$APP/api/auth/me")
+          if [ "$code" != "401" ] && [ "$code" != "200" ]; then
+            echo "::error::La API de autenticación respondió HTTP $code"
+            exit 1
+          fi
+          echo "Front, API y Neon verificados."
