@@ -181,19 +181,19 @@ function technicalData(){
  if(core&&core.concept===state.selectedConcept)return {...core,detailed:true};
  const c=unit().concepts[state.selectedConcept]||unit().concepts[0];
  const kind=c.audit?.kind==="expression"?"Expresión de objeto":c.audit?.kind==="ux"?"Diseño UX":"Script de carga";
- const fileType=c.audit?.kind==="expression"?"Expresion_de_objeto.txt":c.audit?.kind==="ux"?"Configuracion_de_hoja.txt":"Patron_Qlik.qvs";
+ const fileType=c.audit?.kind==="expression"?"Expresion.txt":c.audit?.kind==="ux"?"Configuracion.txt":"Carga.qvs";
  return {
   id:"concept-"+state.unit+"-"+state.selectedConcept,
   module:state.unit,concept:state.selectedConcept,detailed:false,
   title:c.title,
-  context:c.example,
+  context:"",
   kind,
   badge:c.audit?.status==="conservado"?"Ejemplo auditado":"Caso técnico revisado",
   assumption:c.audit?.assumption||"",
   references:[["Documentación oficial Qlik","https://help.qlik.com/en-US/cloud-services/"]],
-  risk:{files:[{name:"Riesgo_"+fileType,code:c.before||"// Patrón a revisar"}],findings:[{file:0,line:1,title:"Identifica el riesgo",detail:c.risk}]},
-  solution:{files:[{name:"Propuesta_"+fileType,label:"Propuesta",code:c.after||"// Consultar la documentación"}],
-   phases:[{file:0,line:1,title:"Decisión y justificación",why:c.decision}],
+  risk:{files:[{name:"Actual_"+fileType,code:c.before||"// Patrón a revisar"}],findings:[{file:0,line:1,title:"Revisión de código",detail:c.codeRisk||c.risk}]},
+  solution:{files:[{name:"Corregido_"+fileType,label:"Propuesta",code:c.after||"// Consultar la documentación"}],
+   phases:[{file:0,line:1,title:"Cambio propuesto",why:c.techWhy||c.decision}],
    checks:[c.validation],
    metrics:[],
    conclusion:c.decision}
@@ -203,9 +203,10 @@ function technicalData(){
 function codeEditor(file,annotated,mode,activeLine,markers=[]){
  const source=String(file?.code||"");
  const lines=source.replace(/\r\n/g,"\n").split("\n");
+ const visibleHeight=Math.min(510,Math.max(130,lines.length*26+30));
  return `<div class="qs-code-editor ${mode==="risk"?"is-risk":"is-solution"}">
   <div class="qs-code-editor-head"><span class="qs-code-file-icon">{···}</span><strong>${escapeHtml(file?.name||"Ejemplo.txt")}</strong><span>${lines.length} líneas</span>${btn("techCopy",`${icon("file",13)} Copiar`,mode,"qs-code-copy")}</div>
-  <div class="qs-code-scroll" tabindex="0" aria-label="Código ${mode==="risk"?"para revisar":"propuesto"}">
+  <div class="qs-code-scroll" style="height:${visibleHeight}px" tabindex="0" aria-label="Código ${mode==="risk"?"para revisar":"propuesto"}">
    <div class="qs-code-lines">${lines.map((line,i)=>{const n=i+1;const marked=markers.includes(n);const focused=activeLine===n;return `<div class="qs-code-line ${marked?"qs-has-finding":""} ${focused?"qs-line-active":""}"><span class="qs-line-number">${String(n).padStart(2,"0")}</span><span class="qs-line-source">${codeTokens(line)||" "}</span><span class="qs-line-marker">${marked?"●":""}</span></div>`}).join("")}</div>
   </div>
  </div>`;
@@ -226,24 +227,28 @@ function codeWorkshop(){
  const activeRisk=findings[selectedFinding]?.file===rf?findings[selectedFinding].line:0;
  const activePhase=steps[selectedPhase]?.file===sf?steps[selectedPhase].line:0;
  const fileTabs=(which,arr,active)=>`<div class="qs-tech-file-tabs">${arr.map((file,i)=>btn(which,escapeHtml(file.label||file.name),i,i===active?"selected":"")).join("")}</div>`;
- const riskInfo=`<div class="qs-tech-inspect-head"><span>${data.kind==="Diseño UX"?"REVISIÓN DE CONFIGURACIÓN":"REVISIÓN TÉCNICA"}</span><h4>${data.detailed?"Encuentra los puntos críticos":"Qué debe corregirse"}</h4><p>Selecciona un problema para identificar la línea del código donde ocurre.</p></div>
- <div class="qs-tech-findings">${findings.map((finding,i)=>btn("techFinding",`<span class="qs-find-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(finding.title)}</strong><small>${escapeHtml(data.risk.files[finding.file]?.name||"Fragmento")} · L${finding.line}</small></span>`,i,i===selectedFinding?"selected":"")).join("")}</div>
- <div class="qs-tech-explanation"><b>¿POR QUÉ ES UN RIESGO?</b><p>${escapeHtml(findings[selectedFinding]?.detail||"Revisa el fragmento.")}</p></div>`;
- const stepInfo=`<div class="qs-tech-inspect-head"><span>REFACTORIZACIÓN GUIADA</span><h4>${data.detailed?"Las decisiones detrás del script":"Cómo implementar la mejora"}</h4><p>Recorre las etapas para entender qué cambia y por qué.</p></div>
- <div class="qs-tech-steps">${steps.map((st,i)=>btn("techPhase",`<span class="qs-step-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(st.title)}</strong><small>${escapeHtml(data.solution.files[st.file]?.label||"Propuesta")}</small></span>`,i,i===selectedPhase?"selected":"")).join("")}</div>
- <div class="qs-tech-explanation is-good"><b>¿POR QUÉ ESTA DECISIÓN?</b><p>${escapeHtml(steps[selectedPhase]?.why||"Validar el resultado.")}</p></div>`;
+ const riskInfo=data.detailed
+  ? `<div class="qs-tech-inspect-head"><span>REVISIÓN DEL CÓDIGO</span><h4>Puntos por revisar</h4></div>
+    <div class="qs-tech-findings">${findings.map((finding,i)=>btn("techFinding",`<span class="qs-find-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(finding.title)}</strong><small>${escapeHtml(data.risk.files[finding.file]?.name||"Fragmento")} · L${finding.line}</small></span>`,i,i===selectedFinding?"selected":"")).join("")}</div>
+    <div class="qs-tech-explanation"><b>EN ESTA LÍNEA</b><p>${escapeHtml(findings[selectedFinding]?.detail||"")}</p></div>`
+  : `<div class="qs-tech-inspect-head"><span>EN EL SCRIPT ACTUAL</span><h4>Qué está fallando</h4><p>${escapeHtml(findings[0]?.detail||"")}</p></div>`;
+ const stepInfo=data.detailed
+  ? `<div class="qs-tech-inspect-head"><span>CÓDIGO CORREGIDO</span><h4>Cómo se aplica el cambio</h4></div>
+    <div class="qs-tech-steps">${steps.map((st,i)=>btn("techPhase",`<span class="qs-step-index">${String(i+1).padStart(2,"0")}</span><span><strong>${escapeHtml(st.title)}</strong><small>${escapeHtml(data.solution.files[st.file]?.label||"Propuesta")}</small></span>`,i,i===selectedPhase?"selected":"")).join("")}</div>
+    <div class="qs-tech-explanation is-good"><b>EN ESTA LÍNEA</b><p>${escapeHtml(steps[selectedPhase]?.why||"")}</p></div>`
+  : `<div class="qs-tech-inspect-head"><span>EN EL SCRIPT CORREGIDO</span><h4>Qué cambia</h4><p>${escapeHtml(steps[0]?.why||"")}</p></div>`;
  const riskEditor=`${fileTabs("techRiskFile",riskFiles,rf)}${codeEditor(riskFiles[rf],true,"risk",activeRisk,riskMarkers)}`;
  const solutionEditor=`${fileTabs("techFile",files,sf)}${codeEditor(files[sf],true,"proposal",activePhase,steps.filter(x=>x.file===sf).map(x=>x.line))}`;
  let body="";
  if(mode==="risk")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${riskEditor}</div><aside class="qs-tech-inspector">${riskInfo}</aside></div>`;
  if(mode==="proposal")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${solutionEditor}</div><aside class="qs-tech-inspector">${stepInfo}</aside></div>`;
- if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}</div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}</div></div><div class="qs-tech-compare-notes"><span>El cambio importante no es escribir más líneas, sino proteger la granularidad, la integridad y la trazabilidad del caso.</span></div>`;
+ if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}</div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}</div></div>`;
  const exampleTitle=data.kind==="Diseño UX"?"Ejemplo de diseño en Qlik Sense":data.kind==="Expresión de objeto"?"Ejemplo de expresión Qlik":"Ejemplo de script Qlik";
  return `<section class="qs-technical-workbench" aria-label="Ejemplo técnico Qlik">
- <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-understand-section-index" aria-hidden="true">02</span><div class="qs-tech-title-content"><span class="qs-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3><p>${escapeHtml(data.context)}</p></div></div></div>
- ${data.assumption?`<div class="qs-tech-assumption"><strong>SUPUESTOS Y ALCANCE DEL EJEMPLO</strong><p>${escapeHtml(data.assumption)}</p></div>`:""}
+ <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-understand-section-index" aria-hidden="true">02</span><div class="qs-tech-title-content"><span class="qs-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3></div></div></div>
+ ${data.assumption?`<details class="qs-tech-assumption"><summary>Condiciones del ejemplo</summary><p>${escapeHtml(data.assumption)}</p></details>`:""}
  <div class="qs-tech-workspace">
- <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","Riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","Propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","Comparar","compare",mode==="compare"?"selected":"")}</div><div class="qs-tech-toolbar-helper">${mode==="risk"?"Revisa el código antes de corregirlo":mode==="proposal"?"Explora los archivos y las decisiones de implementación":"Contrasta ambas estrategias"}</div></div>
+ <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","Riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","Propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","Comparar","compare",mode==="compare"?"selected":"")}</div></div>
  ${body}
  </div>
  </section>`;
