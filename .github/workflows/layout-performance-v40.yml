@@ -1,0 +1,41 @@
+name: Qlik Studio · Encabezados y carga optimizada v40
+on:
+  push:
+    branches:
+      - main
+      - revision/ux-qlik-carga-v40-2026-12-13
+    paths:
+      - 'qlik-native-labs-v30.js'
+      - 'qlik-guided-v8.js'
+      - 'qlik-layout-performance-v40.css'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/qlik-performance-v40.test.cjs'
+      - 'tests/layout-headers-v40.cjs'
+      - '.github/workflows/layout-performance-v40.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: SDK precarga, autenticación y regresiones Qlik
+        run: node --test tests/qlik-performance-v40.test.cjs tests/qlik-session-layout-v39.test.cjs tests/qlik-illustrative-v38.test.cjs tests/qlik-native-v30.test.cjs tests/qlik-v29.test.cjs
+  responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Instalar navegador para verificar márgenes reales
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Auditar 6 módulos por 3 etapas en 7 resoluciones
+        run: node tests/layout-headers-v40.cjs
