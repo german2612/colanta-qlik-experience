@@ -1,0 +1,27 @@
+name: Qlik Studio · Sesión limpia y encabezado módulo 06 v39
+on:
+  push:
+    branches:
+      - main
+      - revision/sesion-qlik-encabezado-v39-2026-12-13
+    paths:
+      - qlik-native-labs-v30.js
+      - qlik-observa-v39.css
+      - auth-gate.js
+      - index.html
+      - tests/qlik-session-layout-v39.test.cjs
+      - tests/visual-36.cjs
+      - .github/workflows/qlik-session-layout-v39.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  qa-session-layout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verificar sesiones aisladas, filtros bloqueados y encabezados
+        run: node --test tests/qlik-session-layout-v39.test.cjs tests/qlik-illustrative-v38.test.cjs tests/qlik-native-v30.test.cjs tests/qlik-v29.test.cjs
