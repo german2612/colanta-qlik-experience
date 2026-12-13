@@ -65,8 +65,10 @@ test('El encabezado 06 tiene margen exterior e interior propios sin alterar nave
 });
 test('Los cambios no afectan accesos, evaluaciones, ni la autenticación Qlik',()=>{
  const auth=read('auth-gate.js'),index=read('index.html'),native=read('qlik-native-labs-v30.js');
- assert.match(auth,/src==='qlik-native-labs-v30\.js'\?'39\.0\.0'/);
- assert.match(index,/auth-gate\.js\?v=39\.0\.0/);
+ const version=auth.match(/src==='qlik-native-labs-v30\.js'\?'(\d+)\.0\.0'/);
+ assert.ok(version,'Debe existir versionado de la integración Qlik');
+ assert.ok(Number(version[1])>=39,'La política de sesiones aisladas requiere v39 o superior');
+ assert.ok(index.includes('auth-gate.js?v='+version[1]+'.0.0'),'Las versiones de arranque deben coincidir');
  assert.match(native,/data-host|tag\.dataset\.host=host/);
  assert.match(native,/tag\.dataset\.getAccessToken="colantaQlikToken"/);
  assert.match(read('qlik-guided-v8.js'),/canOpenModule=index=>adminAccess/);
