@@ -1,0 +1,25 @@
+name: Qlik Studio · Visualizaciones ilustrativas sin selecciones
+on:
+  push:
+    branches:
+      - main
+      - revision/bloqueo-filtros-qlik-v38-2026-12-13
+    paths:
+      - qlik-native-labs-v30.js
+      - auth-gate.js
+      - index.html
+      - tests/qlik-illustrative-v38.test.cjs
+      - .github/workflows/qlik-illustrative-v38.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prevent-selections:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Confirmar bloqueo de filtros y regresiones de objetos nativos
+        run: node --test tests/qlik-illustrative-v38.test.cjs tests/qlik-native-v30.test.cjs tests/qlik-v29.test.cjs
