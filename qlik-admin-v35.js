@@ -131,7 +131,8 @@
    st.lastUpdated=Date.now();
    if(changed)render();
    else {const time=document.querySelector("[data-qa36-updated]");if(time)time.textContent="Actualizado "+new Date(st.lastUpdated).toLocaleTimeString("es-CO",{hour:"2-digit",minute:"2-digit",second:"2-digit"});}
-   if(st.dialogOpen&&changed)renderModal();
+   const live=document.querySelector(".qa36-live");
+   if(live&&live.classList.contains("is-offline")){live.classList.remove("is-offline");live.innerHTML='<i aria-hidden="true"></i> ACTUALIZACIÓN AUTOMÁTICA · 5 S';}
   }catch(e){st.error=String(e.message||"Conexión interrumpida");if(!st.loaded)render();
    const l=document.querySelector(".qa36-live");if(l){l.textContent="SIN CONEXIÓN · REINTENTANDO";l.classList.add("is-offline")}}
   finally{st.loading=false;}
