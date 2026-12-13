@@ -13,14 +13,14 @@
     'qlik-visual-cases-v21.js','qlik-sense-cases-v24.js',
     'qlik-visual-labs-v21.js','qlik-visual-labs-v22.js','qlik-visual-labs-v24.js',
     'qlik-dar-v25.js','qlik-remediation-v26.js','qlik-remediation-v26-1.js',
-    'assessment-v13.js','qlik-native-config-v30.js','qlik-native-labs-v30.js','qlik-guided-v8.js'
+    'assessment-v13.js','qlik-admin-v35.js','qlik-native-config-v30.js','qlik-native-labs-v30.js','qlik-guided-v8.js'
   ];
   let user=null, initialized=false;
   const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   async function load(src){
     await new Promise((resolve,reject)=>{
       const tag=document.createElement('script');
-      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-remediation-v26-1.js','qlik-remediation-v26.js','qlik-visual-labs-v24.js','qlik-visual-labs-v22.js','qlik-visual-labs-v21.js','qlik-visual-cases-v21.js','qlik-dar-v25.js'].includes(src)?'34.0.0':src==='qlik-remediation-v26-1.js'?'26.1':src==='qlik-remediation-v26.js'?'26.0':src==='qlik-dar-v25.js'?'25.2':src==='qlik-visual-cases-v21.js'?'25.1':src==='qlik-visual-labs-v22.js'?'22.1':['qlik-guided-v8.js','qlik-sense-cases-v24.js','qlik-visual-labs-v24.js'].includes(src)?'24.0':src==='qlik-editorial-v19.js'?'23.0':src==='qlik-visual-labs-v21.js'?'22.0':src==='qlik-official-resources-v1.js'?'24.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'31.0.0':'9.2');
+      tag.src=src+'?v='+(['qlik-guided-v8.js','qlik-remediation-v26-1.js','qlik-remediation-v26.js','qlik-visual-labs-v24.js','qlik-visual-labs-v22.js','qlik-visual-labs-v21.js','qlik-visual-cases-v21.js','qlik-dar-v25.js'].includes(src)?'35.0.0':src==='qlik-remediation-v26-1.js'?'26.1':src==='qlik-remediation-v26.js'?'26.0':src==='qlik-dar-v25.js'?'25.2':src==='qlik-visual-cases-v21.js'?'25.1':src==='qlik-visual-labs-v22.js'?'22.1':['qlik-guided-v8.js','qlik-sense-cases-v24.js','qlik-visual-labs-v24.js'].includes(src)?'24.0':src==='qlik-editorial-v19.js'?'23.0':src==='qlik-visual-labs-v21.js'?'22.0':src==='qlik-official-resources-v1.js'?'24.0':src==='qlik-code-style-v20.js'?'20.0':src==='qlik-tech-cases-v1.js'?'19.0':src==='qlik-script-examples-audit-v15.js'?'15.0':src==='assessment-v13.js'?'31.0.0':src==='qlik-admin-v35.js'?'35.0.0':'9.2');
       tag.onload=resolve;
       tag.onerror=()=>reject(new Error('No se pudo cargar '+src));
       document.head.appendChild(tag);
@@ -278,7 +278,7 @@
     tools.insertAdjacentHTML('beforeend','<div class="ce-account"><span>'+esc(user.display_name||user.username)+'</span>'+
       '<button type="button" id="ce-account-menu" aria-expanded="false" aria-controls="ce-account-actions" aria-haspopup="true">Cuenta ▾</button><div class="ce-account-actions" id="ce-account-actions">'+
       '<button type="button" id="ce-scores" title="Mis evaluaciones">Mis resultados</button>'+
-      (user.role==='admin'?'<button type="button" id="ce-admin" title="Administrar participantes">Participantes</button>':'')+
+      (user.role==='admin'?'<button type="button" id="ce-admin" title="Gestionar cuentas e importaciones">Gestionar cuentas</button>':'')+
       '<button type="button" id="ce-logout" title="Cerrar sesión">Salir</button></div></div>');
     const accountMenu=document.getElementById('ce-account-menu');
     const account=document.querySelector('.ce-account');

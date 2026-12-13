@@ -1,0 +1,17 @@
+import { json, method, input, requireUser, sql, fail } from '../lib/server.js';
+
+// Registra solo la última etapa visitada, bajo la sesión del participante.
+export default async function handler(req,res){
+ if(!method(req,['POST'],res))return;
+ try{
+  const user=await requireUser(req,res);if(!user)return;
+  const payload=await input(req,res,500);if(!payload)return;
+  const moduleId=payload.moduleId,step=payload.step;
+  if(!Number.isInteger(moduleId)||moduleId<0||moduleId>5||!Number.isInteger(step)||step<0||step>2)
+   return json(res,400,{error:'Etapa de aprendizaje inválida'});
+  await sql().query("INSERT INTO activity_events(user_id,module_id,event_type,detail) VALUES ($1,$2,'stage',$3::jsonb)",
+   [user.id,moduleId,JSON.stringify({step})]);
+  res.setHeader('Cache-Control','private, no-store, max-age=0');
+  return json(res,200,{recorded:true});
+ }catch(e){return fail(res,e);}
+}

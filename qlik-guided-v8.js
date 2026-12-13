@@ -134,7 +134,7 @@ for(let region=0;region<4;region++)for(let month=1;month<=6;month++)for(let p=0;
  sales.push({region,month,product:p,family:products[p][1],value,budget});
 }
 const defaultState=()=>({
- home:true,unit:0,step:0,flowVersion:3,completed:[false,false,false,false,false,false],
+ home:true,adminView:false,unit:0,step:0,flowVersion:3,completed:[false,false,false,false,false,false],
  edits:{arch:"direct",model:"join",script:{replace:false,delete:false,validate:false},perf:{reload:false,memory:false,object:false},gov:{owner:false,metric:false,test:false,access:false},ux:"clutter",region:"Todos",family:"Todas"},
  quality:Array.from({length:6},()=>({choice:"",ran:false})),
  library:false,selectedConcept:0,code:"before",error:"",journey:false,visualChoices:{}
@@ -200,6 +200,7 @@ const root=`<div class="qs-app">
   <div class="qs-brand"><div class="qs-brand-logo"><img src="assets/colanta-logo.svg" alt="Colanta"></div><div><strong>Qlik Studio</strong><span>BUENAS PRÁCTICAS</span></div></div>
   <div class="qs-side-title">EL RECORRIDO</div>
   <nav class="qs-modules" id="qs-modules"></nav>
+  ${adminAccess?`<div class="qa35-side-admin"><span>ADMINISTRACIÓN</span><button type="button" class="qs-nav qa35-nav-admin" data-a="adminOverview" aria-label="Abrir seguimiento de participantes"><span class="qs-nav-index">${icon("chart",17)}</span><span class="qs-nav-label"><b>Seguimiento</b><small>Calificaciones y avance</small></span></button></div>`:""}
   <div class="qs-side-bottom"><div class="qs-side-progress" id="qs-side-progress"></div><div class="qs-side-meter"><i id="qs-side-meter"></i></div><div class="qs-side-powered" aria-label="Powered by GPStrategy by Mercanza"><span>Powered by</span><img src="assets/gpstrategy-logo.svg" width="140" height="33" alt="GPStrategy by Mercanza"></div></div>
  </aside>
  <div class="qs-main">
@@ -224,7 +225,9 @@ function sidebar(){
  }).join("");
  document.getElementById("qs-side-progress").innerHTML=`<span>MÓDULOS EVALUADOS</span><strong>${done()}/6</strong>`;
  document.getElementById("qs-side-meter").style.width=(done()/6*100)+"%";
- document.getElementById("qs-breadcrumb").textContent=state.home?"Visión general":state.journey?"Resultado":names[state.unit];
+ document.getElementById("qs-breadcrumb").textContent=adminAccess&&state.adminView?"Seguimiento":state.home?"Visión general":state.journey?"Resultado":names[state.unit];
+ const adminNav=document.querySelector(".qa35-nav-admin");
+ if(adminNav){adminNav.classList.toggle("is-active",Boolean(state.adminView));adminNav.setAttribute("aria-current",state.adminView?"page":"false");}
 }
 function metric(label,val,sub="",className=""){return `<div class="qs-metric ${className}"><small>${label}</small><strong>${val}</strong>${sub?`<span>${sub}</span>`:""}</div>`;}
 function flow(nodes,variant=""){
@@ -532,6 +535,12 @@ function dockLessonActions(){
  frame.appendChild(rail);
 }
 function render(newView=false){
+ if(adminAccess&&state.adminView){
+  sidebar();
+  window.ColantaAdminDashboard?.show();
+  store();
+  return;
+ }
  const focused=document.activeElement;
  const focusedAction=focused?.dataset?.a;
  const focusedValue=focused?.dataset?.v;
@@ -589,12 +598,13 @@ function render(newView=false){
  if(!newView){const view=frame.querySelector(".qs-scroll");if(view)view.scrollTop=priorPos;}
  restoreFocus();
  store();
+ if(newView)recordParticipantStage();
 }
 function navigate(index){
  const requested=Math.max(0,Math.min(5,Number(index)||0));
  if(!canOpenModule(requested))return;
  state.unit=requested;
- state.home=false;state.journey=false;state.step=0;state.error="";state.library=false;
+ state.home=false;state.journey=false;state.adminView=false;state.step=0;state.error="";state.library=false;
  state.selectedConcept=([0,4,0,0,1,0][state.unit]||0);state.techMode=String(window.QLIK_VISUAL_LABS_V21?.get(state.unit,state.selectedConcept)?.variant||"").startsWith("audit26")?"compare":"risk";state.techRiskFile=0;state.techFile=0;state.techFinding=0;state.techPhase=0;state.code="before";
  render(true);
 }
@@ -618,9 +628,12 @@ document.addEventListener("click",event=>{
    hit.setAttribute("aria-pressed",String(fixed));
    return;
  }
+ case "adminOverview":
+   if(!adminAccess)return;
+   state.adminView=true;state.home=false;state.journey=false;render(true);return;
  case "start":case "jump":navigate(v);return;
  case "summary":state.home=false;state.journey=true;render(true);return;
- case "home":state.home=true;state.journey=false;state.error="";render(true);return;
+ case "home":state.home=true;state.journey=false;state.adminView=false;state.error="";render(true);return;
  case "back":setStep(state.step-1);return;
  case "forward":setStep(state.step+1);return;
  case "arch":state.edits.arch=v;state.quality[state.unit]={choice:"",ran:false};state.completed[state.unit]=false;state.error="";break;
@@ -681,6 +694,17 @@ document.addEventListener("click",event=>{
 document.addEventListener("keydown",event=>{
  if(event.key==="Escape"&&state.library){state.library=false;render(false);}
 });
+let lastStageSent="";
+function recordParticipantStage(){
+ if(adminAccess||state.home||state.journey||state.adminView)return;
+ const key=String(state.unit)+":"+String(state.step);
+ if(key===lastStageSent)return;
+ lastStageSent=key;
+ try{
+  void fetch("/api/progress",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({moduleId:state.unit,step:state.step})})
+   .then(r=>{if(!r.ok)lastStageSent=""}).catch(()=>{lastStageSent=""});
+ }catch(e){lastStageSent="";}
+}
 window.COLANTA_RENDER=()=>render(false);
 window.COLANTA_SYNC_ASSESSMENTS=(summary)=>{
  if(!Array.isArray(summary)||summary.length!==6)return;
