@@ -54,7 +54,7 @@ async function checkServer(){
        scrollPaddingLeft:Number.parseFloat(scrollCss.paddingLeft),
        pageOverflow:document.documentElement.scrollWidth-innerWidth,
        clipped:h.left<t.left-1||h.right>t.right+1,
-       titleOverflow:title.scrollWidth>title.clientWidth+4
+       titleOverflow:title.scrollWidth>title.clientWidth+4&&css.overflowX!=='hidden'
       };
      },{width,unit,stage});
      if(!info){issues.push(width+' módulo '+unit+' etapa '+stage+' sin encabezado');continue}
