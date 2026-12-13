@@ -14,7 +14,35 @@ const illustrativeContext=e(JSON.stringify({interactions:{
 // Los gráficos de esta misma página comparten una identidad, sin cambiar
 // la sesión predeterminada del usuario ni las aplicaciones Qlik originales.
 const illustrativeIdentity="colanta-studio-readonly-v39-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
-let requested=false;
+const sdkUrl="https://cdn.jsdelivr.net/npm/@qlik/embed-web-components@1/dist/index.min.js";
+let requested=false,preloaded=false;
+/* Descarga especulativa de SDK al quedar libre el navegador. No abre sesión
+   Qlik y no solicita objetos del motor. La autenticación sigue intacta. */
+function warmup(){
+ if(preloaded||requested||!window.COLANTA_QLIK_EMBED_CONFIG?.clientId)return;
+ preloaded=true;
+ const link=document.createElement("link");
+ link.rel="prefetch";link.as="script";link.crossOrigin="anonymous";link.href=sdkUrl;
+ document.head.appendChild(link);
+}
+/* El SDK oficial (>=1.7) informa cuándo terminó el primer render;
+   la capa de preparación no intercepta eventos de mouse ni selecciones. */
+function activate(root=document){
+ if(!root?.querySelectorAll)return;
+ for(const embed of root.querySelectorAll('qlik-embed[data-colanta-illustrative]')){
+  if(embed.dataset.qlikUiBound)return;
+  embed.dataset.qlikUiBound="1";
+  const started=Date.now();
+  const timeout=setTimeout(()=>{
+   if(embed.isConnected)embed.dataset.qlikUiReady="timeout";
+  },18000);
+  embed.addEventListener("qlik-embed:ready",()=>{
+   clearTimeout(timeout);
+   embed.dataset.qlikUiReady="1";
+   embed.dataset.qlikReadyMs=String(Math.max(0,Date.now()-started));
+  },{once:true});
+ }
+}
 function init(){
  if(requested)return;
  const id=window.COLANTA_QLIK_EMBED_CONFIG?.clientId||"";
@@ -22,7 +50,7 @@ function init(){
  requested=true;
  const tag=document.createElement("script");
  tag.type="application/javascript";tag.crossOrigin="anonymous";
- tag.src="https://cdn.jsdelivr.net/npm/@qlik/embed-web-components@1/dist/index.min.js";
+ tag.src=sdkUrl;
  tag.dataset.host=host;tag.dataset.clientId=id;
  tag.dataset.getAccessToken="colantaQlikToken";
  tag.dataset.authType="Oauth2";tag.dataset.autoRedirect="false";
@@ -51,7 +79,7 @@ function chart(group,index,height=352){
  const small=height<200, name=caption(group,index);
  const unit=group==='colors'||group==='budget'&&index===0?'% de la meta':group==='good'&&index===2?'Millones COP · Margen %':group==='detail'?'':'Millones COP';
  const head=small?'':'<figcaption><strong>'+e(name)+'</strong><span>'+e(unit)+'</span></figcaption>';
- return '<figure class="qs-native-plot'+(small?' is-kpi':'')+'">'+head+'<div class="qs-native-canvas" style="--plot-h:'+height+'px"><qlik-embed ui="analytics/chart" app-id="'+catalog['6.1'].app+'" object-id="'+id+'" identity="'+illustrativeIdentity+'" context___json="'+illustrativeContext+'" aria-label="Gráfico ilustrativo de Qlik, sin selecciones"></qlik-embed></div></figure>';
+ return '<figure class="qs-native-plot'+(small?' is-kpi':'')+'">'+head+'<div class="qs-native-canvas" style="--plot-h:'+height+'px"><qlik-embed ui="analytics/chart" app-id="'+catalog['6.1'].app+'" object-id="'+id+'" identity="'+illustrativeIdentity+'" context___json="'+illustrativeContext+'" data-colanta-illustrative="true" aria-label="Gráfico ilustrativo de Qlik, sin selecciones"></qlik-embed></div></figure>';
 }
 const row=(...views)=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;min-width:0">'+views.join('')+'</div>';
 const metrics=()=>row(chart('summary',0,152),chart('summary',1,152));
@@ -59,5 +87,5 @@ function dashboard(guided){
  if(!window.COLANTA_QLIK_EMBED_CONFIG?.clientId)return '<p class="qs-question" role="status">Para ver los indicadores y comparar los centros, ingresa con una cuenta de participante vinculada a Qlik.</p>';
  return '<div class="qs-dashboard '+(guided?'qs-dashboard-good':'qs-dashboard-bad')+'">'+metrics()+chart(guided?'budget':'analysis',guided?0:2)+'</div>';
 }
-window.COLANTA_QLIK_NATIVE_LABS={init,catalog,chart,row,metrics,dashboard};
+window.COLANTA_QLIK_NATIVE_LABS={init,warmup,activate,catalog,chart,row,metrics,dashboard};
 })();
