@@ -50,6 +50,7 @@ test('Se validan exactamente las 27 claves aprobadas y las correcciones crítica
  assert.match(byId.get('m3q03').stem,/anula FV-51/);
  assert.match(byId.get('m3q06').stem,/conexión de archivos Scripts_Colanta/);
  assert.match(byId.get('m5q03').options[1],/USER\.EMAIL/);
+ assert.match(byId.get('m4q06').options[2],/GetSelectedCount\(IdCliente, True\(\)\)=1/);
  assert.match(byId.get('m6q03').options[3],/cada filtro su estado/);
 });
 test('El catálogo público nunca filtra la solución ni la explicación',async()=>{
@@ -125,6 +126,7 @@ test('Se conservan bloqueo secuencial y acceso del administrador sin exigir apro
  assert.match(bankView,/colanta-draft-v37-archive/);
  assert.match(bankView,/migrateDraftsAfterAudit/);
  assert.match(bankView,/latest\[i\]=result/);
+ assert.match(bankView,/q\.id==="m1q05"\?"REGLA DE NEGOCIO"/);
  assert.match(bankView,/bestScore=Math\.max/);
 });
 test('El tablero administrativo, los permisos y el API de resultados siguen vigentes',()=>{
