@@ -31,6 +31,35 @@
      if(Array.isArray(saved)&&saved.length===6)saved.forEach((x,i)=>{if(x&&typeof x==="object"&&!Array.isArray(x))drafts[i]={...x};});
    }catch(e){}
  }
+ const changedQuestionIds=[
+  ["m1q02","m1q03","m1q09","m1q10"],
+  ["m2q02","m2q03","m2q04","m2q07","m2q08"],
+  ["m3q03","m3q04","m3q05","m3q06","m3q08"],
+  ["m4q03","m4q04","m4q06","m4q07","m4q09"],
+  ["m5q03","m5q05","m5q07"],
+  ["m6q02","m6q03","m6q07","m6q08","m6q09"]
+ ];
+ function migrateDraftsAfterAudit(){
+  // No altera intentos ni calificaciones del servidor. Solo retira respuestas
+  // locales no enviadas cuya opción ya no corresponde a la pregunta revisada.
+  const username=String(window.ColantaCurrentUser?.username||"participante").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
+  const migrationKey="colanta-draft-v37-migrated-"+username;
+  try{
+   if(localStorage.getItem(migrationKey)==="1")return;
+   const oldAnswers={};
+   changedQuestionIds.forEach((ids,i)=>ids.forEach(id=>{
+    if(Object.prototype.hasOwnProperty.call(drafts[i],id)){
+     (oldAnswers[i]||(oldAnswers[i]={}))[id]=drafts[i][id];
+     delete drafts[i][id];
+    }
+   }));
+   if(Object.keys(oldAnswers).length){
+    localStorage.setItem("colanta-draft-v37-archive-"+username,JSON.stringify(oldAnswers));
+    save();
+   }
+   localStorage.setItem(migrationKey,"1");
+  }catch(e){/* La ausencia de almacenamiento local no debe bloquear el examen. */}
+ }
  function refresh(){if(typeof window.COLANTA_RENDER==="function")window.COLANTA_RENDER();}
  async function loadCatalog(){
    if(loading)return;
@@ -56,7 +85,7 @@
        restored.add(id);
      }
    }
-   if(!initialized){initialized=true;try{const active=storageKey(),user=active.split('colanta-exam-v14-reinicio-20261212-')[1];for(let i=localStorage.length-1;i>=0;i--){const old=localStorage.key(i);if(old&&old.startsWith('colanta-exam-')&&old.endsWith('-'+user)&&old!==active)localStorage.removeItem(old);}}catch(e){}restore();loadCatalog();}
+   if(!initialized){initialized=true;try{const active=storageKey(),user=active.split('colanta-exam-v14-reinicio-20261212-')[1];for(let i=localStorage.length-1;i>=0;i--){const old=localStorage.key(i);if(old&&old.startsWith('colanta-exam-')&&old.endsWith('-'+user)&&old!==active)localStorage.removeItem(old);}}catch(e){}restore();migrateDraftsAfterAudit();loadCatalog();}
    else refresh();
  }
  function isPassed(i){return Boolean(summary[Number(i)]?.passed);}
