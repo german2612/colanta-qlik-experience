@@ -1,8 +1,11 @@
 'use strict';
 // Auditoría adicional UX/UI con sesión de solo lectura, sin mutaciones del backend.
 const {chromium}=require('playwright'),fs=require('node:fs'),path=require('node:path');
+// Identidad administradora simulada únicamente en este test; no concede acceso real.
 const out=path.join(__dirname,'..','test-results','cross-audit-36');
 fs.mkdirSync(out,{recursive:true});
+// Auditoría de solo lectura: identidad administrativa simulada para recorrer los 36 fundamentos.
+// En producción los participantes mantienen el desbloqueo secuencial.
 const site='https://colanta-qlik-experience-k1eq.vercel.app/';
 const names=['Arquitectura','Modelo asociativo','Scripts de carga','Rendimiento','Estándares','Visualización'];
 const scores=names.map((name,moduleId)=>({moduleId,attempts:0,bestScore:null,passed:false,name}));
@@ -14,7 +17,7 @@ async function routeMock(page){
  await page.route('**/api/**',route=>{
   const req=route.request(),url=new URL(req.url());
   if(req.method()!=='GET')return route.fulfill({status:405,contentType:'application/json',body:'{"error":"Prueba de solo lectura"}'});
-  const payload=url.pathname==='/api/auth/me'?{authenticated:true,user:{username:'audit_readonly',display_name:'Auditoría',role:'participant'}}:
+  const payload=url.pathname==='/api/auth/me'?{authenticated:true,user:{username:'audit_readonly',display_name:'Auditoría',role:'admin'}}:
    url.pathname==='/api/assessments'?(url.searchParams.get('catalog')==='1'?catalog:{summary:scores}):{error:'Not used'};
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)});
  });
