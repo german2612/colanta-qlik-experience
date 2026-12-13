@@ -1,0 +1,47 @@
+name: Qlik Studio Colanta · Comprobar URL limpia en producción
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'proxy.js'
+      - 'vercel.json'
+      - 'package.json'
+      - 'index.html'
+      - '.github/workflows/utm-live-check.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-redirect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar redirección real de Vercel sin utm_source
+        run: |
+          node --input-type=module <<'NODE'
+          const base='https://colanta-qlik-experience-k1eq.vercel.app/';
+          const inputs=[
+            {query:'?utm_source=chatgpt.com',other:[]},
+            {query:'?code=abc123&state=sesion456&utm_source=chatgpt.com',other:[['code','abc123'],['state','sesion456']]}
+          ];
+          const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+          for(let attempt=0;attempt<24;attempt++){
+            try {
+              for(const test of inputs){
+                const result=await fetch(base+test.query,{redirect:'manual',headers:{'Cache-Control':'no-cache'}});
+                if(result.status!==307)throw Error('Se esperaba 307; se recibió '+result.status);
+                const redirected=new URL(result.headers.get('location')||'',base);
+                if(redirected.searchParams.has('utm_source'))throw Error('UTM permanece después de la redirección');
+                for(const [key,value] of test.other)if(redirected.searchParams.get(key)!==value)throw Error('Se perdió el parámetro '+key);
+                if(redirected.pathname!=='/')throw Error('Cambio no deseado de ruta');
+              }
+              const clean=await fetch(base,{redirect:'manual',headers:{'Cache-Control':'no-cache'}});
+              if(clean.status!==200)throw Error('La página sin UTM debe responder 200, respondió '+clean.status);
+              console.log('URL_LIMPIA_EN_PRODUCCION_OK: redirección 307 y otros parámetros preservados');
+              process.exit(0);
+            } catch(error){
+              if(attempt===23){console.error('URL_LIMPIA_EN_PRODUCCION_FAILED',error);process.exit(1);}
+              await sleep(5000);
+            }
+          }
+          NODE
