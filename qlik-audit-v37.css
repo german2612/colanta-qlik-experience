@@ -1,0 +1,29 @@
+/* Qlik Studio Colanta v37: aclaraciones puntuales verificadas, una por módulo en Comprender. */
+.qs-concept-lesson .qs-audit-cue{
+ margin-top:clamp(13px,1.6vw,20px);padding:clamp(13px,1.6vw,19px);
+ background:linear-gradient(116deg,#f0f8f2 0%,#e7f5eb 100%);
+ border:1px solid #b7ddc2;border-left:4px solid #228955;border-radius:11px;
+ box-shadow:0 7px 20px #1e694317;min-width:0;
+ animation:qs-v37-cue-enter .36s ease both;
+}
+.qs-audit-cue-top{display:flex;align-items:center;gap:7px;color:#277851;font-size:10px;letter-spacing:1.05px;font-weight:900}
+.qs-concept-lesson .qs-audit-cue h3{
+ margin:8px 0 7px!important;color:#164f39;font:800 clamp(14px,1.24vw,18px)/1.28 'Manrope',sans-serif!important;
+ letter-spacing:-.3px;
+}
+.qs-concept-lesson .qs-audit-cue p{
+ margin:0;color:#416c51;font-size:clamp(11px,.95vw,13px);line-height:1.66;
+}
+.qs-concept-lesson .qs-audit-cue code{
+ display:block;margin-top:10px;padding:8px 10px;
+ background:#ffffffbb;color:#14583a;border:1px solid #c7e4ce;border-radius:7px;
+ font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(10px,.85vw,12px);
+ white-space:normal;overflow-wrap:anywhere;line-height:1.5;
+}
+@keyframes qs-v37-cue-enter{from{opacity:.4;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:700px){
+ .qs-concept-lesson .qs-audit-cue{padding:12px}
+ .qs-concept-lesson .qs-audit-cue h3{font-size:14px}
+ .qs-concept-lesson .qs-audit-cue p{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){.qs-concept-lesson .qs-audit-cue{animation:none}}
