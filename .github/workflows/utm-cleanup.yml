@@ -1,0 +1,26 @@
+name: Qlik Studio Colanta · URL sin seguimiento UTM
+on:
+  push:
+    branches:
+      - main
+      - revision/limpiar-utm-2026-12-13
+    paths:
+      - 'proxy.js'
+      - 'vercel.json'
+      - 'package.json'
+      - 'index.html'
+      - 'tests/utm-cleanup.test.cjs'
+      - '.github/workflows/utm-cleanup.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  url-cleanup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validar redirección, autenticación e inicio sin seguimiento
+        run: node --test tests/utm-cleanup.test.cjs
