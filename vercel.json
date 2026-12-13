@@ -15,5 +15,12 @@
         }
       ]
     }
-  ]
+  ],
+  "proxy": {
+    "entrypoint": "proxy.js",
+    "matcher": [
+      "/",
+      "/index.html"
+    ]
+  }
 }
