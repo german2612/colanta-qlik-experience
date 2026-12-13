@@ -1,0 +1,31 @@
+name: Auditoría integral de 60 evaluaciones v37
+on:
+  push:
+    branches:
+      - main
+      - revision/evaluaciones-auditadas-v37-2026-12-13
+    paths:
+      - 'lib/assessment-bank-v14.js'
+      - 'lib/grading.js'
+      - 'api/assessments.js'
+      - 'assessment-v13.js'
+      - 'studio-v6-content.js'
+      - 'qlik-guided-v8.js'
+      - 'qlik-audit-v37.css'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/assessment-v37.test.cjs'
+      - '.github/workflows/assessments-v37.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  assessment-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Comprobar 60 preguntas, notas y retroalimentación
+        run: node --test tests/assessment-v37.test.cjs tests/ux-regression.test.cjs tests/qlik-v29.test.cjs tests/qlik-native-v30.test.cjs tests/admin-v35.test.cjs
