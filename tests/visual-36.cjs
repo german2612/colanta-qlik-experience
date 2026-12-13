@@ -29,6 +29,19 @@ const errors=[],rows=[];
   const captures=new Set(['2.4','3.1','6.1','6.4','6.6']);
   for(let module=0;module<6;module++){
    await page.locator('#qs-modules .qs-nav').nth(module).click();
+   if(module===5){
+     const heading=await page.evaluate(()=>{
+       const frame=document.querySelector('.qs-frame');
+       const el=document.querySelector('.qs-observa-ventas .qs-lesson-title');
+       if(!frame||!el)return null;
+       const a=frame.getBoundingClientRect(),b=el.getBoundingClientRect(),css=getComputedStyle(el);
+       return {left:Math.round(b.left-a.left),right:Math.round(a.right-b.right),
+         inner:Math.round(parseFloat(css.paddingLeft)),label:el.querySelector('h1')?.textContent||''};
+     });
+     if(!heading||heading.left<20||heading.right<14||heading.inner<15)
+       errors.push('Módulo 06: encabezado pegado o cortado '+JSON.stringify(heading));
+     else console.log('MODULO_06_HEADER_SPACING_OK '+JSON.stringify(heading));
+   }
    await page.locator('[data-a="forward"]').first().click();
    await page.locator('.qs-fundamentals-nav').waitFor({state:'visible'});
    for(let concept=0;concept<6;concept++){
