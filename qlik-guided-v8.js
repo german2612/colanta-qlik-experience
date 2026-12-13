@@ -475,6 +475,7 @@ function conceptLibrary(){return updatedConceptLibrary();}
 function updatedConceptLibrary(){
  const concepts=unit().concepts;
  const c=concepts[state.selectedConcept]||concepts[0];
+ const cue=unit().auditCue;
  return `<div class="qs-fundamentals">
  <article class="qs-concept-unified">
  <section class="qs-understand-card qs-understand-card--foundation" aria-labelledby="qs-understand-heading-foundations">
@@ -490,6 +491,7 @@ function updatedConceptLibrary(){
  <h2>${escapeHtml(c.title)}</h2><p class="qs-concept-explanation">${escapeHtml(c.what)}</p>
  <div class="qs-concept-principles"><section><div class="qs-principle-label risk">${icon("info",16)} QUÉ DEBEMOS EVITAR</div><p>${escapeHtml(c.risk)}</p></section><section><div class="qs-principle-label positive">${icon("check",16)} BUENA PRÁCTICA</div><p>${escapeHtml(c.decision)}</p></section></div>
  <div class="qs-concept-application"><div><span>ASÍ SE VE EN EL CASO COMERCIAL</span><p>${escapeHtml(c.example)}</p></div><div class="qs-concept-application-icon">${icon("arrow",23)}</div></div>
+ ${cue&&cue.concept===state.selectedConcept?`<aside class="qs-audit-cue" aria-label="Criterio técnico complementario"><span class="qs-audit-cue-top">${icon("check",15)} CRITERIO PARA APLICAR</span><h3>${escapeHtml(cue.title)}</h3><p>${escapeHtml(cue.text)}</p><code>${escapeHtml(cue.example)}</code></aside>`:""}
  </div>
  </section>
  <section class="qs-understand-card qs-understand-card--example" aria-labelledby="qs-understand-heading-example">
