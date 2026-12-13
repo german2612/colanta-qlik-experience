@@ -560,6 +560,7 @@ function render(newView=false){
        const expandedDocs=zone.querySelector(".qs-topic-sources[open]");
        const keepDocsOpen=!!expandedDocs&&expandedDocs.dataset.module===String(state.unit)&&expandedDocs.dataset.concept===String(state.selectedConcept);
        zone.innerHTML=conceptLibrary();
+       window.COLANTA_QLIK_NATIVE_LABS?.activate?.(zone);
        if(keepDocsOpen){const nextDocs=zone.querySelector(".qs-topic-sources");if(nextDocs)nextDocs.open=true;}
        const sc=frame.querySelector(".qs-scroll");
        if(sc)sc.scrollTop=reading;
@@ -597,6 +598,7 @@ function render(newView=false){
  // Fixed app layout and header stay mounted; no View Transitions or scroll animations.
  frame.innerHTML=next;
  dockLessonActions();
+ window.COLANTA_QLIK_NATIVE_LABS?.activate?.(frame);
  if(!newView){const view=frame.querySelector(".qs-scroll");if(view)view.scrollTop=priorPos;}
  restoreFocus();
  store();
