@@ -1,0 +1,63 @@
+/* Qlik Studio Colanta v40 · Encabezados seguros y consistentes en seis módulos.
+   La plantilla de Observa del módulo 06 conserva sus márgenes v39 especiales. */
+.qs-frame>.qs-scroll.qs-lesson{
+  box-sizing:border-box;
+  min-width:0;
+  padding-inline:clamp(20px,3vw,50px);
+}
+.qs-frame>.qs-scroll.qs-lesson>.qs-lesson-title{
+  box-sizing:border-box;
+  min-width:0;
+  max-width:100%;
+}
+.qs-frame>.qs-scroll.qs-lesson>.qs-lesson-title h1,
+.qs-frame>.qs-scroll.qs-lesson>.qs-lesson-title p{
+  max-width:100%;
+  overflow-wrap:break-word;
+}
+.qs-frame>.qs-scroll.qs-lesson:not(.qs-module-intro)>.qs-lesson-title{
+  margin:0 0 clamp(12px,1.8vh,19px);
+  padding:clamp(14px,1.8vh,20px) clamp(18px,2vw,28px);
+  border:1px solid #d0e4d5;
+  border-radius:13px;
+  background:linear-gradient(112deg,#edf8f0 0%,#f7faf8 86%);
+  box-shadow:inset 4px 0 0 #208359,0 6px 19px #1a503010;
+}
+.qs-frame>.qs-scroll.qs-lesson:not(.qs-module-intro)>.qs-lesson-title h1{
+  margin:8px 0 4px;
+  line-height:1.18;
+  font-size:clamp(25px,2.55vw,36px);
+  letter-spacing:-.8px;
+}
+.qs-frame>.qs-scroll.qs-lesson:not(.qs-module-intro)>.qs-lesson-title p{line-height:1.5}
+.qs-frame>.qs-scroll.qs-module-intro:not(.qs-observa-ventas)>.qs-lesson-title{
+  margin-inline:0;
+}
+/* No ocultar líneas al reducir el ancho: el contenido se adapta. */
+@media(max-width:650px){
+  .qs-frame>.qs-scroll.qs-lesson{
+    padding-inline:clamp(13px,4vw,20px);
+  }
+  .qs-frame>.qs-scroll.qs-lesson:not(.qs-module-intro)>.qs-lesson-title{
+    padding:13px 15px 12px;
+    border-radius:11px;
+  }
+  .qs-frame>.qs-scroll.qs-lesson:not(.qs-module-intro)>.qs-lesson-title h1{
+    font-size:clamp(22px,5.5vw,28px);
+    letter-spacing:-.5px;
+  }
+}
+/* Los objetos tienen un estado de carga inmediato sin bloquear tooltips. */
+.qs-native-canvas{position:relative;isolation:isolate;background:#fff;overflow:hidden}
+.qs-native-canvas:has(qlik-embed:not([data-qlik-ui-ready]))::after{
+  content:"Preparando visualización Qlik…";
+  position:absolute;z-index:2;inset:0;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(100deg,#f5faf7 10%,#e6f2e9 44%,#f5faf7 74%);
+  background-size:200% 100%;animation:qs40-loader 1.8s ease-in-out infinite;
+  color:#4b8063;font:700 12px/1.5 'Manrope',sans-serif;text-align:center;
+  pointer-events:none;padding:12px;
+}
+@keyframes qs40-loader{0%{background-position:140% 0}100%{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){
+ .qs-native-canvas:has(qlik-embed:not([data-qlik-ui-ready]))::after{animation:none}
+}
