@@ -60,7 +60,8 @@ const errors=[],rows=[];
        clippedHorizontally:bbox&&ew?bbox.width>ew.width+4:false,
        chartPointY:plotPoints,hasQvsCompact:!!example?.querySelector('.q28-qvs-overview'),
        visibleCopy:example?.querySelectorAll('[data-q26-copy]').length||0,
-       sourceExampleText:(example?.textContent||'').length
+       sourceExampleText:(example?.textContent||'').length,
+       nativeQlikFallback:!!example?.textContent?.includes('requiere una sesión de participante vinculada a Qlik')
      };
     },{module,concept,id});
     rows.push(report);
@@ -96,7 +97,10 @@ const errors=[],rows=[];
       }
     }
 
-    if(id==='6.1'&&!report.chartPointY?.length)errors.push(id+' Falta serie de ventas en tendencia');
+    // El módulo 6.1 ahora usa objetos nativos Qlik. Sin token de sesión,
+    // la maqueta de solo lectura debe mostrar la explicación de autenticación.
+    if(id==='6.1'&&!report.chartPointY?.length&&!report.nativeQlikFallback)
+      errors.push(id+' Falta gráfico o mensaje sobre la sesión Qlik nativa');
     if(id==='6.1'){
       // Two user-reported states: risk mode, center shares and monthly shares.
       await target.locator('[data-a="techMode"][data-v="risk"]').click();
@@ -118,10 +122,17 @@ const errors=[],rows=[];
             swatchesMatch:swatches.every(color=>gradient.includes(color)),
             distinctColors:new Set(swatches).size,values};
         });
-        if(!layout||!layout.centered||!layout.legendInside||!layout.swatchesMatch||
-           layout.areaWidth>722||layout.legendRows!==(scenario===0?4:6)||layout.distinctColors!==layout.legendRows)
-          errors.push('6.1 Circular '+scenario+' desajustado: '+JSON.stringify(layout));
-        console.log('PIE_LAYOUT_OK '+JSON.stringify({scenario,...layout}));
+        if(report.nativeQlikFallback){
+          const explanation=await target.textContent();
+          if(!explanation?.includes('requiere una sesión de participante vinculada a Qlik'))
+            errors.push('6.1 Falta advertencia de conexión a Qlik para el gráfico nativo');
+          else console.log('NATIVE_Qlik_FALLBACK_OK '+JSON.stringify({scenario,authenticated:false}));
+        }else{
+          if(!layout||!layout.centered||!layout.legendInside||!layout.swatchesMatch||
+             layout.areaWidth>722||layout.legendRows!==(scenario===0?4:6)||layout.distinctColors!==layout.legendRows)
+            errors.push('6.1 Circular '+scenario+' desajustado: '+JSON.stringify(layout));
+          console.log('PIE_LAYOUT_OK '+JSON.stringify({scenario,...layout}));
+        }
         await target.screenshot({path:path.join(out,'fundamento-6-1-circular-'+scenario+'.png'),timeout:30000});
       }
       await target.locator('[data-a="techMode"][data-v="compare"]').click();
