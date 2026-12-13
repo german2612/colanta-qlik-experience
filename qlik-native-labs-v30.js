@@ -9,6 +9,11 @@ const e=s=>String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt
 const illustrativeContext=e(JSON.stringify({interactions:{
  active:false,select:false,passive:true,edit:false
 }}));
+// Qlik-embed identity crea una sesión independiente para cada visita.
+// Así una selección previa (por ejemplo Bogotá) nunca se arrastra al laboratorio.
+// Los gráficos de esta misma página comparten una identidad, sin cambiar
+// la sesión predeterminada del usuario ni las aplicaciones Qlik originales.
+const illustrativeIdentity="colanta-studio-readonly-v39-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
 let requested=false;
 function init(){
  if(requested)return;
@@ -46,7 +51,7 @@ function chart(group,index,height=352){
  const small=height<200, name=caption(group,index);
  const unit=group==='colors'||group==='budget'&&index===0?'% de la meta':group==='good'&&index===2?'Millones COP · Margen %':group==='detail'?'':'Millones COP';
  const head=small?'':'<figcaption><strong>'+e(name)+'</strong><span>'+e(unit)+'</span></figcaption>';
- return '<figure class="qs-native-plot'+(small?' is-kpi':'')+'">'+head+'<div class="qs-native-canvas" style="--plot-h:'+height+'px"><qlik-embed ui="analytics/chart" app-id="'+catalog['6.1'].app+'" object-id="'+id+'" context___json="'+illustrativeContext+'" aria-label="Gráfico ilustrativo de Qlik, sin selecciones"></qlik-embed></div></figure>';
+ return '<figure class="qs-native-plot'+(small?' is-kpi':'')+'">'+head+'<div class="qs-native-canvas" style="--plot-h:'+height+'px"><qlik-embed ui="analytics/chart" app-id="'+catalog['6.1'].app+'" object-id="'+id+'" identity="'+illustrativeIdentity+'" context___json="'+illustrativeContext+'" aria-label="Gráfico ilustrativo de Qlik, sin selecciones"></qlik-embed></div></figure>';
 }
 const row=(...views)=>'<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:12px;min-width:0">'+views.join('')+'</div>';
 const metrics=()=>row(chart('summary',0,152),chart('summary',1,152));
