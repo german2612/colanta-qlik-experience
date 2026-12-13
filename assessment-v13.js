@@ -10,6 +10,18 @@
  const drafts=titles.map(()=>({}));
  const latest=titles.map(()=>null);
  let initialized=false;
+ const lastProgressSent=titles.map(()=>-1);
+ function sendAnsweredProgress(i){
+   if(window.ColantaCurrentUser?.role!=="participant")return;
+   const count=answered(i);
+   if(lastProgressSent[i]===count)return;
+   lastProgressSent[i]=count;
+   try{
+     void fetch("/api/progress",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({type:"quiz_progress",moduleId:i,answered:count})})
+       .then(response=>{if(!response.ok)lastProgressSent[i]=-1})
+       .catch(()=>{lastProgressSent[i]=-1});
+   }catch(err){lastProgressSent[i]=-1}
+ }
  function storageKey(){
    return "colanta-exam-v14-reinicio-20261212-"+String(window.ColantaCurrentUser?.username||"participante").toUpperCase().replace(/[^A-Z0-9_.-]/g,"");
  }
@@ -68,6 +80,7 @@
    i=Math.max(0,Math.min(5,Number(i)||0));
    if(!catalog)return '<section class="q13"><div class="q13-loading"><span>EVALUACIÓN INTEGRAL · '+esc(titles[i])+'</span><h2>'+(loading?'Preparando las 10 preguntas…':'No fue posible abrir la evaluación')+'</h2><p>'+esc(loadError||"Estamos consultando el banco de preguntas del módulo.")+'</p>'+(loadError?'<button type="button" data-q13-retry>Reintentar conexión</button>':'')+'</div></section>';
    const module=catalog[i],qs=questions(i),count=answered(i),best=summary[i]?.bestScore;
+   sendAnsweredProgress(i);
    return '<section class="q13" aria-label="Evaluación integral del módulo">'+
     '<header class="q13-head"><div><span>VERIFICAR · EXAMEN INTEGRAL · MÓDULO '+String(i+1).padStart(2,"0")+'/06</span><h2>'+esc(module.title)+'</h2><p>Demuestra tu criterio técnico con 10 preguntas sobre el módulo: escenarios de negocio, análisis de Qlik Script y decisiones de implementación. Las respuestas se califican y cada intento queda registrado.</p></div><div class="q13-best"><small>MEJOR RESULTADO</small><strong>'+(best===null||best===undefined?'—':best+'/100')+'</strong><small>'+Number(summary[i]?.attempts||0)+' intentos del examen nuevo</small></div></header>'+
     '<div class="q13-overview"><div class="q13-overview-title"><span><b class="q13-count">'+count+'</b> de 10 respondidas</span><strong>Aprobación desde 80/100</strong></div><div class="q13-progress"><i style="width:'+(count*10)+'%"></i></div><p>Las respuestas se explican después de enviar el intento. Puedes avanzar al siguiente módulo con la evaluación presentada, aunque tu nota sea inferior a 80.</p></div>'+
@@ -98,6 +111,7 @@
    card?.querySelectorAll(".q13-answer").forEach(label=>label.classList.toggle("is-selected",label.contains(input)));
    const root=input.closest(".q13");if(!root)return;
    const count=answered(i);
+   sendAnsweredProgress(i);
    const num=root.querySelector(".q13-count");if(num)num.textContent=count;
    const bar=root.querySelector(".q13-progress i");if(bar)bar.style.width=(count*10)+"%";
    const submit=root.querySelector("[data-q13-submit]");if(submit)submit.disabled=count!==10;

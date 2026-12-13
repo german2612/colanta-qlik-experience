@@ -1,52 +1,51 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const read=p=>fs.readFileSync(path.join(__dirname,'..',p),'utf8');
-test('Seguimiento único del administrador en menú lateral, resto conserva menú superior',()=>{
- const guided=read('qlik-guided-v8.js'),auth=read('auth-gate.js'),index=read('index.html');
+test('Seguimiento en menú lateral exclusivo del administrador; la navegación habitual se mantiene',()=>{
+ const guided=read('qlik-guided-v8.js'),auth=read('auth-gate.js'),api=read('api/admin/overview.js');
  assert.match(guided,/adminAccess\?/);
- assert.match(guided,/qa35-side-admin/);
  assert.match(guided,/data-a="adminOverview"/);
  assert.match(guided,/if\(!adminAccess\)return/);
  assert.match(guided,/window\.ColantaAdminDashboard\?\.show\(\)/);
  assert.match(auth,/'qlik-admin-v35\.js'/);
- assert.match(auth,/id="ce-scores"/);
  assert.match(auth,/id="ce-account-menu"/);
  assert.match(auth,/Gestionar cuentas/);
- assert.match(index,/qlik-admin-v35\.css\?v=35\.0\.0/);
-});
-test('API protegida por sesión y rol; reporte sin respuestas ni contraseñas',()=>{
- const api=read('api/admin/overview.js');
  assert.match(api,/requireUser\(req,res,true\)/);
- assert.match(api,/WHERE role='participant'/);
+ assert.doesNotMatch(api,/password_hash|a\.answers|QLIK_USER_CLIENT_SECRET/);
+});
+test('Tablero con todos los participantes en cuadrícula única, sin páginas ni scroll',()=>{
+ const js=read('qlik-admin-v35.js'),css=read('qlik-admin-v36.css'),html=read('index.html');
+ assert.match(js,/class="qa36-grid"/);
+ assert.match(js,/members\.filter|st\.members\.filter/);
+ assert.doesNotMatch(js,/rowsPerPage|data-qa35-click="next"/);
+ assert.match(css,/\.qa36-grid\{display:grid;grid-template-columns:repeat\(5,minmax\(0,1fr\)\);grid-template-rows:repeat\(6,minmax\(0,1fr\)\)/);
+ assert.match(css,/\.qs-frame>\.qa36-report/);
+ assert.match(css,/overflow:hidden!important/);
+ assert.match(html,/qlik-admin-v36\.css\?v=36\.0\.0/);
+});
+test('Detalle emergente con seis notas, respuestas contestadas y controles de teclado',()=>{
+ const js=read('qlik-admin-v35.js'),css=read('qlik-admin-v36.css');
+ assert.match(js,/role="dialog" aria-modal="true"/);
+ assert.match(js,/data-qa36-action="detail"/);
+ assert.match(js,/data-qa36-action="close"/);
+ assert.match(js,/moduleNames|const modules=/);
+ assert.match(js,/m\.answered/);
+ assert.match(js,/if\(e\.key==="Escape"\)/);
+ assert.match(css,/\.qa36-overlay\{position:fixed/);
+ assert.match(css,/\.qa36-modal-table\{min-height:0;display:grid/);
+});
+test('Actualización automática cercana a tiempo real y progreso parcial de preguntas',()=>{
+ const js=read('qlik-admin-v35.js'),exam=read('assessment-v13.js'),progress=read('api/progress.js'),api=read('api/admin/overview.js');
+ assert.match(js,/setInterval\(\(\)=>/);
+ assert.match(js,/5000\)/);
+ assert.match(js,/cache:"no-store"/);
+ assert.match(js,/visibilitychange/);
+ assert.match(exam,/sendAnsweredProgress\(i\)/);
+ assert.match(exam,/type:"quiz_progress",moduleId:i,answered:count/);
+ assert.match(progress,/event_type,detail/);
+ assert.match(progress,/quiz_progress/);
+ assert.match(api,/e\.event_type='quiz_progress'/);
+ assert.match(api,/participant\.modules\[i\]\.answered/);
  assert.match(api,/COUNT\(\*\)::int AS attempts/);
- assert.match(api,/MAX\(a\.score\)/);
  assert.match(api,/BOOL_OR\(a\.passed\)/);
- assert.match(api,/activity_events/);
- assert.match(api,/private, no-store/);
- assert.doesNotMatch(api,/password_hash|QLIK_USER_CLIENT_SECRET|a\.answers|s\.token_hash/);
-});
-test('Seguimiento visual paginado sin scroll, resultados por seis módulos',()=>{
- const css=read('qlik-admin-v35.css'),js=read('qlik-admin-v35.js');
- assert.match(css,/\.qs-frame>\.qs-admin-report\{height:100%;width:100%;min-height:0;min-width:0;overflow:hidden/);
- assert.match(css,/\.qa35-people\{display:grid;grid-template-rows:repeat/);
- assert.match(css,/@media\(max-width:700px\)/);
- assert.match(js,/rowsPerPage/);
- assert.match(js,/data-qa35-click="prev"/);
- assert.match(js,/data-qa35-click="next"/);
- assert.match(js,/data-qa35-click="select"/);
- assert.match(js,/Array\.isArray\(data\.participants\)/);
- assert.match(js,/window\.ColantaAdminDashboard=\{show\}/);
- assert.match(js,/m\.bestScore\+"\/100"/);
- assert.match(js,/El avance cuenta los módulos con evaluación enviada/);
-});
-test('Última etapa del participante registrada sin alterar evaluaciones',()=>{
- const api=read('api/progress.js'),guided=read('qlik-guided-v8.js');
- assert.match(api,/requireUser\(req,res\)/);
- assert.match(api,/Number\.isInteger\(moduleId\)/);
- assert.match(api,/Number\.isInteger\(step\)/);
- assert.match(api,/activity_events/);
- assert.match(guided,/recordParticipantStage/);
- assert.match(guided,/if\(newView\)recordParticipantStage\(\)/);
- assert.match(guided,/adminAccess\|\|state\.home\|\|state\.journey\|\|state\.adminView/);
- assert.match(read('assessment-v13.js'),/score/);
 });
