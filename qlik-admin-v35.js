@@ -25,7 +25,7 @@
   const people=st.members,filtered=filteredMembers(),size=rowsPerPage(),pages=Math.max(1,Math.ceil(filtered.length/size));
   st.page=Math.max(0,Math.min(pages-1,st.page));
   const shown=filtered.slice(st.page*size,(st.page+1)*size);
-  if(!filtered.some(x=>x.username===st.selected))st.selected=filtered[0]?.username||"";
+  if(!shown.some(x=>x.username===st.selected))st.selected=shown[0]?.username||"";
   const selected=filtered.find(x=>x.username===st.selected)||null;
   const total=people.reduce((n,u)=>n+evaluated(u),0);
   const scores=people.flatMap(u=>u.modules.filter(m=>m.attempts>0).map(m=>m.bestScore));
