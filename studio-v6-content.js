@@ -18,4 +18,28 @@
  ['Cardinalidad','Número de valores diferentes de un campo; influye en complejidad y memoria.'],
  ['Conciliación','Comprobación de que importes y registros conservan sus valores esperados después de cada paso.'],
  ];
+
+ // Seis aclaraciones verificadas para conectar el examen con lo estudiado.
+ // Se muestran una sola vez por módulo, en el fundamento relacionado.
+ const controlesEvaluacion=[
+  {concept:2,title:"Un QVD creado no siempre es un QVD listo para consumir",
+   text:"STORE escribe el archivo, pero no certifica la calidad de sus registros. Antes de liberar un corte para otras aplicaciones hay que comprobar su fecha, conteos, importes y reglas de negocio. Si falla una conciliación, se conserva la última versión aprobada.",
+   example:"Extraer → preparar → conciliar → aprobar → publicar → consumir."},
+  {concept:2,title:"Una clave común debe calcularse con los mismos campos",
+   text:"Si dos hechos se relacionan mediante AutoNumberHash128, deben usar los mismos campos y el mismo orden dentro de la misma recarga. Region y Región son nombres distintos. Para claves persistentes entre recargas, evaluar Hash128. Si un maestro conserva versiones históricas, también es necesario definir qué versión corresponde a cada fecha.",
+   example:"AutoNumberHash128(IdProducto, Region, Mes) AS %ProductoRegionMes"},
+  {concept:2,title:"Interpretar, mapear y controlar registros sin correspondencia",
+   text:"Date# interpreta el texto con una máscara explícita y Date presenta el valor reconocido en un formato definido. ApplyMap devuelve un atributo o un valor por defecto; usar ese valor no justifica eliminar las ventas. Los códigos sin coincidencia deben identificarse, investigarse y conciliarse.",
+   example:"Date(Date#(FechaTexto, 'DD/MM/YYYY'), 'YYYY-MM-DD')"},
+  {concept:0,title:"Una optimización debe medirse en más de una dimensión",
+   text:"Tiempo de recarga, huella de memoria y latencia de visualizaciones son indicadores diferentes. Compare versiones con los mismos datos y selecciones; controle caché y concurrencia y observe varios intentos antes de concluir que una modificación mejoró la experiencia.",
+   example:"Recarga (s) · Memoria (MB) · Tiempo de objeto (s) · Variabilidad"},
+  {concept:4,title:"Permiso de acceso no equivale a reducción de datos",
+   text:"En Qlik Cloud, Section Access puede identificar usuarios mediante USER.EMAIL; también puede requerir USERID según el proveedor de identidad. Los permisos del espacio permiten acceder al recurso, pero no sustituyen las reglas de reducción de filas. Pruebe identidades autorizadas, no autorizadas y resultados por perfil.",
+   example:"Section Access: ACCESS + USER.EMAIL + REGION"},
+  {concept:2,title:"Comparar vistas no equivale a crear estados alternos",
+   text:"Cambiar entre dos KPI preparados no crea selecciones independientes. Los estados alternos reales deben asignarse a filtros u objetos y referenciarse en las expresiones. Si el presupuesto es cero o no existe, muestre No calculable y no un cumplimiento artificial de 0 % o 100 %.",
+   example:"Sum({[Grupo_A]} VentaNeta) frente a Sum({[Grupo_B]} VentaNeta)"}
+ ];
+ base.modules.forEach((module,i)=>{module.auditCue=controlesEvaluacion[i]});
 })();
