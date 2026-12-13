@@ -1,5 +1,7 @@
 'use strict';
 const { chromium }=require('playwright'),fs=require('node:fs'),path=require('node:path');
+// Auditoría de solo lectura: identidad administrativa simulada para recorrer los 36 fundamentos.
+// En producción los participantes mantienen el desbloqueo secuencial.
 const site='https://colanta-qlik-experience-k1eq.vercel.app/';
 const out=path.join(__dirname,'..','test-results','editorial-v28');
 fs.mkdirSync(out,{recursive:true});
@@ -16,7 +18,7 @@ const errors=[],rows=[];
   const req=route.request(),url=new URL(req.url());
   if(req.method()!=='GET')return route.fulfill({status:403,contentType:'application/json',body:'{"error":"Prueba solo lectura"}'});
   let result;
-  if(url.pathname==='/api/auth/me')result={authenticated:true,user:{username:'qa_ui_readonly',display_name:'Revisión visual',role:'participant'}};
+  if(url.pathname==='/api/auth/me')result={authenticated:true,user:{username:'qa_ui_readonly',display_name:'Revisión visual',role:'admin'}};
   else if(url.pathname==='/api/assessments')result=url.searchParams.get('catalog')==='1'?catalog:{summary};
   else result={error:'Ruta no utilizada en la prueba'};
   return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(result)});
