@@ -1,0 +1,45 @@
+/* v39 · Lectura clara del módulo 06 sin modificar otros módulos ni el layout del login. */
+.qs-frame>.qs-scroll.qs-lesson.qs-observa-ventas{
+  padding-inline:clamp(22px,3vw,50px)!important;
+  box-sizing:border-box;
+}
+.qs-module-intro.qs-observa-ventas .qs-lesson-title{
+  box-sizing:border-box;
+  width:100%;
+  min-width:0;
+  margin:0 0 clamp(8px,1vh,13px);
+  padding:clamp(12px,1.7vh,18px) clamp(18px,1.9vw,28px) clamp(11px,1.55vh,17px)!important;
+  border:1px solid #cbe2d1;
+  border-radius:13px;
+  background:linear-gradient(108deg,#e8f6ec 0%,#f5faf6 78%,#f9fbf9 100%);
+  box-shadow:inset 4px 0 0 #218663,0 6px 18px #1b5b3810;
+}
+.qs-module-intro.qs-observa-ventas .qs-lesson-overline{
+  flex-wrap:wrap;
+  row-gap:5px;
+  line-height:1.35;
+}
+.qs-module-intro.qs-observa-ventas .qs-lesson-title h1{
+  margin:7px 0 4px!important;
+  max-width:100%;
+  overflow-wrap:break-word;
+}
+.qs-module-intro.qs-observa-ventas .qs-lesson-title p{
+  line-height:1.5;
+  margin:0;
+  max-width:100%;
+}
+@media(max-width:650px){
+  .qs-frame>.qs-scroll.qs-lesson.qs-observa-ventas{
+    padding-inline:clamp(13px,4vw,20px)!important;
+  }
+  .qs-module-intro.qs-observa-ventas .qs-lesson-title{
+    padding:13px 15px 12px!important;
+    border-radius:11px;
+  }
+  .qs-module-intro.qs-observa-ventas .qs-lesson-title h1{
+    font-size:clamp(22px,6vw,29px);
+    line-height:1.22;
+    letter-spacing:-.6px;
+  }
+}
