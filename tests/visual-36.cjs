@@ -49,8 +49,9 @@ const errors=[],rows=[];
     await page.locator('.qs-fundamental-button').nth(concept).click();
     const target=page.locator('.qs-understand-card--example');
     await target.waitFor({state:'attached'});
-    const modeCompare=target.locator('[data-a="techMode"][data-v="compare"]');
-    if(await modeCompare.count())await modeCompare.first().click();
+    // v43 muestra riesgo y mejora automáticamente.
+    if(await target.locator('[data-a="techMode"]').count())
+      errors.push(id+' Barra Riesgos/Propuesta/Comparar duplicada');
     const picks=target.locator('button[data-a="visualPick"]');
     if(await picks.count()){
      const choice=(id==='6.1'?1:(id==='3.1'?0:Math.min(1,(await picks.count())-1)));
@@ -115,41 +116,38 @@ const errors=[],rows=[];
     if(id==='6.1'&&!report.chartPointY?.length&&!report.nativeQlikFallback)
       errors.push(id+' Falta gráfico o mensaje sobre la sesión Qlik nativa');
     if(id==='6.1'){
-      // Two user-reported states: risk mode, center shares and monthly shares.
-      await target.locator('[data-a="techMode"][data-v="risk"]').click();
+      // Recorrer los dos ejemplos circulares con el único botón "Siguiente".
       for(const scenario of [0,1]){
-        await target.locator('button[data-a="visualPick"]').nth(scenario).click();
+        for(let attempt=0;attempt<4;attempt++){
+          const current=await target.locator('.q43-guide-eyebrow').textContent();
+          if(current?.includes('· '+(scenario+1)+' DE'))break;
+          await target.locator('.q43-guide-next').click();
+        }
         const layout=await target.evaluate(root=>{
-          const panel=root.querySelector('.q24-panel');
-          const area=root.querySelector('.q24-pie-area');
+          const panel=root.querySelector('.q24-panel.bad');
+          const area=panel?.querySelector('.q24-pie-area');
           const circle=area?.querySelector('.q24-pie');
           const legend=area?.querySelector('.q24-pie-key');
           if(!panel||!area||!circle||!legend)return null;
           const p=panel.getBoundingClientRect(),a=area.getBoundingClientRect(),c=circle.getBoundingClientRect(),k=legend.getBoundingClientRect();
           const swatches=Array.from(legend.querySelectorAll('.q24-pie-key-row i')).map(el=>(el.getAttribute('style')||'').replace(/^background:/,'').trim());
           const gradient=circle.getAttribute('style')||'';
-          const values=Array.from(legend.querySelectorAll('.q24-pie-key-row strong')).map(el=>el.textContent.trim());
-          return {areaWidth:Math.round(a.width),pieWidth:Math.round(c.width),legendRows:swatches.length,
+          return {areaWidth:Math.round(a.width),legendRows:swatches.length,
             centered:Math.abs((a.left+a.right)/2-(p.left+p.right)/2)<14,
             legendInside:k.left>=a.left-2&&k.right<=a.right+2,
             swatchesMatch:swatches.every(color=>gradient.includes(color)),
-            distinctColors:new Set(swatches).size,values};
+            distinctColors:new Set(swatches).size};
         });
         if(report.nativeQlikFallback){
-          const explanation=await target.textContent();
-          if(!explanation?.includes('requiere una sesión de participante vinculada a Qlik'))
-            errors.push('6.1 Falta advertencia de conexión a Qlik para el gráfico nativo');
-          else console.log('NATIVE_Qlik_FALLBACK_OK '+JSON.stringify({scenario,authenticated:false}));
+          if(!String(await target.textContent()).includes('requiere una sesión de participante vinculada a Qlik'))
+            errors.push('6.1 Falta advertencia de sesión Qlik');
         }else{
           if(!layout||!layout.centered||!layout.legendInside||!layout.swatchesMatch||
              layout.areaWidth>722||layout.legendRows!==(scenario===0?4:6)||layout.distinctColors!==layout.legendRows)
             errors.push('6.1 Circular '+scenario+' desajustado: '+JSON.stringify(layout));
-          console.log('PIE_LAYOUT_OK '+JSON.stringify({scenario,...layout}));
         }
         await target.screenshot({path:path.join(out,'fundamento-6-1-circular-'+scenario+'.png'),timeout:30000});
       }
-      await target.locator('[data-a="techMode"][data-v="compare"]').click();
-      await target.locator('button[data-a="visualPick"]').nth(1).click();
     }
     if(captures.has(id)){
      await target.screenshot({path:path.join(out,'fundamento-'+id.replace('.','-')+'.png'),timeout:30000});
