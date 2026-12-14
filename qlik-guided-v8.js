@@ -99,8 +99,49 @@ for(const [id,changes] of Object.entries(editorialV28)){
  if(entry)Object.assign(entry,changes);
 }
 // Remediación de ejemplos heredados v29: contenido y acción deben coincidir.
-course.modules[0].concepts[4].after="// El origen debe contener FechaModificacion, incluida la versión nueva.\nLIB CONNECT TO 'ERP_COMERCIAL';\nNovedades:\nSQL SELECT FacturaID,VentaNeta,Estado,FechaModificacion\nFROM dbo.Facturas\nWHERE FechaModificacion >= '2026-12-10';\n\n// Ordenar para elegir la última versión por FacturaID.\nNovedadesOrdenadas:\nNoConcatenate LOAD FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT Novedades\nORDER BY FacturaID,FechaModificacion DESC;\nNovedadesUnicas:\nNoConcatenate LOAD\n    FacturaID AS ClaveNovedad,\n    FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT NovedadesOrdenadas\nWHERE NOT Exists(ClaveNovedad,FacturaID);\n\n// Mantener del QVD solamente las facturas sin novedades.\nHistoricoSinCambios:\nNoConcatenate LOAD FacturaID,VentaNeta,Estado,FechaModificacion\nFROM [lib://QVD/Facturas.qvd] (qvd)\nWHERE NOT Exists(ClaveNovedad,FacturaID);\n\n// Unir nuevas versiones con el histórico conservado.\nConsolidado:\nNoConcatenate LOAD FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT NovedadesUnicas;\nCONCATENATE (Consolidado)\nLOAD FacturaID,VentaNeta,Estado,FechaModificacion\nRESIDENT HistoricoSinCambios;\n\n// Las anulaciones reemplazan versiones anteriores,\n// pero no aparecen como ventas activas en el QVD final.\nFacturasVigentes:\nNoConcatenate LOAD FacturaID,VentaNeta,FechaModificacion\nRESIDENT Consolidado WHERE Estado='ACTIVA';\n\n// No publicar si se duplicó alguna clave de negocio.\nControlClaves:\nLOAD FacturaID,Count(FacturaID) AS Veces\nRESIDENT FacturasVigentes GROUP BY FacturaID;\nDuplicados:\nLOAD FacturaID RESIDENT ControlClaves WHERE Veces>1;\nLET vDuplicados=NoOfRows('Duplicados');\nDROP TABLE Duplicados,ControlClaves;\nIF $(vDuplicados)>0 THEN\n    Exit Error 'Hay facturas duplicadas';\nEND IF;\n\nSTORE FacturasVigentes INTO [lib://QVD/Facturas.qvd] (qvd);\nDROP TABLE Novedades,NovedadesOrdenadas,NovedadesUnicas;\nDROP TABLE HistoricoSinCambios,Consolidado,FacturasVigentes;\n// Persistir el watermark EXTERNAMENTE solo tras publicación correcta.\n// Si hay empates de FechaModificacion, usar versión/ID de cambio.";
-course.modules[0].concepts[4].validation="Verificar una sola versión por FacturaID, anulaciones excluidas de ventas, y watermark persistido únicamente tras publicar sin errores.";
+// Ejemplo reducido 01.05: en 12 líneas se muestra la sustitución por clave.
+// El QVD Novedades.qvd ya fue generado por FechaModificacion en el paso anterior.
+{
+ const c=course.modules[0].concepts[4];
+ Object.assign(c,{
+  what:"Una carga incremental trae las facturas nuevas o modificadas desde el corte y conserva del histórico solo las que no cambiaron.",
+  risk:"Si las novedades se anexan sin revisar la clave, una factura corregida queda duplicada y las ventas dejan de conciliar.",
+  decision:"Cargar las novedades primero; después añadir únicamente las facturas antiguas cuya clave no llegó en el delta. Validar el resultado antes de publicar.",
+  example:"El QVD tenía FV-104 ($120.000) y FV-105 ($90.000). El delta trae FV-104 corregida ($125.000) y FV-106 nueva ($80.000). El resultado correcto son tres facturas por $295.000.",
+  before:[
+   "// QVD anterior: FV-104=$120.000; FV-105=$90.000.",
+   "Facturas:",
+   "LOAD FacturaID, VentaNeta",
+   "FROM [lib://QVD/Facturas.qvd] (qvd);",
+   "",
+   "// Delta: FV-104 corregida y FV-106 nueva.",
+   "CONCATENATE (Facturas)",
+   "LOAD FacturaID, VentaNeta",
+   "FROM [lib://QVD/Novedades.qvd] (qvd);",
+   "// Error: FV-104 aparece dos veces."
+  ].join("\n"),
+  after:[
+   "// Novedades.qvd viene del corte por FechaModificacion.",
+   "Facturas:",
+   "LOAD FacturaID, VentaNeta",
+   "FROM [lib://QVD/Novedades.qvd] (qvd);",
+   "",
+   "// Del histórico, traer solo facturas SIN cambios.",
+   "CONCATENATE (Facturas)",
+   "LOAD FacturaID, VentaNeta",
+   "FROM [lib://QVD/Facturas.qvd] (qvd)",
+   "WHERE NOT Exists(FacturaID);",
+   "",
+   "// Validar claves y totales antes del STORE.",
+   "STORE Facturas INTO [lib://QVD/FacturasActualizadas.qvd] (qvd);"
+  ].join("\n"),
+  codeRisk:"El append agrega FV-104 corregida sin retirar la antigua: quedan cuatro filas y $415.000 en lugar de tres facturas vigentes.",
+  techWhy:"Novedades.qvd aporta FV-104 corregida y FV-106 nueva. WHERE NOT Exists(FacturaID) conserva únicamente FV-105 del QVD previo. Así quedan tres claves y $295.000; la lectura histórica con WHERE es estándar, no optimizada.",
+  codeRiskLine:7,
+  codeFixLine:10,
+  validation:"Comprobar tres FacturaID únicos (FV-104=$125.000, FV-105=$90.000, FV-106=$80.000), total $295.000 y controles antes de publicar. Este patrón simple cubre altas y actualizaciones; las anulaciones y borrados requieren tratamiento adicional."
+ });
+}
 course.modules[5].concepts[1].after="// Primero configura los estados alternos Grupo_A y Grupo_B.\n// Asigna a cada filtro de centro su propio estado.\n// KPI del Grupo A:\n=Sum({Grupo_A} VentaNeta)\n\n// KPI del Grupo B:\n=Sum({Grupo_B} VentaNeta)\n\n// Alternativa dependiente de la selección global ($):\n=Sum({$} VentaNeta)\n// No sirve para comparar grupos que deben ser independientes.\n\n// En Qlik verifica el estado asignado a los objetos,\n// los filtros y la expresión de cada medida.";
 course.modules[5].concepts[1].validation="Comprobar que seleccionar Centro en Grupo_A no modifica el valor de la medida Grupo_B y viceversa.";
 course.modules[1].concepts[4].after="// Conservar la granularidad de cada hecho.\nVentasRaw:\nLOAD FacturaID,CentroID,MesNum,VentaNeta\nFROM [lib://QVD/Ventas.qvd] (qvd);\nFactVentas:\nNoConcatenate LOAD FacturaID,VentaNeta,\n    Hash128(CentroID,MesNum) AS %CentroMes\nRESIDENT VentasRaw;\nDimCentroMes:\nLOAD DISTINCT CentroID,MesNum,\n    Hash128(CentroID,MesNum) AS %CentroMes\nRESIDENT VentasRaw;\nDROP TABLE VentasRaw;\n\nPresupuestoRaw:\nLOAD CentroID,MesNum,Presupuesto\nFROM [lib://QVD/Presupuesto.qvd] (qvd);\nFactPresupuesto:\nNoConcatenate LOAD\n    Hash128(CentroID,MesNum) AS %CentroMes,\n    Presupuesto\nRESIDENT PresupuestoRaw;\nDROP TABLE PresupuestoRaw;\n// Comprobar que FactPresupuesto tenga una fila por %CentroMes.\n// No unir presupuesto físicamente a cada transacción.";
