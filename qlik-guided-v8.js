@@ -398,7 +398,8 @@ function codeWorkshop(){
   return visual.render(scene,state.techMode,state.visualChoices?.[k]??initial,{escapeHtml,btn});
  }
  const data=technicalData();
- const mode=["risk","proposal","compare"].includes(state.techMode)?state.techMode:"risk";
+ // En los ejemplos sin laboratorio visual, se muestran ambos enfoques directamente.
+ const mode="compare";
  const rf=Math.max(0,Math.min(data.risk.files.length-1,Number(state.techRiskFile)||0));
  const sf=Math.max(0,Math.min(data.solution.files.length-1,Number(state.techFile)||0));
  const findings=data.risk.findings;
@@ -426,13 +427,13 @@ function codeWorkshop(){
  let body="";
  if(mode==="risk")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${riskEditor}</div><aside class="qs-tech-inspector">${riskInfo}</aside></div>`;
  if(mode==="proposal")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${solutionEditor}</div><aside class="qs-tech-inspector">${stepInfo}</aside></div>`;
- if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}</div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}</div></div>`;
+ if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}<details class="q43-tech-explanation"><summary>¿Por qué hay un riesgo?</summary>${riskInfo}</details></div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}<details class="q43-tech-explanation"><summary>¿Por qué mejora?</summary>${stepInfo}</details></div></div>`;
  const exampleTitle=data.kind==="Diseño UX"?"Ejemplo de diseño en Qlik Sense":data.kind==="Expresión de objeto"?"Ejemplo de expresión Qlik":"Ejemplo de script Qlik";
  return `<section class="qs-technical-workbench" aria-label="Ejemplo técnico Qlik">
  <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-understand-section-index" aria-hidden="true">02</span><div class="qs-tech-title-content"><span class="qs-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3></div></div></div>
  ${data.assumption?`<details class="qs-tech-assumption"><summary>Condiciones del ejemplo</summary><p>${escapeHtml(data.assumption)}</p></details>`:""}
  <div class="qs-tech-workspace">
- <div class="qs-tech-toolbar"><div class="qs-tech-modebar" role="group" aria-label="Modo de revisión técnica">${btn("techMode","Riesgos","risk",mode==="risk"?"selected":"")}${btn("techMode","Propuesta","proposal",mode==="proposal"?"selected":"")}${btn("techMode","Comparar","compare",mode==="compare"?"selected":"")}</div></div>
+ <p class="q43-specific-guide"><b>Compara las dos versiones.</b> A la izquierda se muestra el patrón con riesgo y a la derecha la propuesta. Puedes ampliar la explicación debajo de cada script.</p>
  ${body}
  </div>
  </section>`;
