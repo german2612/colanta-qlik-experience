@@ -54,7 +54,8 @@ const errors=[],rows=[];
       errors.push(id+' Barra Riesgos/Propuesta/Comparar duplicada');
     const picks=target.locator('button[data-a="visualPick"]');
     if(await picks.count()){
-     const choice=(id==='6.1'?1:(id==='3.1'?0:Math.min(1,(await picks.count())-1)));
+     // Los casos guiados ya solo presentan un botón "Ver siguiente".
+     const choice=id==='3.1'?0:Math.min(1,(await picks.count())-1);
      await picks.nth(choice).click();
     }
     const report=await page.evaluate(({module,concept,id})=>{
