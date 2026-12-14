@@ -720,8 +720,9 @@ window.QLIK_VISUAL_CASES_V21 = {
   },
   "3-0": {
     "kind": "performance",
-    "title": "¿Dónde se encuentra la demora?",
-    "description": "No combines en una sola cifra la recarga, la memoria y los objetos.",
+    "variant": "clarity48-diagnosis",
+    "title": "¿Dónde sigue lenta la aplicación?",
+    "description": "Tres mediciones del mismo ejemplo para identificar qué mejoró y qué sigue lento.",
     "metrics": [
       {
         "label": "Recarga",
@@ -890,8 +891,9 @@ window.QLIK_VISUAL_CASES_V21 = {
   },
   "3-5": {
     "kind": "performance",
-    "title": "La misma prueba, las mismas condiciones",
-    "description": "Un solo resultado menor no demuestra una optimización.",
+    "variant": "clarity48-repeatability",
+    "title": "¿Cómo sabemos si una mejora es real?",
+    "description": "Repetimos las pruebas con los mismos datos y comparamos el resultado habitual.",
     "metrics": [
       {
         "label": "Mediana de recarga",
