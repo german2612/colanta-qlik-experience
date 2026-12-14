@@ -5,6 +5,7 @@ function createLab(){
  const win={
   QLIK_LEARNING:{modules:Array.from({length:6},()=>({concepts:Array.from({length:6},()=>({}))}))},
   QLIK_VISUAL_CASES_V21:{},
+  QLIK_CODE_VIEW_V27:(head,body)=>'<pre>'+body+'</pre>',
   QLIK_VISUAL_LABS_V21:{render:()=>'<div>CASO ANTERIOR INTACTO</div>',version:'24'}
  };
  vm.runInNewContext(read('qlik-remediation-v26-1.js'),{window:win,console});
