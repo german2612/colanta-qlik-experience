@@ -140,7 +140,7 @@ function link(choice,mode){
    nodes:[["FactVentas","FacturaID · VentaNeta · %Relacion","q46-fact"],["FactDevoluciones","NotaCreditoID · Devolucion · %Relacion","q46-fact"]],
    diagram:"q46-diagram-direct",count:"2 tablas",criterion:"Solo si esa asociación directa es válida para las selecciones y el nivel de detalle.",script:directScript},
   {label:"CONCATENACIÓN · UN SOLO HECHO",title:"Unificar ventas y devoluciones",
-   explanation:"Las filas de ventas y devoluciones se guardan en Movimientos, diferenciadas por TipoMovimiento. No se necesita una Link Table.",
+   explanation:"Una sola tabla reúne ventas y devoluciones en Movimientos, diferenciadas por TipoMovimiento. No se necesita una Link Table.",
    nodes:[["FactMovimientos","DocumentoID · TipoMovimiento · ImporteNeto","q46-one"]],
    diagram:"q46-diagram-single",count:"1 tabla",criterion:"Alternativa cuando las dos fuentes pueden normalizarse en una estructura compatible.",script:unifiedScript}
  ];
