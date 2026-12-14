@@ -52,6 +52,14 @@ const errors=[],reports=[];
    // Modelamiento entre hechos: tres escenarios realmente diferentes.
    await page.evaluate(()=>document.querySelectorAll('.qs-fundamental-button')[3].click());
    const lab=page.locator('.qs-understand-card--example .q26-lab');
+   await lab.locator('.q43-simple-guide').waitFor({state:'attached',timeout:15000});
+   // La app recuerda el último escenario elegido: volver al primero por la UI
+   // antes de repetir la auditoría con otro tamaño de pantalla.
+   for(let attempt=0;attempt<3;attempt++){
+    const label=await lab.locator('.q43-guide-eyebrow').textContent();
+    if(label?.includes('· 1 DE 3'))break;
+    await lab.locator('.q43-guide-next').click();
+   }
    await lab.locator('.q46-diagram-link').waitFor({state:'attached',timeout:15000});
    for(let n=0;n<3;n++){
     if(n>0)await lab.locator('.q43-guide-next').click();
