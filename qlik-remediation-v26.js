@@ -33,11 +33,11 @@ add(1,3,"Tablas de enlace para múltiples hechos",
 "Dejar las mismas tres dimensiones como campos comunes entre hechos puede crear una clave sintética no deseada; unir ambos hechos físicamente puede desdibujar su granularidad.",
 "Evaluar un modelo de enlace con una clave conjunta estable, una tabla de combinaciones únicas y dimensiones que se asocien por el camino previsto.",
 "Compara tres estructuras distintas para ventas y devoluciones: tabla de enlace, llave directa y hechos concatenados.","link",["Link Table","Llave directa","Una sola tabla"]);
-add(1,5,"Diagnosticar selecciones y valores excluidos",
-"El estado de los valores depende de las asociaciones y de las selecciones. Un dato excluido no es necesariamente un dato perdido.",
-"Un usuario confunde Quesos excluido tras seleccionar un centro con una falla de carga, aunque puede tratarse de una asociación correcta.",
-"Investigar primero las combinaciones existentes y después decidir si hay un problema de claves o una selección que explica el resultado.",
-"Selecciona escenarios y determina qué valores son posibles o excluidos usando filas concretas del modelo.","associative",["Bogotá + Leches","Bogotá + Quesos","Costa + Quesos","Producto P99 sin maestro"]);
+add(1,5,"Comprender valores posibles y excluidos",
+"Al seleccionar un centro, Qlik muestra como posibles los productos con registros asociados a ese centro. Los demás aparecen excluidos, pero siguen formando parte del modelo.",
+"Un usuario interpreta que un producto excluido fue borrado, cuando en realidad no tiene registros relacionados con el centro seleccionado.",
+"Antes de diagnosticar una pérdida de datos, revisar qué centro está seleccionado y qué productos tienen registros asociados.",
+"Compara Bogotá y Costa para observar qué productos quedan posibles o excluidos.","associative",["Bogotá","Costa"]);
 add(2,0,"Organizar scripts QVS reutilizables",
 "Un desarrollo sostenible separa configuración, extracción, transformaciones, controles y publicación; los archivos incluidos tienen una responsabilidad explícita.",
 "Un archivo monolítico mezcla conexiones, rutas, reglas comerciales y STORE. Cambiar de entorno obliga a editar el mismo código en varios lugares.",
@@ -157,20 +157,30 @@ function link(choice,mode){
                   '<div class="q46-model-panel">'+improved+'</div>');
 }
 function associative(choice,mode){
- const tx=[
- ["Bogotá","Leches","P01",120],
- ["Bogotá","Leches","P02",80],
- ["Costa","Quesos","P03",90],
- ["Costa","Yogures","P04",60]
- ];
- const selected=choice===0?["Bogotá","Leches"]:choice===1?["Bogotá","Quesos"]:choice===2?["Costa","Quesos"]:["Bogotá","P99"];
- const match=tx.filter(r=>r[0]===selected[0]&&(selected[1].startsWith("P")?r[2]===selected[1]:r[1]===selected[1]));
- const possible=match.map(r=>r[2]);const excluded=[...new Set(tx.map(r=>r[2]))].filter(x=>!possible.includes(x));
- return pair(mode,
- table(["Centro","Familia","Producto","Venta"],tx)+note("Antes de interpretar una exclusión, revisa qué combinaciones de valores existen realmente."),
- stats([["Selección",selected.join(" / ")],["Registros asociados",String(match.length)],["Venta asociada","$"+fmt(match.reduce((n,r)=>n+r[3],0))+" mil"]])+
- table(["Estado","Valores"],[["Seleccionado",selected.join(" / ")],["Posibles",possible.join(", ")||"Ninguno"],["Excluidos del resultado",excluded.join(", ")||"Ninguno"]])+
- note(choice===1?"En estos datos, Bogotá no tiene ventas de Quesos. Que esa combinación esté excluida no significa que se hayan borrado registros.":choice===3?"P99 requiere verificar si existe en hechos o en el catálogo; ninguna fila ilustrativa contiene ese código.":"Qlik muestra qué valores están asociados a tu selección. Un valor excluido no desaparece de la tabla por ese motivo."));
+ // Dos selecciones, tres productos y cuatro combinaciones. No se requiere interpretar códigos.
+ const rows=[["Bogotá","Leche"],["Bogotá","Queso"],["Costa","Queso"],["Costa","Yogur"]];
+ const products=["Leche","Queso","Yogur"];
+ const center=Number(choice)===1?"Costa":"Bogotá";
+ const possible=new Set(rows.filter(row=>row[0]===center).map(row=>row[1]));
+ const items=products.map(product=>{
+  const available=possible.has(product);
+  return '<div class="q47-assoc-product '+(available?'is-possible':'is-excluded')+'" aria-label="'+esc(product)+': '+(available?'posible':'excluido')+'">'+
+   '<span class="q47-assoc-icon" aria-hidden="true">'+(available?'✓':'—')+'</span>'+
+   '<strong>'+esc(product)+'</strong>'+
+   '<span class="q47-assoc-state">'+(available?'Posible':'Excluido')+'</span></div>';
+ }).join("");
+ const explanation=center==="Bogotá"
+  ?"Yogur existe en los datos, pero solo tiene registros en Costa. Por eso aparece excluido al elegir Bogotá."
+  :"Leche existe en los datos, pero solo tiene registros en Bogotá. Por eso aparece excluida al elegir Costa.";
+ const result='<div class="q47-assoc-demo">'+
+  '<div class="q47-assoc-selected"><span>CENTRO SELECCIONADO</span><strong>'+esc(center)+'</strong></div>'+
+  '<div class="q47-assoc-question">¿Qué productos tienen ventas en '+esc(center)+'?</div>'+
+  '<div class="q47-assoc-products" role="group" aria-label="Productos posibles y excluidos">'+items+'</div>'+
+  '<div class="q47-assoc-explanation"><strong>¿Por qué cambia?</strong><p>'+esc(explanation)+
+  ' <b>Excluido no significa eliminado:</b> solo indica que no está asociado a la selección actual.</p></div>'+
+  '<details class="q47-assoc-source"><summary>Ver las 4 combinaciones del ejemplo</summary>'+
+  table(["Centro","Producto"],rows)+'</details></div>';
+ return pair(mode,table(["Centro","Producto"],rows),result);
 }
 const qvs=[
  [
@@ -352,7 +362,7 @@ function render(scene,mode,choice,h){
   return html;
  }
  const v=Math.max(0,Math.min(scene.choices.length-1,Number(choice)||0)),type=scene.variant.slice(8);
- const tasks={link:"Compara dos modelos de relación entre ventas y devoluciones.",associative:"Selecciona una combinación y revisa valores posibles y excluidos.",modular:"Selecciona un archivo QVS para inspeccionar su función y contenido.",operations:"Selecciona una operación y observa su efecto en el código.",resident:"Compara Preceding LOAD con RESIDENT.",tradeoff:"Elige un contexto para evaluar el precálculo.",standards:"Selecciona el elemento que deseas normalizar.",temporal:"Selecciona centro y mes para comparar ventas y presupuesto."};
+ const tasks={link:"Compara dos modelos de relación entre ventas y devoluciones.",associative:"Elige un centro y descubre qué productos están relacionados.",modular:"Selecciona un archivo QVS para inspeccionar su función y contenido.",operations:"Selecciona una operación y observa su efecto en el código.",resident:"Compara Preceding LOAD con RESIDENT.",tradeoff:"Elige un contexto para evaluar el precálculo.",standards:"Selecciona el elemento que deseas normalizar.",temporal:"Selecciona centro y mes para comparar ventas y presupuesto."};
  const compare=["link","operations","resident","tradeoff","standards"].includes(type);
  const selected=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
  const body=methods[type](v,selected);
