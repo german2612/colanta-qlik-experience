@@ -177,10 +177,10 @@
       <form id="ce-login-form" class="ce-access-form">
         <div class="ce-access-accent" aria-hidden="true"></div>
         <h2>Bienvenido a Qlik Studio</h2>
-        <p class="ce-access-intro">Ingresa tus credenciales para continuar.</p>
+        <p class="ce-access-intro">Acceso reservado a la cuenta administradora.</p>
         <div class="ce-access-fields">
           <label class="ce-credential-label" for="ce-username">Correo o usuario
-            <span class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="correo@colanta.com.co" required maxlength="64"></span>
+            <span class="ce-input-shell">${user}<input id="ce-username" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Usuario administrador" required maxlength="64"></span>
           </label>
           <label class="ce-credential-label" for="ce-password">Contraseña
             <span class="ce-input-shell">${lock}<input id="ce-password" name="password" autocomplete="current-password" type="password" placeholder="Tu contraseña" required maxlength="128"><button type="button" id="ce-toggle-password" class="ce-show-password" aria-label="Mostrar contraseña" aria-pressed="false">${eye}</button></span>
