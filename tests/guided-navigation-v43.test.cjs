@@ -30,7 +30,9 @@ test('Los 36 fundamentos están cubiertos: 33 laboratorios y 3 ejemplos técnico
  assert.equal(window.COLANTA_GUIDED_LABS_V43.strategy,'single-next');
  const guided=read('qlik-guided-v8.js');
  assert.match(guided,/const mode="compare"/);
- assert.match(guided,/q43-tech-explanation/);
+ assert.match(guided,/q44-insight-grid/);
+ assert.match(guided,/q44-insight-card/);
+ assert.doesNotMatch(guided,/class="q43-tech-explanation"/);
  assert.doesNotMatch(guided,/class="qs-tech-modebar"/);
 });
 test('Cada uno muestra una sola instrucción, sin la segunda barra Riesgos/Propuesta/Comparar',()=>{
