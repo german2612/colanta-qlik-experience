@@ -32,7 +32,7 @@ add(1,3,"Tablas de enlace para múltiples hechos",
 "Ventas y devoluciones son hechos distintos. Comparten producto, centro y fecha, pero cada uno conserva su propio identificador y medida.",
 "Dejar las mismas tres dimensiones como campos comunes entre hechos puede crear una clave sintética no deseada; unir ambos hechos físicamente puede desdibujar su granularidad.",
 "Evaluar un modelo de enlace con una clave conjunta estable, una tabla de combinaciones únicas y dimensiones que se asocien por el camino previsto.",
-"Construye una relación entre ventas y notas de crédito sin duplicar filas ni perder la trazabilidad de cada hecho.","link",["Campos comunes","Enlace por clave","Alternativa simple"]);
+"Compara tres estructuras distintas para ventas y devoluciones: tabla de enlace, llave directa y hechos concatenados.","link",["Link Table","Llave directa","Una sola tabla"]);
 add(1,5,"Diagnosticar selecciones y valores excluidos",
 "El estado de los valores depende de las asociaciones y de las selecciones. Un dato excluido no es necesariamente un dato perdido.",
 "Un usuario confunde Quesos excluido tras seleccionar un centro con una falla de carga, aunque puede tratarse de una asociación correcta.",
@@ -74,20 +74,85 @@ const linkData=[
  ["NC-01","P01","C01","2026-12-10",20000]
 ];
 function link(choice,mode){
- const keys=[["P01","C01","2026-12-10"],["P02","C01","2026-12-10"]];
- const old=table(["Hecho","ProductoID","CentroID","Fecha","Importe"],linkData.map((r,i)=>[i<2?"Ventas":"Devoluciones",...r.slice(1)]))+
-  note("Si las dos tablas de hechos comparten varios campos, Qlik puede crear asociaciones no deseadas. Un JOIN puede multiplicar importes.");
- const source="// Requiere VentasRaw y DevolucionesRaw ya cargadas.\nFactVentas:\nNoConcatenate LOAD\n  Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,\n  FacturaID,VentaNeta\nRESIDENT VentasRaw;\n\nFactDevoluciones:\nNoConcatenate LOAD\n  Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,\n  NotaCreditoID,Devolucion\nRESIDENT DevolucionesRaw;\n\n// Una única fila por combinación de dimensiones.\nClavesEnBruto:\nLOAD ProductoID,CentroID,Fecha RESIDENT VentasRaw;\nCONCATENATE (ClavesEnBruto)\nLOAD ProductoID,CentroID,Fecha RESIDENT DevolucionesRaw;\nDimLink:\nNoConcatenate LOAD DISTINCT\n  Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,\n  ProductoID,CentroID,Fecha\nRESIDENT ClavesEnBruto;\n\nDROP TABLE ClavesEnBruto,VentasRaw,DevolucionesRaw;";
- const choices=choice===2?
-  note("Concatenar los hechos es otra opción cuando ambos tienen granularidad y atributos compatibles.")+
-  table(["TipoMovimiento","Documento","Importe"],[["VENTA","FV-01","120.000"],["VENTA","FV-02","180.000"],["DEVOLUCIÓN","NC-01","-20.000"]]):
-  stats([["Ventas","2 registros"],["Devoluciones","1 registro"],["Claves distintas","2"],["Neto","$280.000"]])+
-  table(["%LinkKey","ProductoID","CentroID","Fecha"],keys.map((x,i)=>["K"+(i+1),...x]))+
-  note("Cada hecho conserva su identificador y se conecta a la dimensión mediante %LinkKey.")+
-  '<details class="q27-detail q29-optional-code"><summary>Ver el script completo de tabla de enlace</summary><div class="q27-detail-body">'+
-   pre("Qlik Script · tabla de enlace",source)+
-   note("Las tablas VentasRaw y DevolucionesRaw deben estar cargadas antes de ejecutar este bloque.")+'</div></details>';
- return pair(mode,old,choices);
+ const selected=Math.max(0,Math.min(2,Number(choice)||0));
+ const linkNode=(title,detail,css="")=>'<div class="q46-model-node '+css+'"><b>'+esc(title)+'</b><small>'+esc(detail)+'</small></div>';
+ const wire='<span class="q46-model-wire" aria-hidden="true"></span>';
+ const diagram=(kind,nodes)=>'<div class="q46-model-diagram '+kind+'" role="img" aria-label="'+esc(nodes.map(x=>x[0]).join(" se relaciona con "))+'">'+
+  nodes.map((node,i)=>(i?wire:"")+linkNode(node[0],node[1],node[2]||"")).join("")+'</div>';
+ const baseline='<div class="q46-model-description"><strong>Dos hechos comparten tres campos.</strong>'+
+  '<p>ProductoID, CentroID y Fecha aparecen en ambas tablas. Qlik puede crear una llave sintética automática ($Syn 1).</p></div>'+
+  diagram("q46-diagram-synthetic",[
+   ["FactVentas","ProductoID · CentroID · Fecha","q46-fact"],
+   ["$Syn 1","Asociación automática","q46-synthetic"],
+   ["FactDevoluciones","ProductoID · CentroID · Fecha","q46-fact"]
+  ])+
+  '<div class="q46-model-result is-warning"><b>Qué revisar</b><span>No dar por correcta la asociación solo porque Qlik conecta los campos. Comprueba el modelo y sus selecciones.</span></div>';
+ const linkScript=[
+  "// Dos hechos conservan identificadores y medidas.",
+  "FactVentas:",
+  "LOAD FacturaID, VentaNeta,",
+  "     Hash128(ProductoID,CentroID,Fecha) AS %LinkKey",
+  "RESIDENT VentasRaw;",
+  "FactDevoluciones:",
+  "LOAD NotaCreditoID, Devolucion,",
+  "     Hash128(ProductoID,CentroID,Fecha) AS %LinkKey",
+  "RESIDENT DevolucionesRaw;",
+  "",
+  "// Crear una sola combinación por Producto, Centro y Fecha.",
+  "Combinaciones:",
+  "LOAD ProductoID,CentroID,Fecha RESIDENT VentasRaw;",
+  "CONCATENATE (Combinaciones)",
+  "LOAD ProductoID,CentroID,Fecha RESIDENT DevolucionesRaw;",
+  "LinkTable:",
+  "LOAD DISTINCT Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,",
+  "     ProductoID,CentroID,Fecha RESIDENT Combinaciones;",
+  "DROP TABLE Combinaciones;"
+ ].join("\n");
+ const directScript=[
+  "// Solo un campo común entre los dos hechos.",
+  "FactVentas:",
+  "LOAD FacturaID,VentaNeta,",
+  "     Hash128(ProductoID,CentroID,Fecha) AS %Relacion",
+  "RESIDENT VentasRaw;",
+  "FactDevoluciones:",
+  "LOAD NotaCreditoID,Devolucion,",
+  "     Hash128(ProductoID,CentroID,Fecha) AS %Relacion",
+  "RESIDENT DevolucionesRaw;"
+ ].join("\n");
+ const unifiedScript=[
+  "// Ejemplo si ambos hechos comparten estructura.",
+  "Movimientos:",
+  "LOAD FacturaID AS DocumentoID,ProductoID,CentroID,Fecha,",
+  "     VentaNeta AS ImporteNeto,'VENTA' AS TipoMovimiento",
+  "RESIDENT VentasRaw;",
+  "CONCATENATE (Movimientos)",
+  "LOAD NotaCreditoID AS DocumentoID,ProductoID,CentroID,Fecha,",
+  "     -Devolucion AS ImporteNeto,'DEVOLUCION' AS TipoMovimiento",
+  "RESIDENT DevolucionesRaw;"
+ ].join("\n");
+ const options=[
+  {label:"LINK TABLE · UNA TABLA CENTRAL",title:"Dos hechos + una tabla de enlace",
+   explanation:"Las dimensiones compartidas viven en LinkTable. Cada hecho se conecta únicamente por %LinkKey, sin copiar las medidas entre tablas.",
+   nodes:[["FactVentas","FacturaID · VentaNeta · %LinkKey","q46-fact"],["LinkTable","%LinkKey + ProductoID + CentroID + Fecha","q46-link"],["FactDevoluciones","NotaCreditoID · Devolucion · %LinkKey","q46-fact"]],
+   diagram:"q46-diagram-link",count:"3 tablas",criterion:"Útil si varios hechos necesitan las mismas dimensiones compartidas.",script:linkScript},
+  {label:"LLAVE DIRECTA · SIN TABLA INTERMEDIA",title:"Dos hechos conectados por una llave",
+   explanation:"FactVentas y FactDevoluciones comparten únicamente %Relacion. No existe LinkTable ni una tabla central de dimensiones.",
+   nodes:[["FactVentas","FacturaID · VentaNeta · %Relacion","q46-fact"],["FactDevoluciones","NotaCreditoID · Devolucion · %Relacion","q46-fact"]],
+   diagram:"q46-diagram-direct",count:"2 tablas",criterion:"Solo si esa asociación directa es válida para las selecciones y el nivel de detalle.",script:directScript},
+  {label:"CONCATENACIÓN · UN SOLO HECHO",title:"Unificar ventas y devoluciones",
+   explanation:"Las filas de ventas y devoluciones se guardan en Movimientos, diferenciadas por TipoMovimiento. No se necesita una Link Table.",
+   nodes:[["FactMovimientos","DocumentoID · TipoMovimiento · ImporteNeto","q46-one"]],
+   diagram:"q46-diagram-single",count:"1 tabla",criterion:"Alternativa cuando las dos fuentes pueden normalizarse en una estructura compatible.",script:unifiedScript}
+ ];
+ const item=options[selected];
+ const improved='<div class="q46-model-description"><span class="q46-model-type">'+esc(item.label)+'</span>'+
+  '<h5>'+esc(item.title)+'</h5><p>'+esc(item.explanation)+'</p></div>'+
+  diagram(item.diagram,item.nodes)+
+  '<div class="q46-model-result is-good"><b>'+esc(item.count)+'</b><span>'+esc(item.criterion)+'</span></div>'+
+  '<details class="q27-detail q29-optional-code q46-code-detail"><summary>Ver el script de esta alternativa</summary>'+
+   '<div class="q27-detail-body">'+pre("Qlik Script · "+item.title,item.script)+'</div></details>';
+ return pair(mode,'<div class="q46-model-panel">'+baseline+'</div>',
+                  '<div class="q46-model-panel">'+improved+'</div>');
 }
 function associative(choice,mode){
  const tx=[
