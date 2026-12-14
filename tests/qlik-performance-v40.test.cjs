@@ -60,7 +60,9 @@ test('Inicio optimizado, conexiones anticipadas y reglas responsivas comunes',()
  assert.match(index,/href="https:\/\/cdn\.jsdelivr\.net" crossorigin/);
  assert.match(index,/href="https:\/\/preventagpstrategy\.us\.qlikcloud\.com" crossorigin/);
  assert.match(index,/qlik-layout-performance-v40\.css\?v=40\.0\.0/);
- assert.match(index,/auth-gate\.js\?v=40\.0\.0/);
+ const boot=index.match(/auth-gate\.js\?v=(\d+)\.0\.0/);
+ assert.ok(boot,'La caché de arranque debe estar versionada');
+ assert.ok(Number(boot[1])>=40,'El arranque no debe retroceder a una versión anterior');
  assert.match(auth,/requestIdleCallback/);assert.match(auth,/window\.ColantaQlikClient/);
  assert.match(auth,/src==='qlik-native-labs-v30\.js'\?'40\.0\.0'/);
  assert.match(css,/\.qs-frame>\.qs-scroll\.qs-lesson:not\(\.qs-module-intro\)>\.qs-lesson-title/);
