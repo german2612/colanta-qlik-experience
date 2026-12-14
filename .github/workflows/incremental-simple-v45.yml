@@ -1,0 +1,44 @@
+name: Colanta · Ejemplo incremental sencillo v45
+on:
+  push:
+    branches:
+      - main
+      - revision/incremental-simple-v45-2026-12-14
+    paths:
+      - 'qlik-guided-v8.js'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/incremental-simple-v45.test.cjs'
+      - 'tests/code-insights-v44.cjs'
+      - '.github/workflows/incremental-simple-v45.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Probar el patrón oficial de insertar y actualizar sin borrar
+        run: node --test tests/incremental-simple-v45.test.cjs tests/guided-navigation-v43.test.cjs tests/assessment-v37.test.cjs tests/ux-regression.test.cjs
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Instalar navegador Chromium
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Verificar los tres scripts de comparación y la longitud incremental
+        env:
+          SITE_URL: http://127.0.0.1:4876/
+        run: |
+          python3 -m http.server 4876 --bind 127.0.0.1 >/tmp/colanta-incremental-v45.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4876/ >/dev/null && break || sleep 1; done
+          node tests/code-insights-v44.cjs
