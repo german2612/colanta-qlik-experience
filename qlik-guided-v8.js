@@ -427,13 +427,46 @@ function codeWorkshop(){
  let body="";
  if(mode==="risk")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${riskEditor}</div><aside class="qs-tech-inspector">${riskInfo}</aside></div>`;
  if(mode==="proposal")body=`<div class="qs-tech-review-grid"><div class="qs-tech-code-col">${solutionEditor}</div><aside class="qs-tech-inspector">${stepInfo}</aside></div>`;
- if(mode==="compare")body=`<div class="qs-tech-comparison"><div><div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}<details class="q43-tech-explanation"><summary>¿Por qué hay un riesgo?</summary>${riskInfo}</details></div><div><div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}<details class="q43-tech-explanation"><summary>¿Por qué mejora?</summary>${stepInfo}</details></div></div>`;
+ // Mantener los editores juntos y situar el análisis debajo, en un lienzo
+ // independiente. Los mensajes no deben parecer ventanas superpuestas al código.
+ const insightCard=(good,message,details)=>`<article class="q44-insight-card ${good?"is-good":"is-risk"}">
+   <div class="q44-insight-top">
+     <span class="q44-insight-symbol" aria-hidden="true">${good?"✓":"!"}</span>
+     <div class="q44-insight-labels">
+       <span class="q44-insight-kicker">${good?"02 · MEJORA":"01 · DIAGNÓSTICO"}</span>
+       <h5>${good?"Qué mejora y por qué":"Qué está fallando"}</h5>
+     </div>
+   </div>
+   <p class="q44-insight-message">${escapeHtml(message)}</p>
+   ${details||""}
+ </article>`;
+ const riskDetail=data.detailed?`<details class="q44-insight-detail"><summary>Explorar los hallazgos</summary><div class="q44-insight-extra">${riskInfo}</div></details>`:"";
+ const solutionDetail=data.detailed?`<details class="q44-insight-detail"><summary>Revisar los pasos de mejora</summary><div class="q44-insight-extra">${stepInfo}</div></details>`:"";
+ if(mode==="compare")body=`
+ <div class="qs-tech-comparison q44-code-compare">
+   <section class="q44-code-column" aria-label="Código con riesgo">
+     <div class="qs-tech-side-label is-risk">ANTES · PATRÓN CON RIESGO</div>${riskEditor}
+   </section>
+   <section class="q44-code-column" aria-label="Código con mejora">
+     <div class="qs-tech-side-label is-good">DESPUÉS · PROPUESTA</div>${solutionEditor}
+   </section>
+ </div>
+ <section class="q44-insight-section" aria-label="Lectura de los cambios del script">
+   <div class="q44-insight-heading">
+     <span>LECTURA DEL EJEMPLO</span>
+     <h4>¿Qué cambió entre ambas versiones?</h4>
+   </div>
+   <div class="q44-insight-grid">
+     ${insightCard(false,findings[selectedFinding]?.detail||findings[0]?.detail||"",riskDetail)}
+     ${insightCard(true,steps[selectedPhase]?.why||steps[0]?.why||"",solutionDetail)}
+   </div>
+ </section>`;
  const exampleTitle=data.kind==="Diseño UX"?"Ejemplo de diseño en Qlik Sense":data.kind==="Expresión de objeto"?"Ejemplo de expresión Qlik":"Ejemplo de script Qlik";
  return `<section class="qs-technical-workbench" aria-label="Ejemplo técnico Qlik">
  <div class="qs-tech-top"><div class="qs-tech-top-left"><span class="qs-understand-section-index" aria-hidden="true">02</span><div class="qs-tech-title-content"><span class="qs-kicker">APLICACIÓN TÉCNICA</span><h3 id="qs-understand-heading-example">${exampleTitle}</h3></div></div></div>
  ${data.assumption?`<details class="qs-tech-assumption"><summary>Condiciones del ejemplo</summary><p>${escapeHtml(data.assumption)}</p></details>`:""}
  <div class="qs-tech-workspace">
- <p class="q43-specific-guide"><b>Compara las dos versiones.</b> A la izquierda se muestra el patrón con riesgo y a la derecha la propuesta. Puedes ampliar la explicación debajo de cada script.</p>
+ <p class="q43-specific-guide"><b>Compara las dos versiones.</b> Primero observa el cambio en el código. Debajo encontrarás dos explicaciones breves: por qué falla el patrón inicial y qué corrige la propuesta.</p>
  ${body}
  </div>
  </section>`;
