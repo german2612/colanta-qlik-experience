@@ -1,0 +1,40 @@
+/* Qlik Studio Colanta v43 — una sola acción clara por ejemplo.
+   Evita dos filas de navegación concurrentes; no altera datos, filtros
+   propios de estados alternos ni las expresiones Qlik. */
+.q43-simple-guide{
+ display:grid;grid-template-columns:minmax(0,1fr) auto;
+ gap:12px 18px;align-items:center;min-width:0;
+ border:1px solid #cbe2d3;border-radius:13px;
+ background:linear-gradient(105deg,#eff8f2 0%,#f8fbf9 100%);
+ padding:clamp(12px,1.6vw,17px) clamp(13px,1.7vw,20px);
+ margin-block:clamp(10px,1.2vw,16px);
+ box-shadow:0 5px 14px rgba(19,90,60,.04);
+}
+.q43-guide-main{min-width:0;display:grid;gap:5px}
+.q43-guide-eyebrow{display:block;color:#317957;font-size:10px;font-weight:850;letter-spacing:.85px}
+.q43-guide-copy{display:grid;gap:4px;min-width:0}
+.q43-guide-copy>strong{color:#1c593f;font-size:clamp(13px,1.15vw,16px);line-height:1.38}
+.q43-guide-copy p{margin:0!important;color:#567263;font-size:clamp(11px,.93vw,13px);line-height:1.45}
+.q43-guide-copy p b{color:#164e36;font-size:inherit;font-weight:850}
+.q43-guide-next{
+ appearance:none;white-space:normal;min-width:176px;max-width:230px;
+ min-height:42px;display:flex;gap:10px;align-items:center;justify-content:center;
+ padding:10px 15px;border-radius:9px;cursor:pointer;
+ background:#14784f;border:1px solid #14784f;color:white;
+ font:800 12px/1.4 'Manrope',system-ui,sans-serif;
+ transition:background .15s ease,transform .15s ease;
+}
+.q43-guide-next span{font-size:16px;line-height:1}
+.q43-guide-next:hover{background:#0b623f;transform:translateY(-1px)}
+.q43-guide-next:focus-visible{outline:3px solid #a3d7b8;outline-offset:3px}
+.q43-specific-guide{
+ border-left:3px solid #267f56;background:#eef8f2;border-radius:9px;
+ padding:11px 14px;color:#315e47;font-size:12px;line-height:1.6;
+ margin:12px 0!important;
+}
+.q43-specific-guide b,.q43-specific-guide strong{color:#1b6845;font-weight:850}
+@media(max-width:750px){
+ .q43-simple-guide{grid-template-columns:minmax(0,1fr);gap:11px;padding:12px 13px}
+ .q43-guide-next{width:100%;max-width:none;min-width:0;min-height:44px}
+}
+@media(prefers-reduced-motion:reduce){.q43-guide-next{transition:none}}
