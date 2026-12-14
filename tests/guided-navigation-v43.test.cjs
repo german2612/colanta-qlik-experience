@@ -20,7 +20,7 @@ const scenes=[];
 for(let unit=0;unit<6;unit++)for(let concept=0;concept<6;concept++){
  const scene=labs.get(unit,concept);if(scene)scenes.push({unit,concept,scene});
 }
-const fixed=new Set(['alternate','audit26-temporal','integrity','audit261-watermark','audit261-dependency']);
+const fixed=new Set(['alternate','audit26-temporal','integrity','audit261-watermark','audit261-dependency','clarity48-diagnosis','clarity48-repeatability']);
 const fixedChoices={alternate:16,'audit26-temporal':12};
 test('Los 36 fundamentos están cubiertos: 33 laboratorios y 3 ejemplos técnicos sin barra duplicada',()=>{
  assert.equal(scenes.length,33);
@@ -124,4 +124,47 @@ test('Versiones, estilos, accesibilidad y preservación de navegación del curso
  assert.match(css,/\.q43-guide-next:focus-visible/);
  assert.match(read('qlik-guided-v8.js'),/canOpenModule=index=>adminAccess/);
  assert.match(read('qlik-native-labs-v30.js'),/select:false/);
+});
+
+test('v48: tabla de facturas espera selección y conserva condición Qlik verificable',()=>{
+ const scene=labs.get(3,1);
+ assert.deepEqual(Array.from(scene.choices),['Sin elegir centro','Con Bogotá seleccionado']);
+ for(const [n,phrase] of [[0,'La tabla espera'],[1,'Se calcula la tabla']]){
+  const html=labs.render(scene,'compare',n,helpers);
+  assert.match(html,/q48-calc-demo/);
+  assert.ok(html.includes(phrase));
+  assert.match(html,/GetSelectedCount\(CentroID\)&gt;0|GetSelectedCount\(CentroID\)>0/);
+  assert.equal((html.match(/class="q48-calc-result"/g)||[]).length,1);
+  assert.equal((html.match(/class="q26-panel is-good"/g)||[]).length,1);
+  assert.match(html,/q43-simple-guide/);
+  assert.doesNotMatch(html,/Condición false|Condición true|Expresión compleja|q26-modes/);
+ }
+});
+test('v48: diagnóstico muestra tres medidas juntas y señala el gráfico lento',()=>{
+ const scene=labs.get(3,0);
+ assert.equal(scene.variant,'clarity48-diagnosis');
+ for(const mode of ['risk','proposal','compare']){
+  const html=labs.render(scene,mode,0,helpers);
+  assert.match(html,/q48-perf-grid/);
+  assert.equal((html.match(/class="q48-perf-card /g)||[]).length,3);
+  for(const p of ['80 s','65 s','2,9 GB','7,1 s','7 s','Sigue lento'])assert.ok(html.includes(p),p);
+  assert.match(html,/gráfico sigue tardando unos 7 segundos/i);
+  assert.doesNotMatch(html,/q43-simple-guide|q21-options|q21-modes|q21-perf-track/);
+ }
+});
+test('v48: comparación muestra medianas, mismas condiciones y cinco pruebas opcionales',()=>{
+ const scene=labs.get(3,5);
+ assert.equal(scene.variant,'clarity48-repeatability');
+ const html=labs.render(scene,'compare',2,helpers);
+ for(const p of ['120 s','98 s','22 segundos','Mismo QVD','Mismos recursos','Cinco ejecuciones','Ver las cinco ejecuciones'])assert.ok(html.includes(p),p);
+ assert.equal((html.match(/class="q48-repeat-stat/g)||[]).length,2);
+ assert.equal((html.match(/<tr>/g)||[]).length,6,'Cabecera y cinco ejecuciones');
+ assert.doesNotMatch(html,/q43-simple-guide|q21-options|q21-modes|q21-perf-track/);
+});
+test('v48: estilos adaptativos y versiones consistentes de carga',()=>{
+ const css=read('qlik-remediation-v26.css'),html=read('index.html'),auth=read('auth-gate.js');
+ for(const p of ['.q48-calc-demo','.q48-perf-grid','.q48-repeat-grid','@media(max-width:650px)'])assert.ok(css.includes(p),p);
+ assert.match(html,/qlik-remediation-v26\.css\?v=48\.0\.0/);
+ assert.match(html,/auth-gate\.js\?v=48\.0\.0/);
+ for(const p of ['qlik-remediation-v26-1.js','qlik-guided-labs-v43.js','qlik-visual-labs-v21.js','qlik-visual-cases-v21.js'])assert.ok(auth.includes(p),p);
 });
