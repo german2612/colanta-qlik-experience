@@ -27,7 +27,8 @@ test('Gráficos nativos por pregunta, modo y escenario',()=>{
  for(const [i,count] of [3,16,2,3,3,12].entries())for(let n=0;n<count;n++)for(const mode of ['risk','proposal','compare']){
  const html=labs.render(labs.get(5,i),mode,n,h);
  assert.match(html,/<qlik-embed /,i+' '+n+' '+mode);
- if(i===0)assert.equal(html.split('<qlik-embed ').length-1,mode==='compare'?2:1);
+ // En v43 se muestran ambos gráficos nativos de forma automática.
+ if(i===0)assert.equal(html.split('<qlik-embed ').length-1,2);
  assert.doesNotMatch(html,/q24-svg-sales|q24-svg-margin|q27-temporal-row|q30-native-card/);
  }
 });
