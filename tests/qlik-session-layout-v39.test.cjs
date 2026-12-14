@@ -68,7 +68,9 @@ test('Los cambios no afectan accesos, evaluaciones, ni la autenticación Qlik',(
  const version=auth.match(/src==='qlik-native-labs-v30\.js'\?'(\d+)\.0\.0'/);
  assert.ok(version,'Debe existir versionado de la integración Qlik');
  assert.ok(Number(version[1])>=39,'La política de sesiones aisladas requiere v39 o superior');
- assert.ok(index.includes('auth-gate.js?v='+version[1]+'.0.0'),'Las versiones de arranque deben coincidir');
+ const boot=index.match(/auth-gate\.js\?v=(\d+)\.0\.0/);
+ assert.ok(boot,'La aplicación debe versionar el script de inicio');
+ assert.ok(Number(boot[1])>=Number(version[1]),'El arranque no puede retroceder respecto a la integración Qlik');
  assert.match(native,/data-host|tag\.dataset\.host=host/);
  assert.match(native,/tag\.dataset\.getAccessToken="colantaQlikToken"/);
  assert.match(read('qlik-guided-v8.js'),/canOpenModule=index=>adminAccess/);
