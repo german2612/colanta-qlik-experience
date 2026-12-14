@@ -56,7 +56,7 @@ test('Los escenarios genéricos se recorren con una sola acción visible',()=>{
  let guided=0;
  for(const {unit,concept,scene} of scenes){
   if(fixed.has(scene.variant))continue;
-  const choices=scene.choices||scene.metrics?.map(m=>m.label)||scene.checks?.map(m=>m[0])||scene.scenario?.map(m=>m[0])||[];
+  const choices=scene.choices||scene.metrics?.map(m=>m.label)||scene.checks?.map(m=>m[0])||scene.scenario?.map(m=>m[0])||scene.questions?.map(m=>m.label)||scene.thresholds?.map(m=>"Menor que "+m+" %")||[];
   const html=labs.render(scene,'compare',0,helpers);
   if(choices.length<2)continue;
   guided++;
@@ -90,6 +90,16 @@ test('El caso de integridad mantiene la selección de facturas necesaria para an
  assert.match(h,/q24-invoice-row/);
  assert.match(h,/Selecciona una factura en la tabla/);
  assert.doesNotMatch(h,/q24-modebar|q43-simple-guide/);
+});
+test('Elección de gráfico y reglas de color utilizan el mismo botón de recorrido',()=>{
+ for(const variant of ['chart-choice','color-rule']){
+  const lab=scenes.find(x=>x.scene.variant===variant);
+  assert.ok(lab,variant+' debe estar disponible');
+  const html=labs.render(lab.scene,'compare',0,helpers);
+  assert.match(html,/q43-simple-guide/);
+  assert.match(html,/q43-guide-next/);
+  assert.doesNotMatch(html,/q24-controls|q24-modebar/);
+ }
 });
 test('Los dos casos ya simplificados conservan sus controles y mensajes específicos',()=>{
  for(const key of ['audit261-watermark','audit261-dependency']){
