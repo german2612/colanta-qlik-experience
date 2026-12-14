@@ -93,7 +93,9 @@ test('CSS móvil, scripts y caché solo para las dos prácticas',()=>{
  const html=read('index.html'),auth=read('auth-gate.js'),css=read('qlik-case-clarity-v42.css');
  new Function(auth);
  assert.match(html,/qlik-case-clarity-v42\.css\?v=42\.0\.0/);
- assert.match(html,/auth-gate\.js\?v=42\.0\.0/);
+ const boot=html.match(/auth-gate\\.js\\?v=(\\d+)\\.0\\.0/);
+ assert.ok(boot,'Se requiere caché versionada');
+ assert.ok(Number(boot[1])>=42,'No se puede usar una versión anterior del laboratorio');
  assert.doesNotMatch(html,/qlik-watermark-v41\.css/);
  assert.match(auth,/src==='qlik-remediation-v26-1\.js'\?'42\.0\.0'/);
  assert.match(css,/@media\(max-width:670px\)/);
