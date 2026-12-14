@@ -10,7 +10,7 @@
  const escape=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  const variantsWithoutStepper=new Set(["alternate","audit26-temporal","integrity","audit261-watermark","audit261-dependency"]);
  const phrases={
-  "link":"¿Cómo deben relacionarse dos tablas de hechos?",
+  "link":"¿Qué cambia entre Link Table, llave directa y una sola tabla?",
   "history":"¿Qué familia corresponde a la fecha de la venta?",
   "types":"¿Cómo interpretar el dato sin cambiar su significado?",
   "performance":"¿Cuándo se calcula un objeto y qué ocurre?",
@@ -96,7 +96,7 @@
   const choices=usableChoices(scene);
   if(choices.length<2){
    return insertAfterHeader(html,
-    '<p class="q43-specific-guide">Revisa el resultado del ejemplo: a continuación se muestran el riesgo y la solución, cuando aplica.</p>');
+    '<p class="q43-specific-guide">Compara el resultado inicial con la propuesta y observa qué cambia en el modelo.</p>');
   }
   // Conservar interacciones propias de detalle (por ejemplo, facturas por fila),
   // pero quitar únicamente los selectores redundantes de escenarios completos.
