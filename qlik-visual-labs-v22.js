@@ -185,6 +185,9 @@
    return "";
  }
  function render(scene,mode,choice,helpers){
+   // v48: resúmenes completos sin barra de modos heredada.
+   if(['clarity48-diagnosis','clarity48-repeatability'].includes(scene?.variant))
+     return original.render(scene,mode,choice,helpers);
    const markup=original.render(scene,mode,choice,helpers);
    const intro=""; // El contenido explicativo ya está en Fundamentos.
    const cleanHeader=markup.replace(/(<header class="q21-head">[\s\S]*?)<p>[\s\S]*?<\/p>(<\/header>)/,"$1$2");
