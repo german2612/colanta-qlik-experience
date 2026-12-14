@@ -27,12 +27,14 @@ test('18 laboratorios: escenarios y modos sin error ni tarjetas duplicadas',()=>
    for(const mode of ['risk','proposal','compare']){
     const html=labs.render(s,mode,i,helper);
     assert.ok(html.includes('q26-lab'),'Laboratorio '+m+'.'+c);
-    if(m===0&&c===1){
-     // Caso incremental v41: corte fijo, dos facturas y un solo botón.
-     assert.ok(html.includes('q41-watermark'),'Resultado '+m+'.'+c);
-     assert.equal((html.match(/q41-wm-invoice"/g)||[]).length,2);
-     assert.equal((html.match(/data-a="visualPick"/g)||[]).length,1);
-     assert.ok(html.includes('9 dic 2026'));
+    if(m===0&&(c===1||c===3)){
+     // Casos v42: acciones directas y consecuencia explícita, sin tablas repetidas.
+     assert.ok(html.includes('q42-teach-lab'),'Resultado '+m+'.'+c);
+     assert.equal((html.match(/data-a="visualPick"/g)||[]).length,2);
+     assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
+     assert.ok(html.includes('q42-verdict'),'Diagnóstico '+m+'.'+c);
+     if(c===1)assert.equal((html.match(/class="q42-invoice /g)||[]).length,2);
+     else assert.equal((html.match(/class="q42-flow-card /g)||[]).length,2);
     }else{
      assert.ok(html.includes('q26-workspace'),'Resultado '+m+'.'+c);
      assert.ok(html.includes('aria-pressed="true"'),'Selección activa '+m+'.'+c);
@@ -42,13 +44,16 @@ test('18 laboratorios: escenarios y modos sin error ni tarjetas duplicadas',()=>
    }
  }
 });
-test('Los tres cortes no presentan diagnósticos de publicación contradictorios',()=>{
+test('El corte B no se publica parcialmente: se conserva A o se habilita B completo',()=>{
  const d=labs.get(0,3);
- [['Corte A consistente','Publicación permitida'],['Cortes mezclados','Publicación bloqueada'],['Corte B validado','Publicación permitida']].forEach(([diag,pub],i)=>{
-  const html=labs.render(d,'compare',i,helper);
-  assert.ok(html.includes(diag),'Diagnóstico '+i);
-  assert.ok(html.includes(pub),'Decisión '+i);
- });
+ assert.deepEqual(Array.from(d.choices),['Productos B falla','Productos B se recupera']);
+ const risk=labs.render(d,'compare',0,helper);
+ const good=labs.render(d,'risk',1,helper);
+ assert.ok(risk.includes('NO PUBLICAR EL CORTE B'));
+ assert.ok(risk.includes('Ventas A + Productos A'));
+ assert.ok(good.includes('PUBLICAR EL CORTE B'));
+ assert.ok(good.includes('Ventas B + Productos B'));
+ assert.ok(!good.includes('NO PUBLICAR EL CORTE B'));
 });
 test('Responsive 6.4 utiliza los mismos datos para los tres dispositivos',()=>{
  const s=labs.get(5,3);
