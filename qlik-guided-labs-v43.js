@@ -8,12 +8,12 @@
  const previous=window.QLIK_VISUAL_LABS_V21;
  if(!previous)throw Error("Laboratorios originales requeridos antes de la guía v43.");
  const escape=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const variantsWithoutStepper=new Set(["alternate","audit26-temporal","integrity","audit261-watermark","audit261-dependency"]);
+ const variantsWithoutStepper=new Set(["alternate","audit26-temporal","integrity","audit261-watermark","audit261-dependency","clarity48-diagnosis","clarity48-repeatability"]);
  const phrases={
   "link":"¿Qué cambia entre Link Table, llave directa y una sola tabla?",
   "history":"¿Qué familia corresponde a la fecha de la venta?",
   "types":"¿Cómo interpretar el dato sin cambiar su significado?",
-  "performance":"¿Cuándo se calcula un objeto y qué ocurre?",
+  "performance":"¿Qué ocurre antes y después de elegir un centro?",
   "chart-choice":"¿Qué gráfico responde a la pregunta comercial?",
   "color-rule":"¿Cómo comunicar un umbral de cumplimiento?",
   "modular":"¿Qué responsabilidad cumple cada archivo QVS?",
