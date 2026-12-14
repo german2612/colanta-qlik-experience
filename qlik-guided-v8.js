@@ -635,6 +635,7 @@ function render(newView=false){
        const expandedDocs=zone.querySelector(".qs-topic-sources[open]");
        const keepDocsOpen=!!expandedDocs&&expandedDocs.dataset.module===String(state.unit)&&expandedDocs.dataset.concept===String(state.selectedConcept);
        zone.innerHTML=conceptLibrary();
+       window.COLANTA_TERMINOLOGY_V46?.apply(zone);
        window.COLANTA_QLIK_NATIVE_LABS?.activate?.(zone);
        if(keepDocsOpen){const nextDocs=zone.querySelector(".qs-topic-sources");if(nextDocs)nextDocs.open=true;}
        const sc=frame.querySelector(".qs-scroll");
@@ -654,6 +655,7 @@ function render(newView=false){
      const workspace=frame.querySelector(".ce-stage");
      if(workspace){
        workspace.innerHTML=window.ColantaEvaluation?.render(state.unit)||"";
+       window.COLANTA_TERMINOLOGY_V46?.apply(workspace);
        const advance=frame.querySelector('[data-a="advance"]');
        if(advance){
          advance.disabled=!mayAdvance();
@@ -664,7 +666,7 @@ function render(newView=false){
    }
    if(state.journey){
      const report=frame.querySelector(".qs-result-dashboard");
-     if(report){report.innerHTML='<span class="qs-kicker">EJEMPLO DE VISTA COMERCIAL CON BUENAS PRÁCTICAS</span>'+dashboard(true,true);restoreFocus();store();return;}
+     if(report){report.innerHTML='<span class="qs-kicker">EJEMPLO DE VISTA COMERCIAL CON BUENAS PRÁCTICAS</span>'+dashboard(true,true);window.COLANTA_TERMINOLOGY_V46?.apply(report);restoreFocus();store();return;}
    }
  }
  sidebar();
@@ -672,6 +674,7 @@ function render(newView=false){
  const next=state.home?home():state.journey?resultScreen():lesson();
  // Fixed app layout and header stay mounted; no View Transitions or scroll animations.
  frame.innerHTML=next;
+ window.COLANTA_TERMINOLOGY_V46?.apply(frame);
  dockLessonActions();
  window.COLANTA_QLIK_NATIVE_LABS?.activate?.(frame);
  if(!newView){const view=frame.querySelector(".qs-scroll");if(view)view.scrollTop=priorPos;}
