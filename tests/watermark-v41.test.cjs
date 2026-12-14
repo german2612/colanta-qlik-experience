@@ -79,12 +79,13 @@ test('Cuando Productos B se recupera, el usuario recibe exclusivamente conjunto 
  assert.match(h,/coordinar la activación de los QVD B/);
  assert.match(h,/data-v="1" aria-pressed="true"/);
 });
-test('No se modifica la semántica de ningún otro ejercicio',()=>{
+test('Los demás ejercicios conservan su semántica y rendimiento usa dos situaciones claras',()=>{
  const {win,render}=createLab();
  for(const id of ['1-1','2-1','2-3','3-1','4-2','4-3','4-5','5-3']){
   const scene=win.QLIK_VISUAL_CASES_V21[id];
   assert.ok(scene?.variant?.startsWith('audit261-'),id+' existe');
-  assert.ok(scene.choices.length>=3,id+' conserva opciones');
+  if(id==='3-1')assert.deepEqual(Array.from(scene.choices),['Sin elegir centro','Con Bogotá seleccionado']);
+   else assert.ok(scene.choices.length>=3,id+' conserva opciones');
   assert.equal(typeof render(id,0,'risk'),'string');
  }
  assert.equal(win.QLIK_VISUAL_LABS_V21.render({variant:'otro'},'risk',0,{}),'<div>CASO ANTERIOR INTACTO</div>');
