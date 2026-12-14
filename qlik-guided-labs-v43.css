@@ -21,7 +21,7 @@
  min-height:42px;display:flex;gap:10px;align-items:center;justify-content:center;
  padding:10px 15px;border-radius:9px;cursor:pointer;
  background:#14784f;border:1px solid #14784f;color:white;
- font:800 12px/1.4 'Manrope',system-ui,sans-serif;
+ font:800 13px/1.4 'Manrope',system-ui,sans-serif;
  transition:background .15s ease,transform .15s ease;
 }
 .q43-guide-next span{font-size:16px;line-height:1}
@@ -46,3 +46,6 @@
 .q43-tech-explanation>summary:focus-visible{outline:3px solid #9cd3b1;outline-offset:-3px}
 .q43-tech-explanation .qs-tech-inspector{padding:11px 12px;margin:0;min-width:0;max-width:100%}
 .q43-tech-explanation .qs-tech-inspect-head,.q43-tech-explanation .qs-tech-explanation{min-width:0;max-width:100%}
+
+/* Legibilidad de las acciones propias que permanecen en las prácticas educativas. */
+.q42-teach-lab .q42-choice,.q24-lab .q24-invoice-row{font-size:13px}
