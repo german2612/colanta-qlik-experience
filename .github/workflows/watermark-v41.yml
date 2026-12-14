@@ -1,0 +1,26 @@
+name: Colanta · Caso incremental simplificado v41
+on:
+  push:
+    branches:
+      - main
+      - revision/simplificar-watermark-v41-2026-12-14
+    paths:
+      - 'qlik-remediation-v26-1.js'
+      - 'qlik-watermark-v41.css'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/watermark-v41.test.cjs'
+      - '.github/workflows/watermark-v41.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  practice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validar escenario, respuesta y casos restantes
+        run: node --test tests/watermark-v41.test.cjs tests/qlik-performance-v40.test.cjs tests/assessment-v37.test.cjs
