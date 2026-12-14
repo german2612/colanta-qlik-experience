@@ -98,7 +98,7 @@ test('El editor Qlik no se modifica: se excluyen pre, código y variables de ori
  const original=read('qlik-remediation-v26.js');
  const legacy=read('qlik-script-examples-audit-v15.js');
  assert.match(original,/ControlClaves/);
- assert.match(legacy,/ControlClaves/);
+ assert.match(legacy,/AS Claves/);
 });
 test('El espacio lateral se aumenta en todo el curso y se adapta a móvil',()=>{
  const css=read('qlik-model-language-v46.css'),js=read('qlik-guided-v8.js');
