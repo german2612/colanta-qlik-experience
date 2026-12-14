@@ -1,0 +1,41 @@
+name: Colanta · Claridad pedagógica de casos v42
+on:
+  push:
+    branches:
+      - main
+      - revision/casos-claridad-v42-2026-12-14
+    paths:
+      - 'qlik-remediation-v26-1.js'
+      - 'qlik-case-clarity-v42.css'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/watermark-v41.test.cjs'
+      - 'tests/ux-regression.test.cjs'
+      - 'tests/cases-visual-v42.cjs'
+      - '.github/workflows/case-clarity-v42.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  behavioral:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Validar decisiones didácticas, controles y regresión de evaluaciones
+        run: node --test tests/watermark-v41.test.cjs tests/ux-regression.test.cjs tests/assessment-v37.test.cjs
+  visual:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preparar navegador de pruebas
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Revisar 16 vistas y el cambio entre los dos criterios
+        run: node tests/cases-visual-v42.cjs
