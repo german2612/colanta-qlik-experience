@@ -53,7 +53,7 @@
         '<p>'+e(status.text)+'</p></article>';
      }).join("");
      return '<section class="q21-lab q48-perf-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
-       head(scene.kind)+'<div class="q48-perf-content">'+
+       head(scene.kind).replace('EJEMPLO INTERACTIVO','CASO COMPARATIVO')+'<div class="q48-perf-content">'+
        '<div class="q48-perf-intro"><strong>¿Qué ocurrió después de optimizar el modelo?</strong>'+
        '<p>Compara las tres mediciones. Una mejora no significa que todo sea más rápido.</p></div>'+
        '<div class="q48-perf-grid">'+cards+'</div>'+
@@ -65,7 +65,7 @@
      const before=[127,113,134,120,116],after=[98,103,94,100,96];
      const rows=before.map((v,i)=>'<tr><td>'+String(i+1)+'</td><td>'+String(v)+' s</td><td>'+String(after[i])+' s</td></tr>').join("");
      return '<section class="q21-lab q48-perf-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
-       head(scene.kind)+'<div class="q48-perf-content">'+
+       head(scene.kind).replace('EJEMPLO INTERACTIVO','CASO COMPARATIVO')+'<div class="q48-perf-content">'+
        '<div class="q48-repeat-condition"><strong>Mismas condiciones</strong>'+
        '<span>Mismo QVD · Mismos recursos · Cinco ejecuciones por versión</span></div>'+
        '<div class="q48-repeat-grid">'+
