@@ -58,6 +58,8 @@ const errors=[],results=[];
        horizontalOverflows:[code,section,...cards].map(el=>el.scrollWidth-el.clientWidth),
        oldOverlay:root.querySelectorAll('.q43-tech-explanation').length,
        editorCount:root.querySelectorAll('.qs-code-scroll').length,
+       codeLineCounts:cols.map(col=>col.querySelectorAll('.qs-code-line').length),
+       codePlainTexts:cols.map(col=>col.querySelector('.qs-code-lines')?.textContent||''),
        cardBackgrounds:cards.map(el=>getComputedStyle(el).backgroundImage)
       };
     },{...c,width,height});
@@ -75,6 +77,15 @@ const errors=[],results=[];
       errors.push(id+' texto desbordado o pequeño');
     if(report.copy.some(x=>x.length<20)||report.labels.join(' / ')!=='Qué está fallando / Qué mejora y por qué')
       errors.push(id+' falta explicación pedagógica');
+    if(c.label==='incrementalidad'){
+      if(report.codeLineCounts.join('/')!=='10/13')
+        errors.push(id+' la incremental no es suficientemente breve: '+report.codeLineCounts);
+      if(!report.codePlainTexts[0].includes('FV-104')||
+         !report.codePlainTexts[1].includes('WHERE NOT Exists(FacturaID)'))
+        errors.push(id+' falta contexto o eliminación de versión antigua');
+      if(!report.copy[0].includes('415.000')||!report.copy[1].includes('295.000'))
+        errors.push(id+' faltan cifras para explicar antes/después');
+    }
     if(width>=1024&&Math.abs(report.cardBounds[0].t-report.cardBounds[1].t)>5)
       errors.push(id+' las tarjetas no están alineadas');
     if(width<=768&&report.cardBounds[1].t<=report.cardBounds[0].t)
