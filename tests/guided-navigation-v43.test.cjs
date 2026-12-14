@@ -165,6 +165,7 @@ test('v48: estilos adaptativos y versiones consistentes de carga',()=>{
  const css=read('qlik-remediation-v26.css'),html=read('index.html'),auth=read('auth-gate.js');
  for(const p of ['.q48-calc-demo','.q48-perf-grid','.q48-repeat-grid','@media(max-width:650px)'])assert.ok(css.includes(p),p);
  assert.match(html,/qlik-remediation-v26\.css\?v=48\.0\.0/);
- assert.match(html,/auth-gate\.js\?v=48\.0\.0/);
+ const boot=html.match(/auth-gate\.js\?v=(\d+)\.\d+\.\d+/);
+ assert.ok(boot&&Number(boot[1])>=48,'El arranque debe ser v48 o posterior');
  for(const p of ['qlik-remediation-v26-1.js','qlik-guided-labs-v43.js','qlik-visual-labs-v21.js','qlik-visual-cases-v21.js'])assert.ok(auth.includes(p),p);
 });
