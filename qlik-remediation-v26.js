@@ -106,7 +106,7 @@ function link(choice,mode){
   "LinkTable:",
   "LOAD DISTINCT Hash128(ProductoID,CentroID,Fecha) AS %LinkKey,",
   "     ProductoID,CentroID,Fecha RESIDENT Combinaciones;",
-  "DROP TABLE Combinaciones;"
+  "DROP TABLE Combinaciones,VentasRaw,DevolucionesRaw;"
  ].join("\n");
  const directScript=[
   "// Solo un campo común entre los dos hechos.",
@@ -117,7 +117,8 @@ function link(choice,mode){
   "FactDevoluciones:",
   "LOAD NotaCreditoID,Devolucion,",
   "     Hash128(ProductoID,CentroID,Fecha) AS %Relacion",
-  "RESIDENT DevolucionesRaw;"
+  "RESIDENT DevolucionesRaw;",
+  "DROP TABLE VentasRaw,DevolucionesRaw;"
  ].join("\n");
  const unifiedScript=[
   "// Ejemplo si ambos hechos comparten estructura.",
@@ -128,7 +129,8 @@ function link(choice,mode){
   "CONCATENATE (Movimientos)",
   "LOAD NotaCreditoID AS DocumentoID,ProductoID,CentroID,Fecha,",
   "     -Devolucion AS ImporteNeto,'DEVOLUCION' AS TipoMovimiento",
-  "RESIDENT DevolucionesRaw;"
+  "RESIDENT DevolucionesRaw;",
+  "DROP TABLE VentasRaw,DevolucionesRaw;"
  ].join("\n");
  const options=[
   {label:"LINK TABLE · UNA TABLA CENTRAL",title:"Dos hechos + una tabla de enlace",
