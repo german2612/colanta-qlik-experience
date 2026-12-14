@@ -1,0 +1,52 @@
+name: Colanta · Paneles de análisis de código v44
+on:
+  push:
+    branches:
+      - main
+      - revision/mensajes-codigo-v44-2026-12-14
+    paths:
+      - 'qlik-guided-v8.js'
+      - 'qlik-code-insights-v44.css'
+      - 'index.html'
+      - 'auth-gate.js'
+      - 'tests/guided-navigation-v43.test.cjs'
+      - 'tests/code-insights-v44.cjs'
+      - '.github/workflows/code-insights-v44.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Asegurar que no se pierden navegación, evaluaciones ni Qlik
+        run: node --test tests/guided-navigation-v43.test.cjs tests/qlik-native-v30.test.cjs tests/assessment-v37.test.cjs tests/ux-regression.test.cjs
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preparar navegador de inspección
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Revisar las tres comparaciones en cuatro tamaños
+        env:
+          SITE_URL: http://127.0.0.1:4876/
+        run: |
+          python3 -m http.server 4876 --bind 127.0.0.1 >/tmp/colanta-code-ui.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4876/ >/dev/null && break || sleep 1; done
+          node tests/code-insights-v44.cjs
+      - name: Guardar capturas de auditoría
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: code-insights-v44
+          path: test-results/code-insights-v44/
+          if-no-files-found: ignore
