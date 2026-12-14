@@ -43,11 +43,11 @@ add(2,3,"Controles y resultado de recarga",
 "Un TRACE o evitar STORE no garantiza que el planificador interprete la ejecución como fallo.",
 "Ejecutar validaciones, bloquear el STORE y configurar un mecanismo probado que registre el resultado no publicable.",
 "Simula datos válidos, duplicados y faltantes para determinar si puede publicarse el QVD.","checks",["Datos correctos","Cliente duplicado","Origen incompleto"]);
-add(3,1,"Condición de cálculo frente a optimización",
-"Una condición de cálculo evita ejecutar objetos sin contexto, pero no sustituye la optimización de expresiones lentas.",
-"La tabla de detalle se calcula al abrir la hoja sin selección; incluso después de añadir la condición, puede seguir lenta cuando se usa.",
-"Aplicar la condición únicamente cuando el caso de uso lo justifique y medir la latencia del objeto bajo selecciones reales.",
-"Compara estados sin selección, con selección y con expresión compleja.","performance",["Sin seleccionar centro","Centro seleccionado","Expresión compleja"]);
+add(3,1,"Calcular una tabla solo cuando se necesita",
+"La tabla de facturas puede esperar a que el usuario seleccione un centro, en lugar de calcular todo el detalle al abrir la hoja.",
+"Sin una condición de cálculo, la tabla puede consumir recursos aunque nadie necesite verla todavía.",
+"Usar la condición solo cuando tiene sentido para el análisis. Si el usuario selecciona un centro y la tabla tarda, medir su tiempo de respuesta y revisar el objeto.",
+"Compara una tabla de facturas sin centro y con Bogotá seleccionado.","performance",["Sin elegir centro","Con Bogotá seleccionado"]);
 add(4,2,"Puerta de aceptación DEV · QA · PROD",
 "Una recarga técnicamente exitosa no equivale a una versión aprobada. La publicación requiere evidencias y responsables.",
 "Promover directamente de DEV a PROD omite pruebas de claves, conciliación, acceso y regresión.",
@@ -227,14 +227,22 @@ function checks(n,mode){
 }
 
 function performance(n,mode){
- const data=[
- ["Sin selección","Condición false","No iniciar detalle","Evita cálculo innecesario al entrar."],
- ["Centro seleccionado","Condición true","Calcular detalle","La latencia del objeto aún debe medirse."],
- ["Expresión compleja","Condición true","Diagnosticar expresión","Una condición no acelera su evaluación una vez satisfecha."]
- ][n];return pair(mode,
- stats([["Situación",data[0]],["Tabla de detalle","Sin control"]])+
- note("Cualquier cálculo costoso podría ejecutarse al entrar, aunque la persona no necesita ese detalle."),
- stats([["Condición",data[1]],["Comportamiento",data[2]]])+code("Propiedad · condición de cálculo","=GetSelectedCount(CentroID)>0")+note(data[3]));
+ const selected=Number(n)===1;
+ const current=selected?"Bogotá":"Ninguno";
+ const result=selected?"Se calcula la tabla":"La tabla espera";
+ const guidance=selected
+  ?"Ahora sí se muestra el detalle. Si tarda demasiado, mide cuánto demora y revisa sus expresiones."
+  :"No se calcula el detalle hasta que alguien elija un centro. Se evita trabajo innecesario al abrir la hoja.";
+ const markup='<div class="q48-calc-demo">'+
+  '<div class="q48-calc-context"><div><span>CENTRO SELECCIONADO</span><strong>'+e(current)+'</strong></div>'+
+  '<span class="q48-calc-indicator '+(selected?'is-active':'is-paused')+'">'+(selected?'Condición cumplida':'Esperando selección')+'</span></div>'+
+  '<div class="q48-calc-result"><div class="q48-calc-symbol '+(selected?'is-active':'is-paused')+'" aria-hidden="true">'+(selected?'✓':'⏸')+'</div>'+
+  '<div><span>¿QUÉ HACE QLIK?</span><h4>'+e(result)+'</h4><p>'+e(guidance)+'</p></div></div>'+
+  '<div class="q48-calc-teaching"><strong>Lo importante</strong><p>La condición evita calcular sin selección, pero no acelera automáticamente una tabla que sigue siendo lenta cuando se utiliza.</p></div>'+
+  '<details class="q48-calc-code"><summary>Ver la condición usada en Qlik Sense</summary>'+
+  code("Propiedad · condición de cálculo","=GetSelectedCount(CentroID)>0")+'</details>'+
+  '</div>';
+ return pair("explore","",markup);
 }
 const qa=[
  ["Paso","Aprobada","Completa","Aprobada","Promover"],
@@ -309,7 +317,7 @@ const handlers={watermark,dependency,history,types,checks,performance,acceptance
 function render(scene,mode,choice,helpers){
  if(!String(scene?.variant||"").startsWith("audit261-"))return base.render(scene,mode,choice,helpers);
  const n=Math.min(scene.choices.length-1,Math.max(0,Number(choice)||0)),type=scene.variant.slice(9);
- const tasks={watermark:"Modifica el corte y compara qué facturas se recuperan.",dependency:"Elige las tareas y comprueba si se puede publicar.",history:"Selecciona la fecha y detecta vigencias válidas o ambiguas.",types:"Elige un valor y revisa su interpretación.",checks:"Simula controles y comprueba el estado de publicación.",performance:"Compara cuándo se calcula el objeto y cuándo debe medirse su latencia.",acceptance:"Selecciona una entrega y examina la decisión de promoción.",version:"Elige un cambio y comprueba su evidencia de versionamiento.",freshness:"Revisa las fechas para determinar si el corte está actualizado.",responsive:"Selecciona un dispositivo y observa cómo se reorganiza la misma hoja."};
+ const tasks={watermark:"Modifica el corte y compara qué facturas se recuperan.",dependency:"Elige las tareas y comprueba si se puede publicar.",history:"Selecciona la fecha y detecta vigencias válidas o ambiguas.",types:"Elige un valor y revisa su interpretación.",checks:"Simula controles y comprueba el estado de publicación.",performance:"¿Cuándo debe mostrarse la tabla de facturas?",acceptance:"Selecciona una entrega y examina la decisión de promoción.",version:"Elige un cambio y comprueba su evidencia de versionamiento.",freshness:"Revisa las fechas para determinar si el corte está actualizado.",responsive:"Selecciona un dispositivo y observa cómo se reorganiza la misma hoja."};
  const compare=["watermark","history","performance"].includes(type);
  const view=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
  if(type==="watermark"||type==="dependency"){
