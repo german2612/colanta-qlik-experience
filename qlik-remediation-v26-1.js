@@ -22,12 +22,12 @@ add(0,1,"Marca de agua y cambios tardíos",
 "Una factura antigua puede corregirse después del corte. FechaFactura no sustituye a FechaModificacion para detectar novedades.",
 "Filtrar por fecha comercial deja fuera cambios en documentos de períodos anteriores o procesa sin control límites de extracción.",
 "Registrar watermark, manejar igualdad de límites e idempotencia, y consolidar versiones por la clave de negocio.",
-"Con un único corte, identifica por qué una factura antigua corregida desaparece y cómo recuperarla.","watermark",["Detectar el riesgo","Ver la corrección"]);
+"Compara qué recuperas si buscas novedades por fecha de factura o fecha de modificación.","watermark",["FechaFactura","FechaModificacion"]);
 add(0,3,"Dependencias y consistencia de cortes",
 "Ventas y productos se generan en tareas distintas, pero el consumidor debe recibir un conjunto con corte compatible.",
 "Si productos falla y ventas se actualiza, el consumidor puede mostrar atributos antiguos junto a importes nuevos.",
 "Condicionar la publicación al éxito y conciliación de cada componente; conservar el último conjunto completo si falla uno.",
-"Simula un corte completo, un fallo de productos y la recuperación de la cadena.","dependency",["Corte A aprobado","Corte B: falla productos","Corte B: recuperado"]);
+"Decide si publicar el corte nuevo cuando Productos B falla y cuando se recupera.","dependency",["Productos B falla","Productos B se recupera"]);
 add(1,1,"Familia histórica y vigencias",
 "Un producto puede cambiar de familia y conservar ventas anteriores. La categoría histórica exige vigencias sin huecos ni superposiciones.",
 "Un JOIN solo por ProductoID multiplica ventas cuando hay dos versiones, y una vigencia solapada puede asignar dos categorías a una factura.",
@@ -69,51 +69,79 @@ add(5,3,"Responsive: prioridad de información",
 "Definir jerarquía: indicadores esenciales, tendencias y detalle según dispositivo, y probar legibilidad y navegación.",
 "Compara escritorio, portátil y móvil con las mismas preguntas comerciales.","responsive",["Escritorio","Portátil","Móvil"]);
 
-const watermarkCut="2026-12-09"; // Último día procesado
+
+/* Casos 01.02 y 01.04 — lectura clara del problema, decisión y consecuencia.
+   Son ilustraciones sin consultas al motor: los demás laboratorios no se alteran. */
+const watermarkCut="2026-12-09";
 const watermarkInvoices=[
- {id:"FV-101",issued:"2026-12-02",modified:"2026-12-10",kind:"Corregida"},
- {id:"FV-102",issued:"2026-12-10",modified:"2026-12-10",kind:"Nueva"}
+ {id:"FV-101",issued:"2026-12-02",modified:"2026-12-10",kind:"Factura antigua corregida"},
+ {id:"FV-102",issued:"2026-12-10",modified:"2026-12-10",kind:"Factura nueva"}
 ];
 const shortDecDate=value=>Number(value.slice(-2))+" dic";
-function watermark(n,helpers){
- const corrected=n===1,field=corrected?"modified":"issued";
- const found=watermarkInvoices.filter(row=>row[field]>watermarkCut);
- const missed=watermarkInvoices.filter(row=>!found.includes(row));
- const facts=watermarkInvoices.map(row=>
-  '<div class="q41-wm-invoice"><span class="q41-wm-id">'+e(row.id)+'</span>'+
-  '<span class="q41-wm-kind">'+e(row.kind)+'</span>'+
-  '<span class="q41-wm-dates">Emitida <b>'+shortDecDate(row.issued)+'</b> · Modificada <b>'+shortDecDate(row.modified)+'</b></span></div>'
- ).join("");
- const explanation=corrected
-  ?'Se recuperan <strong>FV-101 y FV-102</strong>: la corrección de una factura antigua y la factura nueva.'
-  :'Se recupera <strong>FV-102</strong>, pero se pierde <strong>FV-101</strong>, aunque cambió el 10 de diciembre.';
- const button=helpers.btn("visualPick",corrected?"← Volver al problema":"Ver la corrección →",corrected?0:1,"q41-wm-switch");
- return '<div class="q41-watermark">'+
-  '<div class="q41-wm-cut"><span>Último corte procesado</span><strong>9 dic 2026</strong></div>'+
-  '<div class="q41-wm-invoices">'+facts+'</div>'+
-  '<div class="q41-wm-result '+(corrected?'is-good':'is-risk')+'" aria-live="polite">'+
-   '<div class="q41-wm-result-top"><span>'+(corrected?'CRITERIO CORRECTO':'PROBLEMA')+'</span>'+
-   '<strong>Filtrar por '+(corrected?'FechaModificacion':'FechaFactura')+'</strong></div>'+
-   '<div class="q41-wm-count"><b>'+found.length+' de '+watermarkInvoices.length+'</b><span>facturas recuperadas</span></div>'+
-   '<p>'+explanation+'</p>'+
-   (missed.length?'<small>Queda fuera: '+missed.map(x=>e(x.id)).join(", ")+'</small>':'')+
+const choiceButton=(value,label,selected,extra="")=>
+ '<button type="button" class="q42-choice'+(selected?' is-current':'')+'" data-a="visualPick" data-v="'+value+'" aria-pressed="'+selected+'">'+e(label)+extra+'</button>';
+function watermark(n){
+ const usingModification=n===1;
+ const pickedField=usingModification?"modified":"issued";
+ const included=watermarkInvoices.filter(row=>row[pickedField]>watermarkCut);
+ const rows=watermarkInvoices.map(row=>{
+  const found=included.some(x=>x.id===row.id);
+  return '<div class="q42-invoice '+(found?'is-included':'is-missing')+'">'+
+   '<div class="q42-invoice-main"><strong>'+e(row.id)+'</strong><small>'+e(row.kind)+'</small></div>'+
+   '<div class="q42-invoice-dates"><span>Fecha factura <b>'+shortDecDate(row.issued)+'</b></span>'+
+    '<span>Última modificación <b>'+shortDecDate(row.modified)+'</b></span></div>'+
+   '<span class="q42-invoice-status">'+(found?'✓ Recuperada':'✕ No recuperada')+'</span>'+
+   '</div>';
+ }).join("");
+ const title=usingModification?'La carga detecta ambas novedades.':'La corrección de FV-101 se queda por fuera.';
+ const explanation=usingModification
+   ?'FV-101 se creó el 2 de diciembre, pero se corrigió el 10. Buscar por <strong>FechaModificacion</strong> recupera esa corrección y la nueva FV-102.'
+   :'Buscar solo por <strong>FechaFactura</strong> recupera FV-102 porque nació el 10, pero omite FV-101 porque fue emitida antes del corte, aunque cambió después.';
+ return '<div class="q42-exercise q42-watermark">'+
+  '<div class="q42-story"><span class="q42-story-step">01 · CONTEXTO</span>'+
+   '<p>El <strong>9 de diciembre</strong> terminó la última carga. El día 10, una factura antigua se corrige y otra se crea.</p></div>'+
+  '<div class="q42-choice-heading"><span class="q42-story-step">02 · PRUEBA DOS CRITERIOS</span>'+
+   '<strong>¿Con qué fecha buscarías los cambios posteriores al corte?</strong></div>'+
+  '<div class="q42-choice-group" role="group" aria-label="Campo para identificar novedades">'+
+   choiceButton(0,"Fecha de factura",!usingModification)+choiceButton(1,"Fecha de modificación",usingModification)+
   '</div>'+
-  '<div class="q41-wm-actions">'+button+'</div>'+
-  '<p class="q41-wm-learning"><b>Idea clave.</b> Para detectar cambios tardíos, utiliza FechaModificacion; después, consolida por IdFactura para no duplicar versiones.</p>'+
+  '<div class="q42-invoice-list" aria-live="polite">'+rows+'</div>'+
+  '<div class="q42-verdict '+(usingModification?'is-good':'is-risk')+'" aria-live="polite">'+
+   '<div class="q42-verdict-count"><strong>'+included.length+' de 2</strong><span>recuperadas</span></div>'+
+   '<div><strong class="q42-verdict-title">'+title+'</strong><p>'+explanation+'</p></div>'+
+  '</div>'+
+  '<p class="q42-rule"><b>Qué debe quedar claro:</b> la fecha de emisión no cambia al corregir una factura. En una carga incremental se detectan modificaciones y se actualiza por <strong>IdFactura</strong>, sin duplicar documentos; también deben controlarse anulaciones y límites del corte.</p>'+
  '</div>';
 }
-const stages=[
- {sales:"A",products:"A",status:"A aprobado",can:true},
- {sales:"B",products:"A",status:"B retenido",can:false},
- {sales:"B",products:"B",status:"B aprobado",can:true}
+const dependencyStates=[
+ {productsOk:false,title:"NO PUBLICAR EL CORTE B",published:"El consumidor sigue con Ventas A + Productos A.",
+  why:"Ventas B está lista, pero Productos B falló. No se debe combinar Ventas B con Productos A: quedarían mezclados dos cortes."},
+ {productsOk:true,title:"PUBLICAR EL CORTE B",published:"El consumidor recibe Ventas B + Productos B.",
+  why:"La recarga de Productos B se recuperó y ambos conjuntos B pasaron sus controles. Ahora pueden habilitarse juntos."}
 ];
-function dependency(n,mode){
- const d=stages[n];return pair(mode,
- stats([["Ventas disponibles",d.sales],["Productos disponibles",d.products],["Diagnóstico",d.sales===d.products?"Corte consistente":"Cortes mezclados"]])+
- tab(["Tarea","Corte","Resultado"],[["Extracción ventas",d.sales,"Correcta"],["Transformación productos",d.products,n===1?"Falló":"Correcta"],["Consumidor",d.can?d.sales:"A completo",n===1?"Conservar A; B bloqueado":"Corte validado"]]),
- '<div class="q27-decision '+(d.can?'is-good':'is-blocked')+'" role="status">'+(d.can?'✓ Publicación permitida · Corte '+d.sales:'✕ Publicación bloqueada · Se conserva el corte A')+'</div>'+stats([["Diagnóstico",n===0?"Corte A consistente":n===1?"Cortes mezclados":"Corte B validado"],["Ventas",d.sales],["Productos",d.products],["Conjunto consumible",d.can?d.sales:"A completo"]])+
- tab(["Etapa","Condición","Decisión"],[["Ventas","Corte "+d.sales,"Validar"],["Productos","Corte "+d.products,n===1?"No validado":"Validar"],["Promoción",d.can?"Ambos controles aprobados":"Productos sin validar",d.can?"Promover":"Retener"]])+
- note("La decisión debe controlarse en las tareas de recarga. Un script aislado no garantiza que varios QVD se publiquen juntos como un único corte."));
+function dependency(n){
+ const d=dependencyStates[n===1?1:0];
+ return '<div class="q42-exercise q42-dependency">'+
+  '<div class="q42-story"><span class="q42-story-step">01 · CONTEXTO</span>'+
+   '<p>La aplicación consume <strong>Ventas</strong> y <strong>Productos</strong>. El <strong>corte A</strong> es la última versión completa y validada. Ahora se prepara el <strong>corte B</strong>.</p></div>'+
+  '<div class="q42-choice-heading"><span class="q42-story-step">02 · CAMBIA UNA SOLA CONDICIÓN</span>'+
+   '<strong>¿Qué sucede con la recarga de Productos B?</strong></div>'+
+  '<div class="q42-choice-group" role="group" aria-label="Resultado de Productos B">'+
+   choiceButton(0,"Productos B falla",!d.productsOk)+choiceButton(1,"Productos B se recupera",d.productsOk)+
+  '</div>'+
+  '<div class="q42-flow" aria-label="Estado del corte que se pretende publicar" aria-live="polite">'+
+   '<div class="q42-flow-card is-good"><span>VENTAS · CORTE B</span><strong>✓ Recarga y controles correctos</strong><small>Disponible para publicación</small></div>'+
+   '<div class="q42-flow-card '+(d.productsOk?'is-good':'is-risk')+'"><span>PRODUCTOS · CORTE B</span>'+
+   '<strong>'+(d.productsOk?'✓ Recarga y controles correctos':'✕ La recarga falló')+'</strong>'+
+   '<small>'+(d.productsOk?'Disponible para publicación':'Solo permanece el corte A anterior')+'</small></div>'+
+  '</div>'+
+  '<div class="q42-verdict '+(d.productsOk?'is-good':'is-risk')+'" aria-live="polite">'+
+   '<div class="q42-verdict-icon">'+(d.productsOk?'✓':'!')+'</div>'+
+   '<div><strong class="q42-verdict-title">'+d.title+'</strong><p>'+d.why+'</p>'+
+    '<div class="q42-published"><span>LO QUE VE EL USUARIO</span><strong>'+d.published+'</strong></div></div>'+
+  '</div>'+
+  '<p class="q42-rule"><b>Regla de arquitectura:</b> publica un conjunto consistente solo cuando todas sus dependencias estén listas y validadas. La orquestación debe conservar A si B falla y coordinar la activación de los QVD B; Qlik no hace atómica esa publicación por sí solo.</p>'+
+ '</div>';
 }
 function history(n,mode){
  const date=["2026-06-15","2026-07-15","2026-07-15","2027-02-15"][n];
@@ -284,10 +312,15 @@ function render(scene,mode,choice,helpers){
  const tasks={watermark:"Modifica el corte y compara qué facturas se recuperan.",dependency:"Elige las tareas y comprueba si se puede publicar.",history:"Selecciona la fecha y detecta vigencias válidas o ambiguas.",types:"Elige un valor y revisa su interpretación.",checks:"Simula controles y comprueba el estado de publicación.",performance:"Compara cuándo se calcula el objeto y cuándo debe medirse su latencia.",acceptance:"Selecciona una entrega y examina la decisión de promoción.",version:"Elige un cambio y comprueba su evidencia de versionamiento.",freshness:"Revisa las fechas para determinar si el corte está actualizado.",responsive:"Selecciona un dispositivo y observa cómo se reorganiza la misma hoja."};
  const compare=["watermark","history","performance"].includes(type);
  const view=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
- if(type==="watermark"){
-  return '<section class="q26-lab q41-wm-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
-   '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA</small><h3 id="qs-understand-heading-example">¿Qué factura se pierde al actualizar ventas?</h3></header>'+
-   watermark(n,helpers)+'</section>';
+ if(type==="watermark"||type==="dependency"){
+  const isWatermark=type==="watermark";
+  const title=isWatermark
+   ?"Una factura antigua cambió. ¿La carga la recupera?"
+   :"¿Publicarías ventas nuevas si Productos falla?";
+  return '<section class="q26-lab q42-teach-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
+   '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA</small>'+
+    '<h3 id="qs-understand-heading-example">'+title+'</h3></header>'+
+    (isWatermark?watermark(n):dependency(n))+'</section>';
  }
  const body=handlers[type](n,view);
  return '<section class="q26-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
