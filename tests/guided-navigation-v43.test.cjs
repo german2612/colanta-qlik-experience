@@ -22,11 +22,16 @@ for(let unit=0;unit<6;unit++)for(let concept=0;concept<6;concept++){
 }
 const fixed=new Set(['alternate','audit26-temporal','integrity','audit261-watermark','audit261-dependency']);
 const fixedChoices={alternate:16,'audit26-temporal':12};
-test('Todos los 36 fundamentos siguen teniendo un laboratorio pedagógico',()=>{
- assert.equal(scenes.length,36);
+test('Los 36 fundamentos están cubiertos: 33 laboratorios y 3 ejemplos técnicos sin barra duplicada',()=>{
+ assert.equal(scenes.length,33);
  assert.equal(window.QLIK_LEARNING.modules.length,6);
+ assert.equal(window.QLIK_LEARNING.modules.reduce((n,m)=>n+m.concepts.length,0),36);
  assert.equal(labs.version,'43.0');
  assert.equal(window.COLANTA_GUIDED_LABS_V43.strategy,'single-next');
+ const guided=read('qlik-guided-v8.js');
+ assert.match(guided,/const mode="compare"/);
+ assert.match(guided,/q43-tech-explanation/);
+ assert.doesNotMatch(guided,/class="qs-tech-modebar"/);
 });
 test('Cada uno muestra una sola instrucción, sin la segunda barra Riesgos/Propuesta/Comparar',()=>{
  for(const {unit,concept,scene} of scenes){
@@ -75,7 +80,8 @@ test('Están preservados los filtros que SÍ enseñan una comparación independi
   assert.match(h,/q43-specific-guide/);
   assert.equal((h.match(/data-a="visualPick"/g)||[]).length,variant==='alternate'?8:7);
   assert.doesNotMatch(h,/q26-modes|q24-modebar|q21-modes/);
-  assert.ok(lab.scene.choices.length>=required,variant+' opciones');
+  if(variant==='alternate')assert.equal(lab.scene.centers.length,4);
+  else assert.ok(lab.scene.choices.length>=required,variant+' opciones');
  }
 });
 test('El caso de integridad mantiene la selección de facturas necesaria para analizar pérdidas',()=>{
