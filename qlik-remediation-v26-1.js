@@ -22,7 +22,7 @@ add(0,1,"Marca de agua y cambios tardíos",
 "Una factura antigua puede corregirse después del corte. FechaFactura no sustituye a FechaModificacion para detectar novedades.",
 "Filtrar por fecha comercial deja fuera cambios en documentos de períodos anteriores o procesa sin control límites de extracción.",
 "Registrar watermark, manejar igualdad de límites e idempotencia, y consolidar versiones por la clave de negocio.",
-"Selecciona la marca de agua y revisa qué facturas deberían recuperarse.","watermark",["Corte 9 dic","Corte 10 dic","Corte 11 dic"]);
+"Con un único corte, identifica por qué una factura antigua corregida desaparece y cómo recuperarla.","watermark",["Detectar el riesgo","Ver la corrección"]);
 add(0,3,"Dependencias y consistencia de cortes",
 "Ventas y productos se generan en tareas distintas, pero el consumidor debe recibir un conjunto con corte compatible.",
 "Si productos falla y ventas se actualiza, el consumidor puede mostrar atributos antiguos junto a importes nuevos.",
@@ -68,18 +68,39 @@ add(5,3,"Responsive: prioridad de información",
 "Una hoja de 12 KPI, tablas y filtros puede resultar ilegible en pantallas pequeñas aunque los objetos se adapten.",
 "Definir jerarquía: indicadores esenciales, tendencias y detalle según dispositivo, y probar legibilidad y navegación.",
 "Compara escritorio, portátil y móvil con las mismas preguntas comerciales.","responsive",["Escritorio","Portátil","Móvil"]);
-const invoice=[
- ["FV-101","2026-12-02","2026-12-10","Corregida"],
- ["FV-102","2026-12-10","2026-12-10","Nueva"],
- ["FV-103","2026-12-11","2026-12-11","Nueva"],
- ["FV-104","2026-11-29","2026-12-09","Corregida"]
+
+const watermarkCut="2026-12-09"; // Último día procesado
+const watermarkInvoices=[
+ {id:"FV-101",issued:"2026-12-02",modified:"2026-12-10",kind:"Corregida"},
+ {id:"FV-102",issued:"2026-12-10",modified:"2026-12-10",kind:"Nueva"}
 ];
-function watermark(n,mode){
- const cutoff=["2026-12-09","2026-12-10","2026-12-11"][n];const bad=invoice.filter(x=>x[1]>=cutoff),good=invoice.filter(x=>x[2]>=cutoff);
- return pair(mode,stats([["Fecha usada","FechaFactura"],["Filas recuperadas",bad.length]])+tab(["Factura","Fecha comercial"],bad.map(x=>x.slice(0,2)))+note("Si filtras por FechaFactura, puedes dejar por fuera cambios recientes de facturas antiguas. Al incluir el último corte, evita duplicar documentos ya procesados."),
- stats([["Watermark de modificación",cutoff],["Filas recuperadas",good.length]])+tab(["Factura","Fecha modificación","Tipo"],good.map(x=>[x[0],x[2],x[3]]))+
- code("Filtro lógico del ERP","WHERE FechaModificacion >= '"+cutoff+"'")+
- note("Vuelve a consultar el límite del último corte y actualiza cada factura por su clave. Guarda el nuevo corte solo después de una recarga correcta y revisa las zonas horarias."));
+const shortDecDate=value=>Number(value.slice(-2))+" dic";
+function watermark(n,helpers){
+ const corrected=n===1,field=corrected?"modified":"issued";
+ const found=watermarkInvoices.filter(row=>row[field]>watermarkCut);
+ const missed=watermarkInvoices.filter(row=>!found.includes(row));
+ const facts=watermarkInvoices.map(row=>
+  '<div class="q41-wm-invoice"><span class="q41-wm-id">'+e(row.id)+'</span>'+
+  '<span class="q41-wm-kind">'+e(row.kind)+'</span>'+
+  '<span class="q41-wm-dates">Emitida <b>'+shortDecDate(row.issued)+'</b> · Modificada <b>'+shortDecDate(row.modified)+'</b></span></div>'
+ ).join("");
+ const explanation=corrected
+  ?'Se recuperan <strong>FV-101 y FV-102</strong>: la corrección de una factura antigua y la factura nueva.'
+  :'Se recupera <strong>FV-102</strong>, pero se pierde <strong>FV-101</strong>, aunque cambió el 10 de diciembre.';
+ const button=helpers.btn("visualPick",corrected?"← Volver al problema":"Ver la corrección →",corrected?0:1,"q41-wm-switch");
+ return '<div class="q41-watermark">'+
+  '<div class="q41-wm-cut"><span>Último corte procesado</span><strong>9 dic 2026</strong></div>'+
+  '<div class="q41-wm-invoices">'+facts+'</div>'+
+  '<div class="q41-wm-result '+(corrected?'is-good':'is-risk')+'" aria-live="polite">'+
+   '<div class="q41-wm-result-top"><span>'+(corrected?'CRITERIO CORRECTO':'PROBLEMA')+'</span>'+
+   '<strong>Filtrar por '+(corrected?'FechaModificacion':'FechaFactura')+'</strong></div>'+
+   '<div class="q41-wm-count"><b>'+found.length+' de '+watermarkInvoices.length+'</b><span>facturas recuperadas</span></div>'+
+   '<p>'+explanation+'</p>'+
+   (missed.length?'<small>Queda fuera: '+missed.map(x=>e(x.id)).join(", ")+'</small>':'')+
+  '</div>'+
+  '<div class="q41-wm-actions">'+button+'</div>'+
+  '<p class="q41-wm-learning"><b>Idea clave.</b> Para detectar cambios tardíos, utiliza FechaModificacion; después, consolida por IdFactura para no duplicar versiones.</p>'+
+ '</div>';
 }
 const stages=[
  {sales:"A",products:"A",status:"A aprobado",can:true},
@@ -263,6 +284,11 @@ function render(scene,mode,choice,helpers){
  const tasks={watermark:"Modifica el corte y compara qué facturas se recuperan.",dependency:"Elige las tareas y comprueba si se puede publicar.",history:"Selecciona la fecha y detecta vigencias válidas o ambiguas.",types:"Elige un valor y revisa su interpretación.",checks:"Simula controles y comprueba el estado de publicación.",performance:"Compara cuándo se calcula el objeto y cuándo debe medirse su latencia.",acceptance:"Selecciona una entrega y examina la decisión de promoción.",version:"Elige un cambio y comprueba su evidencia de versionamiento.",freshness:"Revisa las fechas para determinar si el corte está actualizado.",responsive:"Selecciona un dispositivo y observa cómo se reorganiza la misma hoja."};
  const compare=["watermark","history","performance"].includes(type);
  const view=compare?(["risk","proposal","compare"].includes(mode)?mode:"compare"):"explore";
+ if(type==="watermark"){
+  return '<section class="q26-lab q41-wm-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
+   '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA</small><h3 id="qs-understand-heading-example">¿Qué factura se pierde al actualizar ventas?</h3></header>'+
+   watermark(n,helpers)+'</section>';
+ }
  const body=handlers[type](n,view);
  return '<section class="q26-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
   '<header class="q26-head q27-compact-head"><small>PRÁCTICA GUIADA</small><h3 id="qs-understand-heading-example">'+e(tasks[type]||"Explora el escenario")+'</h3></header>'+
