@@ -1,0 +1,56 @@
+name: Colanta · Modelos distintos y terminología v46
+on:
+  push:
+    branches:
+      - main
+      - revision/modelamiento-terminologia-v46-2026-12-14
+    paths:
+      - 'qlik-remediation-v26.js'
+      - 'qlik-visual-cases-v21.js'
+      - 'qlik-guided-labs-v43.js'
+      - 'qlik-guided-v8.js'
+      - 'qlik-terminology-v46.js'
+      - 'qlik-model-language-v46.css'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/model-language-v46.test.cjs'
+      - 'tests/model-language-v46.visual.cjs'
+      - '.github/workflows/model-language-v46.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  logic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verificar tres modelos, lenguaje, controles y evaluaciones
+        run: node --test tests/model-language-v46.test.cjs tests/guided-navigation-v43.test.cjs tests/ux-regression.test.cjs tests/assessment-v37.test.cjs tests/qlik-v29.test.cjs
+  visual:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preparar Chromium
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Validar modelos, terminología y márgenes en navegador real
+        env:
+          SITE_URL: http://127.0.0.1:4896/
+        run: |
+          python3 -m http.server 4896 --bind 127.0.0.1 >/tmp/colanta-model-v46.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4896/ >/dev/null && break || sleep 1; done
+          node tests/model-language-v46.visual.cjs
+      - name: Guardar imágenes de auditoría
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: model-language-v46-screenshots
+          path: test-results/model-language-v46/
+          if-no-files-found: ignore
