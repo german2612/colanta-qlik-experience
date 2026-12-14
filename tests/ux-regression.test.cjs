@@ -27,10 +27,18 @@ test('18 laboratorios: escenarios y modos sin error ni tarjetas duplicadas',()=>
    for(const mode of ['risk','proposal','compare']){
     const html=labs.render(s,mode,i,helper);
     assert.ok(html.includes('q26-lab'),'Laboratorio '+m+'.'+c);
-    assert.ok(html.includes('q26-workspace'),'Resultado '+m+'.'+c);
+    if(m===0&&c===1){
+     // Caso incremental v41: corte fijo, dos facturas y un solo botón.
+     assert.ok(html.includes('q41-watermark'),'Resultado '+m+'.'+c);
+     assert.equal((html.match(/q41-wm-invoice"/g)||[]).length,2);
+     assert.equal((html.match(/data-a="visualPick"/g)||[]).length,1);
+     assert.ok(html.includes('9 dic 2026'));
+    }else{
+     assert.ok(html.includes('q26-workspace'),'Resultado '+m+'.'+c);
+     assert.ok(html.includes('aria-pressed="true"'),'Selección activa '+m+'.'+c);
+    }
     assert.ok(!html.includes('q26-explainer'),'Sin redundancia '+m+'.'+c);
     assert.ok(!/>\s*(undefined|NaN)\s*</.test(html),'Datos '+m+'.'+c);
-    assert.ok(html.includes('aria-pressed="true"'),'Selección activa '+m+'.'+c);
    }
  }
 });
