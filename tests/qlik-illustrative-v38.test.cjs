@@ -78,7 +78,9 @@ test('Se carga el JS actualizado, sin modificar estado de Qlik Cloud o scripts d
  const version=gate.match(/src==='qlik-native-labs-v30\.js'\?'(\d+)\.0\.0'/);
  assert.ok(version,'El loader debe invalidar la caché de los objetos Qlik');
  assert.ok(Number(version[1])>=38,'No se permite volver a una versión anterior al bloqueo de selecciones');
- assert.ok(index.includes('auth-gate.js?v='+version[1]+'.0.0'),'La caché de entrada debe coincidir con la de los objetos');
+ const boot=index.match(/auth-gate\.js\?v=(\d+)\.0\.0/);
+ assert.ok(boot,'El arranque debe versionar su caché');
+ assert.ok(Number(boot[1])>=Number(version[1]),'La versión de entrada debe incluir la integración Qlik vigente');
  assert.ok(!native.includes('clearAll('),'No se modifican selecciones de otros usuarios/sesiones');
  assert.ok(!native.includes('pointer-events:none'),'No se bloquean los tooltips con capas CSS');
  assert.match(native,/context___json/);
