@@ -129,3 +129,28 @@ test('Se mantiene la navegación y las 60 preguntas originales',()=>{
  assert.ok(auth.indexOf('qlik-terminology-v46.js')<auth.indexOf('qlik-guided-v8.js'));
  new Function(read('qlik-guided-v8.js'));
 });
+
+test('Escenarios asociativos simples: dos centros, tres productos y estados verificables',()=>{
+ const scene=labs.get(1,5);
+ assert.deepEqual(Array.from(scene.choices),['Bogotá','Costa']);
+ const cases=[
+  {index:0,center:'Bogotá',possible:['Leche','Queso'],excluded:'Yogur'},
+  {index:1,center:'Costa',possible:['Queso','Yogur'],excluded:'Leche'}
+ ];
+ for(const c of cases){
+  const html=labs.render(scene,'compare',c.index,helpers);
+  assert.match(html,/q47-assoc-demo/);
+  assert.match(html,new RegExp('CENTRO SELECCIONADO</span><strong>'+c.center));
+  assert.match(html,/Excluido no significa eliminado/);
+  assert.equal((html.match(/class="q47-assoc-product is-possible"/g)||[]).length,2);
+  assert.equal((html.match(/class="q47-assoc-product is-excluded"/g)||[]).length,1);
+  assert.equal((html.match(/class="q47-assoc-product /g)||[]).length,3);
+  assert.equal((html.match(/<tr>/g)||[]).length,5,'Cuatro combinaciones comprobables en detalles');
+  for(const product of c.possible)assert.match(html,new RegExp('aria-label="'+product+': posible"'));
+  assert.match(html,new RegExp('aria-label="'+c.excluded+': excluido"'));
+  assert.doesNotMatch(html,/P01|P02|P03|P04|P99|Registros asociados|Venta asociada|Excluidos del resultado/);
+ }
+ const css=read('qlik-remediation-v26.css');
+ assert.match(css,/\.q47-assoc-products\{display:grid/);
+ assert.match(css,/@media\(max-width:650px\)/);
+});
