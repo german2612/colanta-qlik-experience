@@ -34,6 +34,49 @@
      '<div class="q21-stage-title">'+badge(good?"SOLUCIÓN":"SITUACIÓN ACTUAL",good)+'<h4>'+e(a.headline)+'</h4></div>'+
      '<p>'+e(a.summary)+'</p>'+nodes(a.nodes,kind)+metrics(a.metrics)+rows(a.rows)+'</section>';
    const note=(message)=>'<p class="q21-note">'+e(message||"Observa cómo cambia el resultado al elegir una alternativa.")+'</p>';
+   // v48: dos casos de rendimiento que se explican completos en una sola vista.
+   // Mantienen las cifras del caso y evitan tres pasos que ocultaban la conclusión.
+   if(scene.variant==="clarity48-diagnosis"){
+     const opts=scene.metrics||[];
+     const format=value=>new Intl.NumberFormat("es-CO",{maximumFractionDigits:2}).format(value);
+     const meta=[
+       {state:"Mejoró",text:"La recarga tarda 15 segundos menos.",type:"better"},
+       {state:"Sin cambio",text:"El consumo de memoria sigue igual.",type:"same"},
+       {state:"Sigue lento",text:"El gráfico tarda casi lo mismo.",type:"slow"}
+     ];
+     const cards=opts.map((m,i)=>{
+       const status=meta[i]||meta[1];
+       return '<article class="q48-perf-card q48-'+status.type+'"><div class="q48-perf-top"><strong>'+e(m.label)+'</strong>'+
+        '<span class="q48-perf-status">'+e(status.state)+'</span></div>'+
+        '<div class="q48-perf-numbers"><div><small>ANTES</small><b>'+format(m.before)+' '+e(m.unit)+'</b></div>'+
+        '<span aria-hidden="true">→</span><div><small>DESPUÉS</small><b>'+format(m.after)+' '+e(m.unit)+'</b></div></div>'+
+        '<p>'+e(status.text)+'</p></article>';
+     }).join("");
+     return '<section class="q21-lab q48-perf-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
+       head(scene.kind)+'<div class="q48-perf-content">'+
+       '<div class="q48-perf-intro"><strong>¿Qué ocurrió después de optimizar el modelo?</strong>'+
+       '<p>Compara las tres mediciones. Una mejora no significa que todo sea más rápido.</p></div>'+
+       '<div class="q48-perf-grid">'+cards+'</div>'+
+       '<div class="q48-perf-takeaway"><strong>La conclusión</strong><p>La recarga mejoró, pero el gráfico sigue tardando unos 7 segundos. El siguiente paso es revisar ese objeto y medir su tiempo de respuesta.</p></div>'+
+       '</div></section>';
+   }
+   if(scene.variant==="clarity48-repeatability"){
+     const first=scene.metrics?.[0]||{before:120,after:98};
+     const before=[127,113,134,120,116],after=[98,103,94,100,96];
+     const rows=before.map((v,i)=>'<tr><td>'+String(i+1)+'</td><td>'+String(v)+' s</td><td>'+String(after[i])+' s</td></tr>').join("");
+     return '<section class="q21-lab q48-perf-lab qs-technical-workbench" aria-label="'+e(scene.title)+'">'+
+       head(scene.kind)+'<div class="q48-perf-content">'+
+       '<div class="q48-repeat-condition"><strong>Mismas condiciones</strong>'+
+       '<span>Mismo QVD · Mismos recursos · Cinco ejecuciones por versión</span></div>'+
+       '<div class="q48-repeat-grid">'+
+        '<article class="q48-repeat-stat"><small>VERSIÓN ANTERIOR</small><strong>'+e(first.before)+' s</strong><span>Mediana de 5 pruebas</span></article>'+
+        '<article class="q48-repeat-stat is-good"><small>VERSIÓN MEJORADA</small><strong>'+e(first.after)+' s</strong><span>Mediana de 5 pruebas</span></article>'+
+       '</div>'+
+       '<div class="q48-perf-takeaway"><strong>¿Qué aprendemos?</strong><p>La mediana baja 22 segundos. Es mejor comparar varias ejecuciones con los mismos datos que elegir una única prueba rápida. Revisa también la caché y la carga del servidor.</p></div>'+
+       '<details class="q48-repeat-details"><summary>Ver las cinco ejecuciones</summary>'+
+       '<div class="q48-repeat-tablewrap"><table><thead><tr><th>Prueba</th><th>Anterior</th><th>Mejorada</th></tr></thead><tbody>'+rows+'</tbody></table></div></details>'+
+       '</div></section>';
+   }
    let body="";
    if(scene.kind==="flow"||scene.kind==="model"){
      const comparison=views==="compare";
