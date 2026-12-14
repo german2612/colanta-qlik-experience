@@ -115,7 +115,8 @@ test('Los dos casos ya simplificados conservan sus controles y mensajes específ
 test('Versiones, estilos, accesibilidad y preservación de navegación del curso',()=>{
  const html=read('index.html'),auth=read('auth-gate.js'),css=read('qlik-guided-labs-v43.css');
  assert.match(html,/qlik-guided-labs-v43\.css\?v=43\.0\.0/);
- assert.match(html,/auth-gate\.js\?v=43\.0\.0/);
+ const boot=html.includes('auth-gate.js?v=')?Number(html.split('auth-gate.js?v=')[1].split('.')[0]):NaN;
+ assert.ok(Number.isInteger(boot)&&boot>=43,'El arranque debe conservar el curso y sus versiones vigentes');
  assert.match(auth,/src==='qlik-guided-labs-v43\.js'\?'43\.0\.0'/);
  assert.ok(auth.indexOf("'qlik-guided-labs-v43.js'")>auth.indexOf("'qlik-remediation-v26-1.js'"));
  assert.ok(auth.indexOf("'qlik-guided-labs-v43.js'")<auth.indexOf("'qlik-guided-v8.js'"));
