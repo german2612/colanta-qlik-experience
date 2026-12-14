@@ -47,7 +47,9 @@ test('CT-07, UX-02: responsive nativo, precálculo progresivo y DAR móvil',()=>
 });
 test('CT-08, CT-09, CT-10: ejemplos y enlaces específicos heredados',()=>{
  const src=read('qlik-guided-v8.js');
- for(const phrase of ['NovedadesUnicas','ClaveNovedad','Grupo_A','Grupo_B','Section Access|Seguridad|Instrucción Section'])
+ // En v45 el patrón incremental fue simplificado al ejemplo oficial
+ // de novedades más histórico sin claves afectadas.
+ for(const phrase of ['WHERE NOT Exists(FacturaID);','Novedades.qvd','Grupo_A','Grupo_B','Section Access|Seguridad|Instrucción Section'])
   assert.ok(src.includes(phrase),phrase);
  assert.match(src,/qs-topic-more-sources/);
 });
