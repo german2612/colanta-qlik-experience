@@ -1,0 +1,40 @@
+name: Qlik Studio · Navegación pedagógica de 36 laboratorios v43
+on:
+  push:
+    branches:
+      - main
+      - revision/navegacion-laboratorios-v43-2026-12-14
+    paths:
+      - 'qlik-guided-labs-v43.js'
+      - 'qlik-guided-labs-v43.css'
+      - 'auth-gate.js'
+      - 'index.html'
+      - 'tests/guided-navigation-v43.test.cjs'
+      - 'tests/visual-36.cjs'
+      - '.github/workflows/guided-navigation-v43.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  guidance-logic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Comprobar 36 fundamentos, una acción y filtros educativos
+        run: node --test tests/guided-navigation-v43.test.cjs tests/ux-regression.test.cjs tests/watermark-v41.test.cjs tests/assessment-v37.test.cjs
+  guidance-responsive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Preparar navegador
+        run: |
+          npm install --no-save playwright@1.66.0
+          npx playwright install --with-deps chromium
+      - name: Recorrer visualmente todos los laboratorios
+        run: node tests/visual-36.cjs
