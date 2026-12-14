@@ -53,6 +53,8 @@
   if(Array.isArray(scene.metrics)&&scene.metrics.length)return scene.metrics.map(x=>x.label||"Indicador");
   if(Array.isArray(scene.checks)&&scene.checks.length)return scene.checks.map(x=>x[0]||"Control");
   if(Array.isArray(scene.scenario)&&scene.scenario.length)return scene.scenario.map(x=>x[0]||"Caso");
+  if(Array.isArray(scene.questions)&&scene.questions.length)return scene.questions.map(x=>x.label||x.title||"Pregunta");
+  if(Array.isArray(scene.thresholds)&&scene.thresholds.length)return scene.thresholds.map(x=>"Menor que "+x+" %");
   return [];
  }
  function guide(scene,current,choices){
