@@ -1,0 +1,120 @@
+/* Qlik Studio Colanta v44 — separar el análisis del editor oscuro.
+   Las tarjetas dejan de ocupar el borde inferior de cada columna de código. */
+.qs-technical-workbench .q44-code-compare{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ border-bottom:0;gap:0;background:#10232a;min-width:0;
+}
+.qs-technical-workbench .q44-code-column{
+ min-width:0;background:#101e25;overflow:hidden;
+}
+.qs-technical-workbench .q44-code-column:first-child{
+ border-right:1px solid #436057;
+}
+.qs-technical-workbench .q44-code-column .qs-code-editor{
+ background:#101e25;
+}
+.qs-technical-workbench .q44-code-column .qs-code-scroll{
+ min-height:270px;max-height:390px;
+}
+.qs-technical-workbench .q44-insight-section{
+ display:grid;gap:15px;min-width:0;
+ padding:clamp(20px,2.4vw,30px);
+ background:#f5f9f6;
+ border-top:1px solid #d9e8df;
+}
+.qs-technical-workbench .q44-insight-heading{
+ display:grid;gap:4px;min-width:0;
+}
+.qs-technical-workbench .q44-insight-heading>span{
+ font-size:10px;line-height:1.4;letter-spacing:1.2px;
+ font-weight:850;color:#4a8162;
+}
+.qs-technical-workbench .q44-insight-heading h4{
+ font:800 clamp(16px,1.5vw,19px)/1.4 'Manrope',system-ui,sans-serif;
+ letter-spacing:-.25px;color:#1e563c;margin:0;
+}
+.qs-technical-workbench .q44-insight-grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+ align-items:stretch;min-width:0;
+}
+.qs-technical-workbench .q44-insight-card{
+ display:flex;flex-direction:column;gap:12px;
+ min-width:0;margin:0;padding:clamp(16px,1.75vw,22px);
+ background:#fff;border:1px solid #e1e8e3;border-radius:14px;
+ box-shadow:0 5px 18px rgba(24,67,46,.045);
+}
+.qs-technical-workbench .q44-insight-card.is-risk{
+ border-top:3px solid #bf8563;
+ background:linear-gradient(180deg,#fffaf7 0%,#fff 56%);
+}
+.qs-technical-workbench .q44-insight-card.is-good{
+ border-top:3px solid #218459;
+ background:linear-gradient(180deg,#f8fdf9 0%,#fff 56%);
+}
+.qs-technical-workbench .q44-insight-top{
+ display:flex;align-items:center;gap:12px;min-width:0;
+}
+.qs-technical-workbench .q44-insight-symbol{
+ display:grid;place-items:center;flex:0 0 34px;
+ width:34px;height:34px;border-radius:10px;
+ background:#f7e9df;color:#9e5736;font-size:18px;font-weight:850;
+}
+.qs-technical-workbench .q44-insight-card.is-good .q44-insight-symbol{
+ background:#e4f4e9;color:#1d7951;
+}
+.qs-technical-workbench .q44-insight-labels{
+ display:grid;gap:4px;min-width:0;
+}
+.qs-technical-workbench .q44-insight-kicker{
+ color:#936a53;font-size:9px;font-weight:900;letter-spacing:.95px;
+}
+.qs-technical-workbench .q44-insight-card.is-good .q44-insight-kicker{color:#2d845c}
+.qs-technical-workbench .q44-insight-labels h5{
+ margin:0;color:#234e39;font:800 clamp(14px,1.18vw,16px)/1.35 'Manrope',system-ui,sans-serif;
+ letter-spacing:-.2px;
+}
+.qs-technical-workbench .q44-insight-message{
+ margin:0!important;color:#52675b;
+ font:500 clamp(12px,1vw,13px)/1.75 'Manrope',system-ui,sans-serif;
+ overflow-wrap:anywhere;
+}
+.qs-technical-workbench .q44-insight-detail{
+ margin-top:auto;min-width:0;border:1px solid #dfebe2;
+ border-radius:10px;background:#f8fbf9;overflow:hidden;
+}
+.qs-technical-workbench .q44-insight-detail>summary{
+ padding:11px 13px;cursor:pointer;font-size:12px;font-weight:800;
+ color:#246044;line-height:1.45;
+}
+.qs-technical-workbench .q44-insight-detail>summary:hover{background:#eff7f1}
+.qs-technical-workbench .q44-insight-detail>summary:focus-visible{
+ outline:3px solid #9ad2ae;outline-offset:-3px;
+}
+.qs-technical-workbench .q44-insight-extra{
+ border-top:1px solid #dfebe2;padding:13px;min-width:0;
+}
+.qs-technical-workbench .q44-insight-extra .qs-tech-inspect-head{
+ margin-bottom:11px;
+}
+.qs-technical-workbench .q44-insight-extra .qs-tech-explanation{
+ margin-top:11px;border-radius:8px;
+}
+.qs-technical-workbench .q44-insight-extra .qs-tech-inspector{
+ padding:0;background:transparent;border:0;
+}
+@media(max-width:1000px){
+ .qs-technical-workbench .q44-code-compare{grid-template-columns:minmax(0,1fr)}
+ .qs-technical-workbench .q44-code-column:first-child{border-right:0;border-bottom:1px solid #446257}
+ .qs-technical-workbench .q44-insight-grid{grid-template-columns:minmax(0,1fr)}
+ .qs-technical-workbench .q44-code-column .qs-code-scroll{min-height:210px;max-height:350px}
+}
+@media(max-width:650px){
+ .qs-technical-workbench .q44-insight-section{padding:15px;gap:13px}
+ .qs-technical-workbench .q44-insight-card{padding:16px;gap:11px;border-radius:11px}
+ .qs-technical-workbench .q44-insight-symbol{width:31px;height:31px;flex-basis:31px}
+ .qs-technical-workbench .q44-insight-grid{gap:11px}
+ .qs-technical-workbench .q44-insight-message{font-size:12.5px;line-height:1.65}
+}
+@media(prefers-reduced-motion:reduce){
+ .qs-technical-workbench .q44-insight-detail>summary{scroll-behavior:auto}
+}
