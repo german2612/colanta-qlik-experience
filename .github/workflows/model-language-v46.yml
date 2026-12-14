@@ -4,6 +4,7 @@ on:
     branches:
       - main
       - revision/modelamiento-terminologia-v46-2026-12-14
+      - revision/modelos-tablas-temporales-v46-1-2026-12-14
     paths:
       - 'qlik-remediation-v26.js'
       - 'qlik-visual-cases-v21.js'
