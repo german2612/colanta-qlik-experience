@@ -7,7 +7,7 @@
  const excluded='pre,code,kbd,textarea,script,style,[contenteditable="true"],.qs-code-editor,.qs-code-scroll,.q26-code,.q27-code-view,.q44-code-column,.q27-code-line,.q21-code';
  function normalize(text){
   if(!text||!/\b(?:claves?|granos?)\b/i.test(text))return text;
-  return text.replace(/\b(claves|clave|granos|grano)\b/gi,(word,index,src)=>{
+  return text.replace(/\b(claves|clave|granos|grano)\b/gi,(word,_found,index,src)=>{
    const before=src.slice(Math.max(0,index-60),index);
    if(/^clave$/i.test(word)&&/\b(?:idea|pregunta|punto|factor|aspecto|mensaje|palabra|pieza|dato|elemento|es|muy|resulta)\s+$/i.test(before))return word;
    const term=word.toLowerCase();
