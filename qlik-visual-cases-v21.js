@@ -417,11 +417,11 @@ window.QLIK_VISUAL_CASES_V21 = {
       ],
       "metrics": [
         [
-          "Claves comunes",
+          "Campos que se repiten",
           "3"
         ],
         [
-          "Grano de metas",
+          "La meta se define por",
           "Centro-Mes"
         ]
       ],
@@ -441,7 +441,7 @@ window.QLIK_VISUAL_CASES_V21 = {
       ]
     },
     "after": {
-      "headline": "Clave del grano compartido",
+      "headline": "Asociación por centro y mes",
       "summary": "Las metas quedan vinculadas por CentroMes, sin inventar presupuestos por categoría.",
       "nodes": [
         "FactVentas\n%CentroMes",
@@ -450,11 +450,11 @@ window.QLIK_VISUAL_CASES_V21 = {
       ],
       "metrics": [
         [
-          "Clave común",
+          "Llave de asociación",
           "1"
         ],
         [
-          "Grano de metas",
+          "La meta se define por",
           "Centro-Mes"
         ]
       ],
@@ -598,7 +598,7 @@ window.QLIK_VISUAL_CASES_V21 = {
       ]
     },
     "after": {
-      "headline": "Modelo por grano",
+      "headline": "Modelo según el nivel de detalle",
       "summary": "La meta no se repite en el detalle de facturas.",
       "nodes": [
         "FactVentas\nFactura",
