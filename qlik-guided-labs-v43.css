@@ -38,3 +38,11 @@
  .q43-guide-next{width:100%;max-width:none;min-width:0;min-height:44px}
 }
 @media(prefers-reduced-motion:reduce){.q43-guide-next{transition:none}}
+
+/* Explicaciones opcionales de los ejemplos de script sin doble menú. */
+.q43-tech-explanation{margin-top:10px;border:1px solid #d2e5d8;border-radius:10px;overflow:hidden;background:#f6faf7}
+.q43-tech-explanation>summary{cursor:pointer;padding:10px 13px;color:#20583d;font-size:12px;font-weight:800;line-height:1.45}
+.q43-tech-explanation>summary:hover{background:#e8f4ec}
+.q43-tech-explanation>summary:focus-visible{outline:3px solid #9cd3b1;outline-offset:-3px}
+.q43-tech-explanation .qs-tech-inspector{padding:11px 12px;margin:0;min-width:0;max-width:100%}
+.q43-tech-explanation .qs-tech-inspect-head,.q43-tech-explanation .qs-tech-explanation{min-width:0;max-width:100%}
