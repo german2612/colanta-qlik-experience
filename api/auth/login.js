@@ -13,7 +13,8 @@ export default async function handler(req,res){
   if(Number(failures[0]?.total)>=8)return json(res,429,{error:'Demasiados intentos. Inténtalo más tarde.'});
   const rows=await database.query('SELECT id,username,display_name,role,password_hash,is_active FROM app_users WHERE upper(username)=$1 LIMIT 1',[username]);
   const user=rows[0];
-  const valid=user?.is_active?await verifyPassword(password,user.password_hash):false;
+  const allowedAdmin=user?.is_active && user.role==='admin' && String(user.username).toUpperCase()==='GPSTRATEGY';
+  const valid=allowedAdmin?await verifyPassword(password,user.password_hash):false;
   if(!valid){
     await database.query('INSERT INTO login_failures(ip_hash,username) VALUES ($1,$2)',[fingerprint,username]);
     return json(res,401,{error:'Usuario o contraseña incorrectos'});
