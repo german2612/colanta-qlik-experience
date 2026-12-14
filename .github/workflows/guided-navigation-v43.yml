@@ -28,7 +28,7 @@ jobs:
       - name: Comprobar 36 fundamentos, una acción y filtros educativos
         run: node --test tests/guided-navigation-v43.test.cjs tests/ux-regression.test.cjs tests/watermark-v41.test.cjs tests/assessment-v37.test.cjs
   guidance-responsive:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 13
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
