@@ -39,6 +39,7 @@ test('Link Table dibuja una TABLA CENTRAL entre dos hechos, sin JOIN físico',()
  assert.match(h,/Dos hechos \+ una tabla de enlace/);
  assert.match(h,/Una sola fila por combinación|una sola combinación por Producto/i);
  assert.match(h,/Hash128\(ProductoID,CentroID,Fecha\) AS %LinkKey/);
+ assert.match(h,/DROP TABLE Combinaciones,VentasRaw,DevolucionesRaw/);
  assert.doesNotMatch(h,/q46-diagram-direct|q46-diagram-single/);
 });
 test('Llave directa NO usa tabla de enlace: solo dos nodos y llave idéntica',()=>{
@@ -50,6 +51,7 @@ test('Llave directa NO usa tabla de enlace: solo dos nodos y llave idéntica',()
  assert.match(h,/AS %Relacion/);
  assert.equal((h.match(/q46-model-node /g)||[]).length,5);
  assert.doesNotMatch(h,/LinkTable:/);
+ assert.match(h,/DROP TABLE VentasRaw,DevolucionesRaw/);
 });
 test('Concatenación enseña una sola tabla de movimientos',()=>{
  const h=render(2);
@@ -59,6 +61,7 @@ test('Concatenación enseña una sola tabla de movimientos',()=>{
  assert.match(h,/Movimientos:/);
  assert.match(h,/CONCATENATE \(Movimientos\)/);
  assert.match(h,/TipoMovimiento/);
+ assert.match(h,/DROP TABLE VentasRaw,DevolucionesRaw/);
  assert.equal((h.match(/q46-model-node /g)||[]).length,4);
 });
 test('Todos los escenarios conservan riesgo original y conclusión correspondiente',()=>{
@@ -119,7 +122,7 @@ test('Se mantiene la navegación y las 60 preguntas originales',()=>{
  assert.match(bank,/examBank/);
  assert.match(read('qlik-native-labs-v30.js'),/select:false/);
  const html=read('index.html'),auth=read('auth-gate.js');
- assert.match(html,/auth-gate\.js\?v=46\.0\.0/);
+ assert.match(html,/auth-gate\.js\?v=46\.1\.0/);
  assert.match(html,/qlik-model-language-v46\.css\?v=46\.0\.0/);
  assert.match(auth,/qlik-terminology-v46\.js/);
  assert.ok(auth.indexOf('qlik-terminology-v46.js')>auth.indexOf('qlik-guided-labs-v43.js'));
