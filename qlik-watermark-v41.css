@@ -1,0 +1,48 @@
+/* Caso único 01.02: corte incremental. Sin controles de fecha redundantes.
+   Diseño contenido, accesible y adaptable, acotado a este laboratorio. */
+.q41-wm-lab{gap:12px!important;padding:clamp(16px,2vw,23px)!important}
+.q41-wm-lab .q26-head h3{margin:3px 0 0!important;font-size:clamp(19px,1.85vw,24px);line-height:1.24}
+.q41-watermark{display:grid;gap:12px;min-width:0}
+.q41-wm-cut{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+ gap:7px 15px;border:1px solid #d6e6da;border-radius:10px;padding:10px 14px;background:#f1f8f3}
+.q41-wm-cut span{font-size:12px;color:#54715e;font-weight:600}
+.q41-wm-cut strong{font-size:13px;color:#17583c;font-weight:850}
+.q41-wm-invoices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.q41-wm-invoice{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:5px 10px;
+ border:1px solid #e1e8e4;border-radius:10px;background:#fff;padding:10px 13px;min-width:0}
+.q41-wm-id{font-size:14px;font-weight:850;color:#1b513a}
+.q41-wm-kind{justify-self:end;border-radius:100px;padding:3px 9px;font-size:10px;font-weight:800;
+ background:#edf5f0;color:#437557}
+.q41-wm-dates{grid-column:1/-1;color:#66766f;font-size:12px;line-height:1.5}
+.q41-wm-dates b{font-weight:750;color:#2a5945}
+.q41-wm-result{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 18px;align-items:center;
+ border:1px solid #ebd8d2;border-left:4px solid #c77a61;background:#fcf7f5;
+ padding:12px 15px;border-radius:11px;min-width:0}
+.q41-wm-result.is-good{border-color:#cfe7d5;border-left-color:#1b8a58;background:#f2faf4}
+.q41-wm-result-top{display:grid;gap:4px}
+.q41-wm-result-top span{font-size:10px;font-weight:850;letter-spacing:1px;color:#ab604c}
+.q41-wm-result.is-good .q41-wm-result-top span{color:#168259}
+.q41-wm-result-top strong{font-size:clamp(14px,1.4vw,17px);color:#234b39;overflow-wrap:anywhere}
+.q41-wm-count{display:grid;justify-items:center;gap:1px}
+.q41-wm-count b{font-size:clamp(20px,2.25vw,29px);color:#a35845;white-space:nowrap}
+.q41-wm-result.is-good .q41-wm-count b{color:#137850}
+.q41-wm-count span{font-size:10px;color:#687a6f;white-space:nowrap}
+.q41-wm-result p{grid-column:1/-1;margin:2px 0 0!important;color:#385b49;font-size:13px;line-height:1.55}
+.q41-wm-result p strong{font-weight:850}
+.q41-wm-result small{grid-column:1/-1;font-size:11px;font-weight:700;color:#ae594b}
+.q41-wm-actions{display:flex;justify-content:flex-end}
+.q41-wm-switch{appearance:none;background:#187950;color:#fff;border:1px solid #187950;
+ border-radius:9px;padding:10px 16px;font:800 12px/1.35 'Manrope',system-ui,sans-serif;
+ cursor:pointer;min-height:40px;transition:background .16s,transform .16s}
+.q41-wm-switch:hover{background:#10583b;transform:translateY(-1px)}
+.q41-wm-switch:focus-visible{outline:3px solid #9ad7b2;outline-offset:3px}
+.q41-wm-learning{margin:0!important;padding:9px 12px;border-radius:9px;
+ background:#edf6f0;color:#315b43;font-size:12px;line-height:1.55}
+.q41-wm-learning b{color:#16613e}
+@media(max-width:660px){
+ .q41-wm-invoices{grid-template-columns:1fr}
+ .q41-wm-result{grid-template-columns:1fr}
+ .q41-wm-count{justify-items:start}
+ .q41-wm-actions .q41-wm-switch{width:100%}
+}
+@media(prefers-reduced-motion:reduce){.q41-wm-switch{transition:none}}
