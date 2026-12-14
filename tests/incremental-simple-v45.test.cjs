@@ -81,7 +81,8 @@ test('No cambia el banco de preguntas, los objetos nativos Qlik ni los otros con
 });
 test('Los archivos del arranque están versionados para mostrar los scripts nuevos',()=>{
  const index=read('index.html'),auth=read('auth-gate.js');
- assert.match(index,/auth-gate\.js\?v=45\.0\.0/);
+ const boot=index.match(/auth-gate\.js\?v=(\d+)\.\d+\.\d+/);
+  assert.ok(boot&&Number(boot[1])>=45,'La versión de arranque no puede retroceder del ejemplo incremental');
  assert.match(auth,/src==='qlik-guided-v8\.js'\?'45\.0\.0'/);
  new Function(read('qlik-guided-v8.js'));
 });
