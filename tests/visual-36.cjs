@@ -2,7 +2,7 @@
 const { chromium }=require('playwright'),fs=require('node:fs'),path=require('node:path');
 // Auditoría de solo lectura: identidad administrativa simulada para recorrer los 36 fundamentos.
 // En producción los participantes mantienen el desbloqueo secuencial.
-const site='https://colanta-qlik-experience-k1eq.vercel.app/';
+const site=process.env.SITE_URL||'https://colanta-qlik-experience-k1eq.vercel.app/';
 const out=path.join(__dirname,'..','test-results','editorial-v28');
 fs.mkdirSync(out,{recursive:true});
 const names=["Arquitectura","Modelo asociativo","Scripts de carga","Rendimiento","Estándares","Visualización"];
