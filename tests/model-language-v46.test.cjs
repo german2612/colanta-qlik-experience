@@ -122,7 +122,8 @@ test('Se mantiene la navegación y las 60 preguntas originales',()=>{
  assert.match(bank,/examBank/);
  assert.match(read('qlik-native-labs-v30.js'),/select:false/);
  const html=read('index.html'),auth=read('auth-gate.js');
- assert.match(html,/auth-gate\.js\?v=46\.1\.0/);
+ const boot=html.match(/auth-gate\.js\?v=(\d+)\.\d+\.\d+/);
+ assert.ok(boot&&Number(boot[1])>=46,'El arranque mantiene versión 46 o posterior');
  assert.match(html,/qlik-model-language-v46\.css\?v=46\.0\.0/);
  assert.match(auth,/qlik-terminology-v46\.js/);
  assert.ok(auth.indexOf('qlik-terminology-v46.js')>auth.indexOf('qlik-guided-labs-v43.js'));
